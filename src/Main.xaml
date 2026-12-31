@@ -1,0 +1,639 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Overtone" Width="1340" Height="780" MinWidth="1120" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="#0D1015" Foreground="#E8EBF0"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" AllowDrop="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Panel" Color="#151A21"/>
+    <SolidColorBrush x:Key="Field" Color="#0DEAF4FF"/>
+    <SolidColorBrush x:Key="Hover" Color="#1AEAF4FF"/>
+    <SolidColorBrush x:Key="Line" Color="#252D37"/>
+    <SolidColorBrush x:Key="Dim" Color="#93A0AF"/>
+    
+
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#E8EBF0"/>
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Round}" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" RenderTransformOrigin="0.5,0.5">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource Hover}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="RenderTransform" Value="{DynamicResource Press}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Foreground" Value="#06231F"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="15,8"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{DynamicResource Accent}" CornerRadius="{DynamicResource Round}" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent" RenderTransformOrigin="0.5,0.5">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.86"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="RenderTransform" Value="{DynamicResource Press}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#B0FFFFFF"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Flat" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Padding" Value="5,3"/>
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="#E8EBF0"/>
+      <Setter Property="CaretBrush" Value="#E8EBF0"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="6,5"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RoundField}" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <Border x:Name="b" Width="15" Height="15" CornerRadius="4" BorderThickness="1" BorderBrush="#4A5766" Background="Transparent">
+              <Path x:Name="t" Data="M3,6.5 L5.8,9.3 L10.3,3.8" Stroke="#06231F" StrokeThickness="1.8" Visibility="Collapsed"/>
+            </Border>
+            <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="t" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#E8EBF0"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="b" CornerRadius="{DynamicResource RoundTab}" Padding="16,5" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter/></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#E8EBF0"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="#1AEAF4FF"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <!-- A/B: outlined in its own colour, solid while it is the one playing -->
+    <Style x:Key="Side" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{Binding BorderBrush, RelativeSource={RelativeSource Self}}"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="b" CornerRadius="8" Padding="14,8" Background="Transparent" BorderThickness="1.5" BorderBrush="{TemplateBinding BorderBrush}"><ContentPresenter/></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#28313C"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.5"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/><Setter Property="Foreground" Value="#0A0D11"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#28EAF4FF" CornerRadius="3" Margin="2,0"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <!-- Player: thin bar with the played part filled, the dot only under the mouse; round buttons that grow a little -->
+    <Style x:Key="SeekBar" TargetType="Slider">
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid Background="Transparent" Height="22">
+            <Border x:Name="Rail" Height="4" CornerRadius="3" Margin="8,0" Background="#38FFFFFF" VerticalAlignment="Center"/>
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton><RepeatButton x:Name="Done" Height="4" Focusable="False" VerticalAlignment="Center"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Margin="8,0,-8,0" CornerRadius="3" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Slider}}"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+              <Track.Thumb><Thumb x:Name="Dot" Opacity="0" Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Width="16" Height="16" Background="Transparent"><Ellipse Width="14" Height="14" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Slider}}"/></Grid></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="IsEnabled" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Dot" Property="Opacity" Value="1"/><Setter TargetName="Rail" Property="Height" Value="6"/><Setter TargetName="Done" Property="Height" Value="6"/></MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Key" TargetType="Button">
+      <Setter Property="Focusable" Value="False"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="Transparent"/><Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Disc" CornerRadius="17" Background="{TemplateBinding Background}" Opacity="0.92" RenderTransformOrigin="0.5,0.5"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Opacity" Value="1"/><Setter TargetName="Disc" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1.08" ScaleY="1.08"/></Setter.Value></Setter></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Disc" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.94" ScaleY="0.94"/></Setter.Value></Setter></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Skip" TargetType="Button" BasedOn="{StaticResource Key}"><Setter Property="Foreground" Value="#B4BFCC"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers></Style>
+    <Style TargetType="Slider">
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid Background="Transparent" Height="22">
+            <Border Height="4" CornerRadius="2" Background="#1EEAF4FF" VerticalAlignment="Center"/>
+            <Track x:Name="PART_Track">
+              <Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border x:Name="g" Width="16" Height="16" CornerRadius="8" Background="{DynamicResource Accent}" RenderTransformOrigin="0.5,0.5"/><ControlTemplate.Triggers><Trigger Property="IsDragging" Value="True"><Setter TargetName="g" Property="Background" Value="{DynamicResource Grip}"/><Setter TargetName="g" Property="BorderBrush" Value="{DynamicResource GripEdge}"/><Setter TargetName="g" Property="BorderThickness" Value="1"/><Setter TargetName="g" Property="RenderTransform" Value="{DynamicResource Held}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ContextMenu">
+      <Setter Property="Foreground" Value="#E8EBF0"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ContextMenu"><Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource SheetEdge}" BorderThickness="1" CornerRadius="{DynamicResource RoundMenu}" Padding="4"><ItemsPresenter/></Border></ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="b" CornerRadius="{DynamicResource RoundItem}" Padding="12,7" Background="Transparent"><ContentPresenter ContentSource="Header"/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="#323D4A"/></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ToolTip">
+      <Setter Property="Background" Value="#28313C"/><Setter Property="Foreground" Value="#E8EBF0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="9,6"/>
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="b" CornerRadius="{DynamicResource RoundRow}" Padding="8,7" Margin="0,1" Background="Transparent"><ContentPresenter/></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#0AEAF4FF"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <!-- Music -->
+    <!-- A heart made of EQ bars, kin to the play button -->
+    <Geometry x:Key="HeartSmall">M1.1,4.6 L1.1,7.4 M3.4,2.6 L3.4,9.8 M5.7,2.6 L5.7,12 M8,4.8 L8,14.2 M10.3,2.6 L10.3,12 M12.6,2.6 L12.6,9.8 M14.9,4.6 L14.9,7.4</Geometry>
+    <Style x:Key="BareRow" TargetType="ListBoxItem"><Setter Property="Focusable" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style>
+    <Style x:Key="ColumnHead" TargetType="Button" BasedOn="{StaticResource Flat}"><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="0,3"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Focusable" Value="False"/></Style>
+    <DataTemplate x:Key="SongRow">
+      <Grid Background="Transparent">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition/><ColumnDefinition Width="0.62*"/><ColumnDefinition Width="112"/><ColumnDefinition Width="66"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+        <Border x:Name="Box" Width="38" Height="38" CornerRadius="6" Background="#12EAF4FF" HorizontalAlignment="Left"><Grid><TextBlock Text="♪" Foreground="#4A5766" HorizontalAlignment="Center" VerticalAlignment="Center"/><Border CornerRadius="6"><Border.Background><ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill"/></Border.Background></Border></Grid></Border>
+        <TextBlock x:Name="No" Text="{Binding Lead}" Foreground="#B4BFCC" VerticalAlignment="Center" Margin="12,8"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0"><TextBlock x:Name="Nm" Text="{Binding Name}" FontSize="13.5" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" Foreground="#B4BFCC" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/></StackPanel>
+        <TextBlock Grid.Column="2" Text="{Binding Album}" ToolTip="{Binding Tip}" Foreground="#B4BFCC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
+        <TextBlock Grid.Column="3" Text="{Binding Info}" Foreground="#B4BFCC" FontSize="12" VerticalAlignment="Center"/>
+        <StackPanel x:Name="Lk" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="Pl" Tag="list" Style="{StaticResource Flat}" Padding="7,6" Focusable="False" Opacity="0" ToolTip="Thêm vào playlist" AutomationProperties.Name="Thêm vào playlist"><Path Data="M7,1.5 L7,12.5 M1.5,7 L12.5,7" Stroke="#CDD6E2" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14"/></Button>
+          <Button x:Name="Hb" Tag="like" Style="{StaticResource Flat}" Padding="7,6" Focusable="False" Opacity="0.45" ToolTip="Yêu thích" AutomationProperties.Name="Yêu thích"><Path x:Name="Hp" Data="{StaticResource HeartSmall}" Stroke="#CDD6E2" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16"/></Button>
+        </StackPanel>
+        <Button x:Name="Ac" Grid.Column="3" Grid.ColumnSpan="2" Style="{StaticResource Flat}" Tag="act" Content="{Binding Act}" FontSize="12" Focusable="False" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right"/>
+        <TextBlock Grid.Column="5" Text="{Binding Time}" Foreground="#B4BFCC" FontSize="12" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,6,0"/>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="Hb" Property="Opacity" Value="1"/><Setter TargetName="Pl" Property="Opacity" Value="1"/></DataTrigger>
+        <DataTrigger Binding="{Binding Liked}" Value="True"><Setter TargetName="Hb" Property="Opacity" Value="1"/><Setter TargetName="Hp" Property="Stroke" Value="{DynamicResource Accent}"/><Setter TargetName="Hp" Property="StrokeThickness" Value="1.7"/></DataTrigger>
+        <DataTrigger Binding="{Binding On}" Value="True"><Setter TargetName="Nm" Property="Foreground" Value="{DynamicResource Accent}"/><Setter TargetName="Nm" Property="FontWeight" Value="SemiBold"/><Setter TargetName="No" Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Act}" Value="{x:Null}"><Setter TargetName="Ac" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <Trigger SourceName="Ac" Property="Visibility" Value="Visible"><Setter TargetName="Lk" Property="Visibility" Value="Collapsed"/></Trigger>
+        <DataTrigger Binding="{Binding Lead}" Value="{x:Null}"><Setter TargetName="No" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <Trigger SourceName="No" Property="Visibility" Value="Visible"><Setter TargetName="Box" Property="Visibility" Value="Collapsed"/></Trigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <!-- The list beside the cover: white like everything there -->
+    <DataTemplate x:Key="GazeRow">
+      <DockPanel Background="Transparent">
+        <Border Width="44" Height="44" CornerRadius="7" Background="#18EAF4FF" Margin="0,0,14,0"><Grid><TextBlock Text="♪" Foreground="#8A96A5" HorizontalAlignment="Center" VerticalAlignment="Center"/><Border CornerRadius="7"><Border.Background><ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill"/></Border.Background></Border></Grid></Border>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" Foreground="#CDD6E2" FontSize="13" Width="48" TextAlignment="Right" VerticalAlignment="Center"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+          <Button x:Name="Pl" Tag="list" Style="{StaticResource Flat}" Padding="7,6" Focusable="False" Opacity="0" ToolTip="Thêm vào playlist" AutomationProperties.Name="Thêm vào playlist"><Path Data="M7,1.5 L7,12.5 M1.5,7 L12.5,7" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14"/></Button>
+          <Button x:Name="Hb" Tag="like" Style="{StaticResource Flat}" Padding="7,6" Focusable="False" Opacity="0" ToolTip="Yêu thích" AutomationProperties.Name="Yêu thích"><Path x:Name="Hp" Data="{StaticResource HeartSmall}" Stroke="White" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16"/></Button>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Nm" Text="{Binding Name}" FontSize="15" Foreground="#D5DCE6" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" Foreground="#B4BFCC" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/></StackPanel>
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Liked}" Value="True"><Setter TargetName="Hb" Property="Opacity" Value="0.8"/><Setter TargetName="Hp" Property="StrokeThickness" Value="1.8"/></DataTrigger>
+        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="Hb" Property="Opacity" Value="1"/><Setter TargetName="Pl" Property="Opacity" Value="1"/></DataTrigger>
+        <DataTrigger Binding="{Binding On}" Value="True"><Setter TargetName="Nm" Property="Foreground" Value="White"/><Setter TargetName="Nm" Property="FontWeight" Value="Bold"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <Style x:Key="GazeItem" TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem"><Border x:Name="b" CornerRadius="12" Padding="8,7" Margin="0,1,8,1" Background="Transparent"><ContentPresenter/></Border>
+          <ControlTemplate.Triggers><DataTrigger Binding="{Binding On}" Value="True"><Setter TargetName="b" Property="Background" Value="#22FFFFFF"/></DataTrigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#18FFFFFF"/></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <DataTemplate x:Key="PlaceRow">
+      <DockPanel Background="Transparent">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Tag="play" Content="Phát" Focusable="False" Foreground="{DynamicResource Accent}" x:Name="Go" Opacity="0" Padding="12,6"/>
+        <Border Width="42" Height="42" CornerRadius="21" Background="#12EAF4FF" Margin="0,0,14,0" x:Name="Round"><Grid><Border CornerRadius="21" x:Name="Pic"><Border.Background><ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill"/></Border.Background></Border><Path x:Name="Ic" Data="{Binding Icon}" Stroke="{DynamicResource Accent}" StrokeThickness="1.5" StrokeLineJoin="Round" Width="16" Height="16"/></Grid></Border>
+        <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="13.5" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" Foreground="#B4BFCC" FontSize="12" Margin="0,1,0,0"/></StackPanel>
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="Go" Property="Opacity" Value="1"/></DataTrigger>
+        <Trigger SourceName="Ic" Property="Data" Value="{x:Null}"><Setter TargetName="Ic" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger SourceName="Ic" Property="Visibility" Value="Visible"><Setter TargetName="Pic" Property="Visibility" Value="Collapsed"/><Setter TargetName="Round" Property="CornerRadius" Value="8"/></Trigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <!-- Play on a cover: a dark round glass, in the accent colour once the mouse is on it -->
+    <Style x:Key="PlayDot" TargetType="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/><Setter Property="Width" Value="46"/><Setter Property="Height" Value="46"/><Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="Button"><Border x:Name="b" CornerRadius="23" Background="#B8101419" BorderBrush="#4DFFFFFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5"><Path x:Name="p" Data="M1.5,1.5 L13.5,9 L1.5,16.5 Z" Fill="White" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" Width="15" Height="18" Margin="4,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/><Setter TargetName="b" Property="BorderBrush" Value="Transparent"/><Setter TargetName="p" Property="Fill" Value="#0A0D11"/><Setter TargetName="p" Property="Stroke" Value="#0A0D11"/><Setter TargetName="b" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1.08" ScaleY="1.08"/></Setter.Value></Setter></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></Setter.Value></Setter></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter></Style>
+    <DataTemplate x:Key="CardRow">
+      <ItemsControl ItemsSource="{Binding Cards}" Focusable="False"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate>
+          <Button Tag="open" Width="{Binding Wide}" Cursor="Hand" Focusable="False"><Button.Template><ControlTemplate TargetType="Button">
+            <Border x:Name="b" CornerRadius="12" Padding="9,9,9,11" Background="Transparent"><StackPanel>
+              <Grid Width="{Binding Size}" Height="{Binding Size}">
+                <Border CornerRadius="8" Background="#12EAF4FF"/><TextBlock Text="♪" FontSize="34" Foreground="#4A5766" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"><Border.Background><ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill"/></Border.Background></Border>
+                <Button x:Name="p" Tag="play" Style="{StaticResource PlayDot}" Opacity="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="9" AutomationProperties.Name="Phát"/>
+              </Grid>
+              <TextBlock x:Name="n" Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="13.5" TextTrimming="CharacterEllipsis" Margin="2,9,2,0" Foreground="#E8EBF0"/><TextBlock Text="{Binding Sub}" FontSize="12" Foreground="#B4BFCC" TextTrimming="CharacterEllipsis" Margin="2,1,2,0"/>
+            </StackPanel></Border>
+            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#0EEAF4FF"/><Setter TargetName="p" Property="Opacity" Value="1"/></Trigger><DataTrigger Binding="{Binding On}" Value="True"><Setter TargetName="n" Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger></ControlTemplate.Triggers>
+          </ControlTemplate></Button.Template></Button>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+    <DataTemplate x:Key="NavRow"><DockPanel Background="Transparent"><Path Data="{Binding Icon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16" Margin="2,1,12,0"/><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate>
+    <Style x:Key="NavItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Foreground" Value="#C4CDD8"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers></Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid x:Name="AmbientBox" Background="#0D1015" IsHitTestVisible="False">
+    <Border x:Name="Ambient" Opacity="0.8" IsHitTestVisible="False" Visibility="Collapsed"/>
+    <Border x:Name="Ambient2" IsHitTestVisible="False" Visibility="Collapsed"/>
+    <Border x:Name="Under" IsHitTestVisible="False" Visibility="Collapsed"/>
+    </Grid>
+    <Border x:Name="Grain" IsHitTestVisible="False" Visibility="Collapsed"/>
+    <Grid x:Name="Body">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="326"/><ColumnDefinition/><ColumnDefinition Width="338"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <!-- Banner: shown while config.txt does not point at this app -->
+      <Border x:Name="Banner" Grid.ColumnSpan="3" Background="#3A2F16" Padding="16,10" Visibility="Collapsed">
+        <DockPanel>
+          <Button x:Name="TakeOver" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Dùng Overtone"/>
+          <TextBlock x:Name="BannerText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#FFDf9C" Margin="0,0,16,0"/>
+        </DockPanel>
+      </Border>
+
+      <!-- Presets -->
+      <Border x:Name="ListPanel" Grid.Row="1" Grid.RowSpan="2" Background="{StaticResource Panel}" Padding="12,14,8,12">
+        <DockPanel Margin="0,46,0,0">
+          <Button x:Name="Phone" DockPanel.Dock="Top" Margin="0,0,4,8" ToolTip="Chọn tai nghe để chỉ hiện EQ của tai đó"><StackPanel Orientation="Horizontal"><Grid Width="18" Height="16" Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="M2.6,10.5 L2.6,8 A6.4,6.4 0 0 1 15.4,8 L15.4,10.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Rectangle Width="4" Height="6.4" RadiusX="1.7" RadiusY="1.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="1.6,0,0,0.6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/><Rectangle Width="4" Height="6.4" RadiusX="1.7" RadiusY="1.7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1.6,0.6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></Grid><TextBlock x:Name="PhoneName" VerticalAlignment="Center" MaxWidth="190" TextTrimming="CharacterEllipsis"/><TextBlock Text="▾" Margin="10,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+          <Grid DockPanel.Dock="Top" Margin="0,0,4,10">
+            <TextBox x:Name="Search" Padding="8,7"/>
+            <TextBlock x:Name="SearchHint" Text="Tìm preset" Foreground="{StaticResource Dim}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          </Grid>
+          <Grid DockPanel.Dock="Bottom" Margin="0,10,4,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Button x:Name="NewEq" Content="EQ mới" ToolTip="Tạo EQ mới từ đường phẳng"/>
+            <Button x:Name="Import" Grid.Column="2" Content="Nhập từ file"/>
+          </Grid>
+          <Border x:Name="GoneBar" DockPanel.Dock="Bottom" Visibility="Collapsed" Background="#1A2029" CornerRadius="8" Margin="0,8,4,0" Padding="10,3,4,3"><DockPanel><Button x:Name="GoneUndo" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="Hoàn tác" Foreground="{DynamicResource Accent}" Padding="8,5"/><TextBlock x:Name="GoneText" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+          <Grid x:Name="ListHost">
+          <ListBox x:Name="List" Foreground="#E8EBF0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.GroupStyle><GroupStyle><GroupStyle.HeaderTemplate><DataTemplate>
+              <TextBlock Text="{Binding Name}" Foreground="{StaticResource Dim}" FontSize="12" Margin="8,10,0,4"/>
+            </DataTemplate></GroupStyle.HeaderTemplate></GroupStyle></ListBox.GroupStyle>
+            <ListBox.ItemTemplate><DataTemplate>
+              <DockPanel ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="700" Background="Transparent">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Tag="pin" Content="{Binding Star}" Foreground="{Binding StarBrush}" FontSize="14" ToolTip="Ghim lên đầu"/>
+                <Button x:Name="Drop" DockPanel.Dock="Right" Style="{StaticResource Flat}" Tag="drop" Padding="5,4" Visibility="Collapsed" ToolTip="Xóa preset này" AutomationProperties.Name="Xóa preset"><Path Data="M1,3.5 L13,3.5 M5,3.5 L5,1 L9,1 L9,3.5 M2.6,3.5 L3.4,14 L10.6,14 L11.4,3.5 M5.7,6.5 L5.9,11 M8.3,6.5 L8.1,11" Stroke="#8A97A6" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="15"/></Button>
+                <Border Width="42" Height="22" CornerRadius="5" Background="#0D1015" Margin="0,0,9,0" ClipToBounds="True">
+                  <Path Data="{Binding Thumb}" Stroke="{DynamicResource Accent}" StrokeThickness="1.3"/>
+                </Border>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+              <DataTemplate.Triggers><DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="Drop" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <Border x:Name="DropLine" Height="3" CornerRadius="1.5" Background="{DynamicResource Accent}" VerticalAlignment="Top" Margin="4,0,14,0" IsHitTestVisible="False" Visibility="Collapsed"/>
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <!-- Graph -->
+      <DockPanel x:Name="Centre" Grid.Row="1" Grid.Column="1" Margin="18,14,18,10">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+          <StackPanel x:Name="HeadButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="Undo" Content="Hoàn tác" Margin="0,0,6,0" ToolTip="Ctrl+Z"/>
+            <Button x:Name="Save" Content="Lưu" Margin="0,0,6,0" ToolTip="Ctrl+S"/>
+            <Button x:Name="SaveAs" Content="Lưu tên mới" Margin="0,0,6,0"/>
+            <Button x:Name="More" ToolTip="Thêm"><Grid Width="18"><TextBlock Text=" "/><Path Data="M2,2 L2,2.01 M9,2 L9,2.01 M16,2 L16,2.01" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Button>
+          </StackPanel>
+          <Button x:Name="ToggleList" DockPanel.Dock="Left" Style="{StaticResource Flat}" Padding="7" Margin="-8,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="Ẩn hiện danh sách EQ">
+            <Path Data="M3.5,1 L16.5,1 C18,1 19,2 19,3.5 L19,12.5 C19,14 18,15 16.5,15 L3.5,15 C2,15 1,14 1,12.5 L1,3.5 C1,2 2,1 3.5,1 Z M6,4.5 L6,11.5" Stroke="#B4BFCC" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/>
+          </Button>
+          <Button x:Name="MusicIcon" DockPanel.Dock="Left" Style="{StaticResource Flat}" Padding="7" Margin="-6,0,8,0" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Qua bên Nhạc" AutomationProperties.Name="Nhạc"><Path Data="M5.5,12.5 L5.5,3 L13.5,1.5 L13.5,11 M5.5,12.5 A2,2 0 1 1 5.49,12.4 M13.5,11 A2,2 0 1 1 13.49,10.9" Stroke="#B4BFCC" StrokeThickness="1.6" StrokeLineJoin="Round" Width="16" Height="16"/></Button>
+          <StackPanel>
+            <TextBlock x:Name="Title" FontSize="21" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Status" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+          </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Border x:Name="ViewGroup" DockPanel.Dock="Right" Margin="6,0,-6,0"><StackPanel Orientation="Horizontal">
+          <Button x:Name="ToggleLevel" Style="{StaticResource Flat}" Padding="7" AutomationProperties.Name="Ẩn hiện thanh dưới"><Path Data="M3.5,1 L16.5,1 C18,1 19,2 19,3.5 L19,12.5 C19,14 18,15 16.5,15 L3.5,15 C2,15 1,14 1,12.5 L1,3.5 C1,2 2,1 3.5,1 Z M4.5,11.5 L15.5,11.5" Stroke="#B4BFCC" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/></Button>
+          <Button x:Name="ToggleBand" Style="{StaticResource Flat}" Padding="7" AutomationProperties.Name="Ẩn hiện bảng band"><Path Data="M3.5,1 L16.5,1 C18,1 19,2 19,3.5 L19,12.5 C19,14 18,15 16.5,15 L3.5,15 C2,15 1,14 1,12.5 L1,3.5 C1,2 2,1 3.5,1 Z M14,4.5 L14,11.5" Stroke="#B4BFCC" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/></Button>
+          <Button x:Name="Panels" Style="{StaticResource Flat}" Padding="7" AutomationProperties.Name="Ẩn hiện tất cả"><Path Data="M3.5,1 L16.5,1 C18,1 19,2 19,3.5 L19,12.5 C19,14 18,15 16.5,15 L3.5,15 C2,15 1,14 1,12.5 L1,3.5 C1,2 2,1 3.5,1 Z" Stroke="#B4BFCC" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/></Button>
+          <Button x:Name="Full" Style="{StaticResource Flat}" Padding="7" AutomationProperties.Name="Toàn màn hình"><Path Data="M2,5.5 L2,1.5 L6.5,1.5 M13.5,1.5 L18,1.5 L18,5.5 M18,10.5 L18,14.5 L13.5,14.5 M6.5,14.5 L2,14.5 L2,10.5" Stroke="#B4BFCC" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/></Button>
+        </StackPanel></Border>
+        <Button x:Name="Compare" DockPanel.Dock="Right" Content="So A/B" ToolTip="So EQ đang nghe với một EQ khác, tự cân cho to bằng nhau"/>
+        <Border x:Name="TabPanel" DockPanel.Dock="Left" Background="{StaticResource Panel}" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="TabEq" Content="EQ" ToolTip="Đường EQ đang chỉnh"/>
+            <RadioButton x:Name="TabAfter" Content="Sau EQ" ToolTip="Tiếng của tai nghe sau khi cộng EQ, đặt trong vùng chuẩn"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="ToolGroup" DockPanel.Dock="Left" Margin="8,0,0,0"><StackPanel Orientation="Horizontal"><Button x:Name="PullIn" Padding="11,7" AutomationProperties.Name="Kéo vào vùng"><Grid Width="22" Height="18"><Path Data="M1,5.5 C6,0.5 12,8 21,2.5 L21,12.5 C12,18 6,10.5 1,15.5 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.28"/><Path Data="M1,10.5 C6,5.5 12,13 21,7.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Grid></Button>
+        <Button x:Name="MatchNow" Padding="11,7" Margin="6,0,0,0" AutomationProperties.Name="Khớp target"><Grid Width="18" Height="18"><Path Data="M9,1.2 A7.8,7.8 0 1 1 8.99,1.2 M9,5 A4,4 0 1 1 8.99,5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/><Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></Grid></Button>
+        </StackPanel></Border>
+        <Button x:Name="Rate" Style="{StaticResource Flat}" Foreground="{StaticResource Dim}" HorizontalAlignment="Right" Margin="4,0,6,0"/>
+        </DockPanel>
+        <Border x:Name="CompareBar" DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="10" Padding="8" Margin="0,0,0,8" Visibility="Collapsed">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="6"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <RadioButton x:Name="PlayA" Style="{StaticResource Side}" BorderBrush="#5EEAD4"><TextBlock x:Name="NameA" TextTrimming="CharacterEllipsis"/></RadioButton>
+              <RadioButton x:Name="PlayB" Grid.Column="2" Style="{StaticResource Side}" BorderBrush="#FB923C"><TextBlock x:Name="NameB" TextTrimming="CharacterEllipsis"/></RadioButton>
+            </Grid>
+            <DockPanel Margin="6,8,0,0">
+              <Button x:Name="CompareUse" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="13,6" Content="Dùng bản này" ToolTip="Kết thúc và giữ bản đang nghe"/>
+              <Button x:Name="CompareStop" DockPanel.Dock="Right" Content="Thôi" Margin="8,0,6,0" ToolTip="Kết thúc và quay về bản A"/>
+              <Button x:Name="Blind" DockPanel.Dock="Left" Content="So mù" Margin="-6,0,8,0" ToolTip="Giấu tên và tráo hai bản 8 lượt, xem bạn thích bản nào thật"/>
+              <TextBlock x:Name="CompareText" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+        <Border x:Name="ProbeBar" DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="10" Padding="12,10" Margin="0,0,0,8" Visibility="Collapsed">
+          <StackPanel>
+            <DockPanel>
+              <Button x:Name="ProbeSweep" DockPanel.Dock="Left" MinWidth="64" Content="Quét" ToolTip="Phát tiếng cao dần từ 3 tới 12 kHz trong 20 giây"/>
+              <TextBlock x:Name="ProbeHz" DockPanel.Dock="Right" Width="62" TextAlignment="Right" Text="3.0 kHz" VerticalAlignment="Center"/>
+              <Slider x:Name="ProbeFreq" Minimum="0" Maximum="1" Margin="12,0,0,0" VerticalAlignment="Center" IsMoveToPointEnabled="True" ToolTip="Kéo để dừng ở một tần số và nghe kỹ" AutomationProperties.Name="Tần số tiếng thử"/>
+            </DockPanel>
+            <DockPanel Margin="0,10,0,0">
+              <Button x:Name="ProbeDone" DockPanel.Dock="Right" Content="Xong" Margin="6,0,0,0" ToolTip="Giữ các chỗ đã hạ, chưa lưu vào preset"/>
+              <Button x:Name="ProbeDrop" DockPanel.Dock="Right" Content="Bỏ hết" Margin="10,0,0,0" ToolTip="Về lại EQ trước khi dò"/>
+              <Slider x:Name="ProbeLevel" DockPanel.Dock="Right" Minimum="-54" Maximum="-24" Width="90" VerticalAlignment="Center" ToolTip="Tiếng thử to hay nhỏ" AutomationProperties.Name="Độ to tiếng thử"/>
+              <TextBlock DockPanel.Dock="Right" Text="To nhỏ" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="10,0,6,0"/>
+              <Button x:Name="ProbeMark" DockPanel.Dock="Left" Style="{StaticResource Primary}" Content="Chỗ này chói" HorizontalAlignment="Left"/>
+            </DockPanel>
+            <TextBlock x:Name="ProbeText" Foreground="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <WrapPanel x:Name="ProbeMarks"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="GraphHost" Background="#0A0D11" CornerRadius="12" BorderBrush="{StaticResource Line}" BorderThickness="1"/>
+      </DockPanel>
+
+      <!-- Music: the other side of the window -->
+      <Grid x:Name="Music" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="3" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="248"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border x:Name="MusicNav" Background="{StaticResource Panel}" Padding="12,60,8,10">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" Margin="0,0,4,10"><TextBox x:Name="SongSearch" Padding="8,7"/><TextBlock x:Name="SongSearchHint" Text="Tìm bài, album, ca sĩ" Foreground="{StaticResource Dim}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
+            <DockPanel DockPanel.Dock="Bottom" Margin="-3,8,0,0"><Button x:Name="MusicLook" DockPanel.Dock="Right" Style="{StaticResource Flat}" Foreground="{StaticResource Dim}" Content="Giao diện"/><Button x:Name="Roots" DockPanel.Dock="Left" Style="{StaticResource Flat}" Foreground="{StaticResource Dim}" Content="Thư mục nhạc"/><TextBlock/></DockPanel>
+            <TextBlock x:Name="SongCount" DockPanel.Dock="Bottom" Foreground="{StaticResource Dim}" FontSize="12" Margin="8,6,0,0"/>
+            <ListBox x:Name="NavMain" DockPanel.Dock="Top" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NavRow}" ItemContainerStyle="{StaticResource NavItem}" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            <DockPanel DockPanel.Dock="Top" Margin="8,14,4,4"><Button x:Name="NewList" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="Tạo mới" FontSize="12" Foreground="{StaticResource Dim}"/><TextBlock Text="Playlist" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center"/></DockPanel>
+            <ListBox x:Name="NavLists" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NavRow}" ItemContainerStyle="{StaticResource NavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+          </DockPanel>
+        </Border>
+        <DockPanel Grid.Column="1" Margin="22,16,14,0">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12">
+            <Button x:Name="SongBack" DockPanel.Dock="Left" Padding="12,8" Margin="0,0,14,0" VerticalAlignment="Center" ToolTip="Quay lại" AutomationProperties.Name="Quay lại"><Path Data="M14,7 L2,7 M7,2 L2,7 L7,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="14"/></Button>
+            <Border x:Name="SongArt" DockPanel.Dock="Left" Width="128" Height="128" CornerRadius="12" Margin="0,0,18,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"><StackPanel x:Name="CardTools" Orientation="Horizontal" Margin="0,0,12,0" Visibility="Collapsed"><Path Data="M1,1 L6,1 L6,6 L1,6 Z M8.5,1 L13.5,1 L13.5,6 L8.5,6 Z M1,8.5 L6,8.5 L6,13.5 L1,13.5 Z M8.5,8.5 L13.5,8.5 L13.5,13.5 L8.5,13.5 Z" Stroke="#B4BFCC" StrokeThickness="1.2" Width="15" Height="15" VerticalAlignment="Center"/><Slider x:Name="CardSize" Style="{StaticResource SeekBar}" Foreground="{DynamicResource Accent}" Width="112" Minimum="130" Maximum="400" SmallChange="20" LargeChange="40" IsMoveToPointEnabled="True" Focusable="False" Cursor="Hand" ToolTip="Cỡ bìa album. Giữ Ctrl rồi lăn chuột cũng được." AutomationProperties.Name="Cỡ bìa album"/></StackPanel><Button x:Name="SongPlay" Style="{StaticResource Primary}" Content="Phát" Margin="0,0,6,0"/><Button x:Name="SongMix" Content="Trộn bài" Margin="0,0,6,0"/><Button x:Name="SongClean" Content="Dọn bản thừa" Margin="0,0,6,0" Visibility="Collapsed" ToolTip="Giữ bản tốt nhất, mấy bản còn lại vào Thùng rác. App hỏi lại trước khi làm."/><Button x:Name="SongMore" ToolTip="Nhập playlist, hẹn giờ tắt nhạc"><Grid Width="18"><TextBlock Text=" "/><Path Data="M2,2 L2,2.01 M9,2 L9,2.01 M16,2 L16,2.01" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Button></StackPanel>
+            <StackPanel VerticalAlignment="Center"><TextBlock x:Name="SongHead" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="SongSub" Foreground="#B4BFCC" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/></StackPanel>
+          </DockPanel>
+          <Grid x:Name="Columns" DockPanel.Dock="Top" Margin="8,0,26,4">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition/><ColumnDefinition Width="0.62*"/><ColumnDefinition Width="112"/><ColumnDefinition Width="66"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="By_name" Style="{StaticResource ColumnHead}" Margin="0,0,16,0"/><Button x:Name="By_artist" Style="{StaticResource ColumnHead}"/></StackPanel>
+            <Button x:Name="By_album" Grid.Column="2" Style="{StaticResource ColumnHead}"/><Button x:Name="By_kind" Grid.Column="3" Style="{StaticResource ColumnHead}"/><Button x:Name="By_time" Grid.Column="4" Grid.ColumnSpan="2" Style="{StaticResource ColumnHead}" HorizontalAlignment="Right" Margin="0,0,6,0"/>
+          </Grid>
+          <Grid>
+            <ListBox x:Name="Songs" Foreground="#E8EBF0" Background="Transparent" BorderThickness="0" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"/>
+            <TextBlock x:Name="NoSongs" Foreground="#B4BFCC" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" Visibility="Collapsed"/>
+            <StackPanel x:Name="NoFolder" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"><TextBlock Text="Nhạc của bạn nằm ở đâu?" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/><TextBlock Text="App chỉ đọc file, không sửa, không dời gì hết." Foreground="#B4BFCC" HorizontalAlignment="Center" Margin="0,6,0,18"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button x:Name="FirstFound" Style="{StaticResource Primary}" Margin="0,0,8,0"/><Button x:Name="FirstFolder" Content="Chọn thư mục"/></StackPanel></StackPanel>
+          </Grid>
+        </DockPanel>
+        <Border x:Name="MusicBar" Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource Panel}" Padding="14,10,16,10">
+          <DockPanel>
+            <Border x:Name="NowBox" DockPanel.Dock="Left" Width="54" Height="54" CornerRadius="8" Background="#12EAF4FF" Margin="0,0,14,0" Cursor="Hand" ToolTip="Xem bìa lớn"><Border x:Name="NowArt" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
+            <StackPanel DockPanel.Dock="Right" Margin="18,0,0,0" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock x:Name="NowInfo" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Button x:Name="AddNow" Style="{StaticResource Flat}" Padding="8,6" Focusable="False" ToolTip="Thêm bài đang phát vào playlist" AutomationProperties.Name="Thêm vào playlist"><Path Data="M7.5,1.5 L7.5,13.5 M1.5,7.5 L13.5,7.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15"/></Button>
+                <Button x:Name="LikeNow" Style="{StaticResource Flat}" Padding="8,5" Focusable="False" ToolTip="Yêu thích" AutomationProperties.Name="Yêu thích"></Button>
+                <Button x:Name="Shuffle" Style="{StaticResource Flat}" Padding="8,6" Focusable="False" AutomationProperties.Name="Trộn bài"><Path Data="M1,3 L4,3 L11,12 L15,12 M1,12 L4,12 L11,3 L15,3 M13,1 L15.5,3 L13,5 M13,10 L15.5,12 L13,14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="15"/></Button>
+                <Button x:Name="Repeat" Style="{StaticResource Flat}" Padding="8,6" Focusable="False" AutomationProperties.Name="Lặp lại"><Grid><Path Data="M1.5,7 L1.5,6 C1.5,4 3,3 4.5,3 L14.5,3 M12.5,1 L14.8,3 L12.5,5 M15,8 L15,9 C15,11 13.5,12 12,12 L2,12 M4,10 L1.7,12 L4,14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="15"/><TextBlock x:Name="RepeatOne" Text="1" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/></Grid></Button>
+                <Path Data="M1,5 L4,5 L8,1.5 L8,12.5 L4,9 L1,9 Z M10.5,4.5 C12,6 12,8 10.5,9.5" Stroke="#93A0AF" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <Slider x:Name="Volume" Style="{StaticResource SeekBar}" Foreground="{DynamicResource Accent}" Width="112" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1" IsMoveToPointEnabled="True" Focusable="False" Cursor="Hand" AutomationProperties.Name="Âm lượng"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0"><Button x:Name="MusicStraight" Style="{StaticResource Flat}" FontSize="12" Foreground="{StaticResource Dim}"/><Button x:Name="MusicEq" Style="{StaticResource Flat}" FontSize="12" Foreground="{StaticResource Dim}" MaxWidth="300" ToolTip="Bật tắt hoặc đổi EQ"/><Button x:Name="MusicGaze" Style="{StaticResource Flat}" FontSize="12" Foreground="{StaticResource Dim}" Content="Ngắm bìa"/></StackPanel>
+            </StackPanel>
+            <TextBlock x:Name="MusicNote" DockPanel.Dock="Bottom" Foreground="#FDBA74" FontSize="12" TextTrimming="CharacterEllipsis" Margin="4,2,0,0"/>
+            <Border x:Name="MusicMedia" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- Bands -->
+      <Border x:Name="BandPanel" Grid.Row="1" Grid.Column="2" Grid.RowSpan="2" Background="{StaticResource Panel}" Padding="12,14,8,12">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="4,0,4,8">
+            <Button x:Name="AddBand" DockPanel.Dock="Right" Content="Thêm band"/>
+            <Button x:Name="Flatten" DockPanel.Dock="Right" Content="Flatten" Margin="0,0,6,0" ToolTip="Đưa mọi band về 0 dB, giữ nguyên các chấm. Hoàn tác được."/>
+            <TextBlock x:Name="BandTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Grid DockPanel.Dock="Top" Margin="6,0,12,4">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="46"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="2" Text="Hz" HorizontalAlignment="Center" Foreground="{StaticResource Dim}"/>
+            <TextBlock Grid.Column="3" Text="dB" HorizontalAlignment="Center" Foreground="{StaticResource Dim}"/>
+            <TextBlock Grid.Column="4" Text="Q" HorizontalAlignment="Center" Foreground="{StaticResource Dim}"/>
+          </Grid>
+          <ScrollViewer x:Name="BandScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Bands" Margin="0,0,4,0"/></ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Levels -->
+      <Border x:Name="LevelPanel" Grid.Row="2" Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="12" Margin="18,0,18,16" Padding="18,12">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="26"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel x:Name="MediaHome" Grid.ColumnSpan="4">
+            <DockPanel x:Name="Media" Margin="-6,-4,0,10" Visibility="Collapsed">
+              <StackPanel x:Name="MediaKeys" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="MediaPrev" Style="{StaticResource Skip}" ToolTip="Bài trước" AutomationProperties.Name="Bài trước"><Path Data="M2,2 L2,12 M13,2.5 L13,11.5 L5.5,7 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="14"/></Button>
+                <Button x:Name="MediaPlay" Style="{StaticResource Key}" Margin="5,0" AutomationProperties.Name="Phát hoặc dừng"/>
+                <Button x:Name="MediaNext" Style="{StaticResource Skip}" ToolTip="Bài kế" AutomationProperties.Name="Bài kế"><Path Data="M2,2.5 L9.5,7 L2,11.5 Z M13,2 L13,12" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="14"/></Button>
+              </StackPanel>
+              <StackPanel x:Name="MediaInfo" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="MediaText" TextTrimming="CharacterEllipsis"/>
+                <Grid x:Name="MediaTime" Visibility="Hidden">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <TextBlock x:Name="MediaAt" MinWidth="30" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="MediaLen" Grid.Column="2" MinWidth="30" TextAlignment="Right" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center"/>
+                  <Slider x:Name="MediaBar" Grid.Column="1" Style="{StaticResource SeekBar}" Foreground="{DynamicResource Accent}" Minimum="0" Maximum="1" Focusable="False" Cursor="Hand" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Tua bài hát"/>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+            <UniformGrid x:Name="Macros" Columns="4" Margin="-8,0,-8,8"/>
+          </StackPanel>
+          <StackPanel Grid.Row="1">
+            <DockPanel>
+              <TextBox x:Name="PreBox" DockPanel.Dock="Right" Width="58" TextAlignment="Center" Padding="4,3"/>
+              <TextBlock Text="Preamp (dB)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <Slider x:Name="Pre" Minimum="-20" Maximum="6" Margin="0,4,0,0" SmallChange="0.1" LargeChange="1"/>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="2">
+            <DockPanel Height="26">
+              <TextBlock x:Name="ClipText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="Mức phát ra" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Grid x:Name="MeterHost" Height="6" Margin="0,12,0,0">
+              <Border Background="#1EEAF4FF" CornerRadius="3"/>
+              <Border x:Name="Meter" Background="{DynamicResource Accent}" CornerRadius="3" HorizontalAlignment="Left" Width="0"/>
+            </Grid>
+          </StackPanel>
+          <Button x:Name="Power" Grid.Row="1" Grid.Column="3" Margin="24,0,0,0" MinWidth="104" VerticalAlignment="Center" ToolTip="Tắt EQ để so sánh"/>
+          <DockPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="0,10,0,-3">
+            <Button x:Name="Reset" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="Reset" FontSize="12" Foreground="{StaticResource Dim}" ToolTip="Đưa mọi cài đặt về mặc định, không xóa preset"/>
+            <WrapPanel VerticalAlignment="Center">
+              <CheckBox x:Name="AntiClip" Content="Chống clip" ToolTip="Tự hạ preamp khi tiếng quá mức. Bỏ tick thì bài to có thể bị rè." Margin="0,2,14,2"/>
+              <CheckBox x:Name="KeepLevel" Content="Giữ âm lượng" Margin="0,2,14,2" ToolTip="Tắt EQ vẫn giữ preamp nên tiếng không vọt. Bỏ tick thì tắt EQ sẽ to lên."/>
+              <Button x:Name="Probe" Style="{StaticResource Flat}" Content="Dò treble" Foreground="{StaticResource Dim}" Margin="-6,-1,2,-1" ToolTip="Phát tiếng quét 3 tới 12 kHz, nghe chỗ nào chói thì bấm để hạ đúng chỗ đó theo tai bạn"/>
+              <Button x:Name="Aim" Style="{StaticResource Flat}" Content="Target" Foreground="{StaticResource Dim}" Margin="-6,-1,2,-1" ToolTip="Vẽ một đường target lên đồ thị để chỉnh theo. Mỗi target ghi rõ máy đo, và được so với số đo tai của bạn trên đúng loại máy đó."/>
+              <Button x:Name="Match" Style="{StaticResource Flat}" Content="Mức khớp" Foreground="{StaticResource Dim}" Margin="-6,-1,2,-1" Visibility="Collapsed" ToolTip="Khớp target bao nhiêu phần trăm, hoặc lưu bản khớp thành preset mới"/>
+              <Button x:Name="SongEq" Style="{StaticResource Flat}" Content="EQ theo bài" Foreground="{StaticResource Dim}" Margin="-6,-1,2,-1" ToolTip="Gắn EQ cho bài, album hoặc ca sĩ đang phát, lần sau tới là tự bật"/>
+              <Button x:Name="Look" Style="{StaticResource Flat}" Content="Giao diện" Foreground="{StaticResource Dim}" Margin="-6,-1,2,-1" ToolTip="Vùng chuẩn, lưới, phổ nhạc, ambient, bìa bài hát, màu và ảnh nền"/>
+              <Button x:Name="GazeOn" Style="{StaticResource Flat}" Content="Ngắm bìa" Foreground="{StaticResource Dim}" Margin="-6,-1,0,-1" ToolTip="Toàn màn hình, chỉ còn bìa với tên bài. Esc để thoát."/>
+              <Popup x:Name="LookPop" PlacementTarget="{Binding ElementName=Look}" Placement="Top" VerticalOffset="-6" AllowsTransparency="True" StaysOpen="False">
+                <Border Background="{DynamicResource Sheet}" BorderBrush="{DynamicResource SheetEdge}" BorderThickness="1" CornerRadius="{DynamicResource RoundBig}" Padding="16,10,16,14" MinWidth="210">
+                  <StackPanel>
+                    <CheckBox x:Name="ShowZone" Content="Hiện vùng chuẩn" Margin="0,4,0,4" ToolTip="Preference Bounds đã trừ số đo của tai nghe (Cosmo hoặc Para). Đường xanh nằm trong vùng xám là tiếng nằm trong vùng. Không đúng cho tai nghe khác."/>
+                    <CheckBox x:Name="ShowCurve" Content="Đường EQ" Margin="0,4,0,4" ToolTip="Đường EQ, đường gốc và các chấm band. Bỏ tick để ngắm phổ nhạc và ảnh nền. EQ vẫn chạy, chỉ là không kéo band trên đồ thị được."/>
+              <CheckBox x:Name="ShowGrid" Content="Lưới" Margin="0,4,0,4" ToolTip="Đường lưới, số và hàng tên vùng (Sub bass, Mid bass...). Bỏ tick để ngắm ảnh nền cho rõ."/>
+                    <CheckBox x:Name="ShowSpec" Content="Phổ nhạc" Margin="0,4,0,4" ToolTip="Hiện tần số nào đang kêu, vẽ sau đồ thị. App nghe lại tiếng đang phát ra loa (không mở micro, không lưu), nên phần mềm bảo mật có thể hỏi quyền ghi âm."/>
+                    <CheckBox x:Name="UseAmbient" Content="Ambient" Margin="0,4,0,4" ToolTip="Nhuộm cả cửa sổ bằng màu lấy từ Ảnh nền"/>
+                    <CheckBox x:Name="Follow" Content="Theo bài hát" Margin="0,4,0,4" ToolTip="Lấy ảnh bìa của bài đang phát làm nền và màu Ambient, tự đổi theo bài. Bài không có bìa thì dùng Ảnh nền của bạn."/>
+                    <CheckBox x:Name="Sharp" Content="Bìa nét" Margin="0,4,0,4" ToolTipService.ShowOnDisabled="True" ToolTip="Tìm bìa lớn trên Apple, YouTube và YouTube Music khi Theo bài hát đang bật. App sẽ gửi tên bài và ca sĩ đang phát lên ba chỗ đó (video thì là tên video và tên kênh). Bỏ tick thì không gửi gì. Không tìm thấy bìa đúng thì giữ ảnh cũ."/>
+                    <CheckBox x:Name="Lyric" Content="Lời bài hát" Margin="0,4,0,4" ToolTip="Lời chạy theo nhạc trong Ngắm bìa. App sẽ gửi tên bài và ca sĩ đang phát lên LRCLIB, một kho lời miễn phí. Bỏ tick thì không gửi gì. Bài nào kho không có hoặc khác độ dài thì không hiện."/>
+                    <Button x:Name="Frame" Content="Kiểu khung" Margin="0,8,0,-2" ToolTip="Khung thường, khung kính, hoặc kính lỏng bẻ cong màu và ảnh phía sau. Hai kiểu kính cần Ambient."/>
+                    <UniformGrid Columns="2" Margin="-3,8,-3,0">
+                      <Button x:Name="SpecLook" Content="Kiểu phổ" Margin="3,0,3,6" ToolTip="Dải lụa, sáng theo EQ, quầng sáng, neon hoặc sóng"/><Button x:Name="Language" Content="English" Margin="3,0,3,6"/>
+                      <Button x:Name="Colour" Content="Màu" Margin="3,0" ToolTip="Đổi màu nhấn của app, hoặc để nó tự đổi theo Ambient"/>
+                      <Button x:Name="Picture" Content="Ảnh nền" Margin="3,0" ToolTip="Đặt ảnh của bạn sau đồ thị, chỉnh đậm nhạt, đổi hoặc xóa. Kéo thả ảnh vào app cũng được."/>
+                    </UniformGrid>
+                  </StackPanel>
+                </Border>
+              </Popup>
+            </WrapPanel>
+          </DockPanel>
+        </Grid>
+      </Border>
+      <Border x:Name="ModeSwitch" Grid.Row="1" Grid.ColumnSpan="3" Background="#12EAF4FF" CornerRadius="9" Padding="3" Margin="12,14,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"><StackPanel Orientation="Horizontal"><RadioButton x:Name="ToEq" GroupName="Side" Content="EQ" IsChecked="True"/><RadioButton x:Name="ToMusic" GroupName="Side" Content="Nhạc"/></StackPanel></Border>
+    </Grid>
+
+    <!-- Looking at the cover -->
+    <Grid x:Name="Gaze" Background="#01000000" Visibility="Collapsed">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="GazeSide" Width="0*"/></Grid.ColumnDefinitions>
+      <Canvas x:Name="GazeWords" Grid.Column="1" Background="#01000000" ClipToBounds="True" Margin="10,70,70,70">
+        <Canvas.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="Transparent" Offset="0"/><GradientStop Color="Black" Offset="0.18"/><GradientStop Color="Black" Offset="0.75"/><GradientStop Color="Transparent" Offset="1"/></LinearGradientBrush></Canvas.OpacityMask>
+        <StackPanel x:Name="WordList"><StackPanel.RenderTransform><TranslateTransform x:Name="WordMove"/></StackPanel.RenderTransform></StackPanel>
+      </Canvas>
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Border x:Name="GazeCard" CornerRadius="16" HorizontalAlignment="Center"><Border.Effect><DropShadowEffect BlurRadius="50" ShadowDepth="8" Direction="270" Opacity="0.5"/></Border.Effect></Border>
+        <TextBlock x:Name="GazeTitle" FontSize="26" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="1000" Margin="20,26,20,0"/>
+        <TextBlock x:Name="GazeBy" FontSize="16" Foreground="#CDD6E2" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="1000" Margin="20,4,20,0"/>
+        <Border x:Name="GazeMedia" Width="560" Margin="0,18,0,0" Background="#01000000"/>
+        <StackPanel x:Name="GazeKeys" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="Collapsed">
+          <Button x:Name="GazeLike" Style="{StaticResource Flat}" Foreground="White" Padding="12,9" Margin="3,0" Focusable="False" ToolTip="Yêu thích" AutomationProperties.Name="Yêu thích"></Button>
+          <Button x:Name="GazeAdd" Style="{StaticResource Flat}" Foreground="White" Padding="12,9" Margin="3,0" Focusable="False" ToolTip="Thêm bài đang phát vào playlist" AutomationProperties.Name="Thêm bài đang phát vào playlist"><Path Data="M8.5,1 L8.5,14 M2,7.5 L15,7.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="15"/></Button>
+          <Button x:Name="GazeShuffle" Style="{StaticResource Flat}" Foreground="White" Padding="12,9" Margin="3,0" Focusable="False" ToolTip="Trộn bài" AutomationProperties.Name="Trộn bài"><Path Data="M1,3 L4,3 L11,12 L15,12 M1,12 L4,12 L11,3 L15,3 M13,1 L15.5,3 L13,5 M13,10 L15.5,12 L13,14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="15"/></Button>
+          <Button x:Name="GazeRepeat" Style="{StaticResource Flat}" Foreground="White" Padding="12,9" Margin="3,0" Focusable="False" ToolTip="Lặp lại" AutomationProperties.Name="Lặp lại"><Grid><Path Data="M1.5,7 L1.5,6 C1.5,4 3,3 4.5,3 L14.5,3 M12.5,1 L14.8,3 L12.5,5 M15,8 L15,9 C15,11 13.5,12 12,12 L2,12 M4,10 L1.7,12 L4,14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="15"/><TextBlock x:Name="GazeOne" Text="1" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/></Grid></Button>
+          <Button x:Name="GazeQueue" Style="{StaticResource Flat}" Foreground="White" Padding="12,9" Margin="3,0" Focusable="False" ToolTip="Danh sách bài" AutomationProperties.Name="Danh sách bài"><Path Data="M1,2.5 L1.5,2.5 M5,2.5 L16,2.5 M1,7.5 L1.5,7.5 M5,7.5 L16,7.5 M1,12.5 L1.5,12.5 M5,12.5 L16,12.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="15"/></Button>
+        </StackPanel>
+        <TextBlock x:Name="GazeNote" FontSize="13" Foreground="#CDD6E2" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="700" MinHeight="18" Margin="20,4,20,0"/>
+      </StackPanel>
+      <DockPanel x:Name="GazeList" Grid.Column="1" Margin="10,64,54,54" MaxWidth="760" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock x:Name="GazeCount" DockPanel.Dock="Right" Foreground="#CDD6E2" FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/><Button x:Name="GazeFrom" Style="{StaticResource Flat}" Foreground="White" FontSize="20" FontWeight="SemiBold" Padding="10,6" HorizontalAlignment="Left" Focusable="False" ToolTip="Đổi danh sách"/></DockPanel>
+        <Grid>
+          <ListBox x:Name="GazeSongs" Background="Transparent" BorderThickness="0" Focusable="False" ItemTemplate="{StaticResource GazeRow}" ItemContainerStyle="{StaticResource GazeItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"/>
+          <TextBlock x:Name="GazeEmpty" Text="Danh sách này chưa có bài nào." Foreground="#CDD6E2" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+        </Grid>
+      </DockPanel>
+      <StackPanel x:Name="GazeTools" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18,18,66,18">
+        <Button x:Name="WordSooner" Style="{StaticResource Flat}" Content="Sớm hơn" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Lời đang chậm hơn nhạc: cho lời chạy sớm thêm nửa giây. App nhớ riêng cho bài này."/>
+        <Button x:Name="WordLater" Style="{StaticResource Flat}" Content="Trễ hơn" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Lời đang chạy trước nhạc: cho lời trễ thêm nửa giây. App nhớ riêng cho bài này."/>
+        <Button x:Name="GazeWord" Style="{StaticResource Flat}" Content="Lời: tắt" FontSize="13" Padding="12,9" ToolTip="Hiện lời chạy theo nhạc. Khi bật, app gửi tên bài và ca sĩ đang phát lên LRCLIB để tìm lời. Tắt thì không gửi gì."/>
+      </StackPanel>
+      <Button x:Name="GazeOff" Grid.ColumnSpan="2" Style="{StaticResource Flat}" Padding="12" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18" ToolTip="Thoát (Esc)" AutomationProperties.Name="Thoát ngắm bìa"><Path Data="M1,1 L13,13 M13,1 L1,13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14"/></Button>
+    </Grid>
+
+    <!-- Dialog -->
+    <Grid x:Name="Dialog" Background="#B0000000" Visibility="Collapsed">
+      <Border Background="{DynamicResource Sheet}" CornerRadius="16" Padding="24" Width="430" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource SheetEdge}" BorderThickness="1">
+        <StackPanel>
+          <TextBlock x:Name="DlgTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="DlgText" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          <TextBox x:Name="DlgBox" Margin="0,14,0,0" Padding="8,7"/>
+          <WrapPanel x:Name="DlgPhones" Margin="0,12,0,0"/>
+          <StackPanel x:Name="DlgButtons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
