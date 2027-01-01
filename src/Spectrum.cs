@@ -181,8 +181,9 @@ namespace EqGon
         }
 
         // ---------- how it looks ----------
+        public const int First = 2; // Haze, until another style is picked
         public static readonly string[] Looks = { Lang.S("Dải lụa"), Lang.S("Sáng theo EQ"), Lang.S("Quầng sáng"), "Neon", Lang.S("Sóng") };
-        int look, also = -1, layer; bool tinted = true, low; Color accent = App.Teal; double flow; // flow: how far the silk has drifted, faster in loud music
+        int look = First, also = -1, layer; bool tinted = true, low; Color accent = App.Teal; double flow; // flow: how far the silk has drifted, faster in loud music
         public Func<double[]> Rope; // where the EQ curve runs
         public int Look { get { return look; } set { look = Math.Max(0, Math.Min(Looks.Length - 1, value)); if (also == look) also = -1; fill = null; InvalidateVisual(); } }
         public int Also { get { return also; } set { also = value >= 0 && value < Looks.Length && value != look ? value : -1; fill = null; InvalidateVisual(); } } // a second look together with the first, -1 = none

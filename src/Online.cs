@@ -161,9 +161,9 @@ namespace EqGon
         // ---------- songs that do not belong here: out of the library, the files stay where they are ----------
         void Discard(List<Track> l)
         {
-            var all = l.Select(t => lib.Find(t.Id)).Where(t => t != null).ToList(); if (merging && !Plain(view)) all = all.SelectMany(CopiesOf).ToList(); all = all.Distinct().ToList(); if (all.Count == 0) return; lib.Discard(all); AfterDiscard(Lang.S("Đã bỏ khỏi thư viện: ") + all.Count + Lang.S(" bài. File giữ nguyên. Khôi phục trong Thư mục nhạc."));
+            var all = l.Select(t => lib.Find(t.Id)).Where(t => t != null).ToList(); if (merging && !Plain(view)) all = all.SelectMany(CopiesOf).ToList(); all = all.Distinct().ToList(); if (all.Count == 0) return; lib.Discard(all); AfterDiscard(Lang.S("Đã bỏ khỏi thư viện: ") + all.Count + Lang.S(" bài. File giữ nguyên. Khôi phục bằng nút thư mục ở góc dưới."));
         }
-        void DiscardDir(string d) { if (lib.Roots.Any(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))) DropRoot(lib.Roots.First(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))); else { lib.DiscardDir(d); AfterDiscard(Lang.S("Đã bỏ thư mục khỏi thư viện. File giữ nguyên. Khôi phục trong Thư mục nhạc.")); } }
+        void DiscardDir(string d) { if (lib.Roots.Any(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))) DropRoot(lib.Roots.First(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))); else { lib.DiscardDir(d); AfterDiscard(Lang.S("Đã bỏ thư mục khỏi thư viện. File giữ nguyên. Khôi phục bằng nút thư mục ở góc dưới.")); } }
         void AfterDiscard(string said) { lib.KeepSongs(); if (scanning) ScanAgain(); ShowCount(); Fill(Offset()); note = said; UpdateStatus(); }
         void Restore(List<Track> l) { lib.Restore(l); lib.KeepSongs(); ShowCount(); if (lib.Gone.Count == 0 && view == "gone") Show("songs", 0); else Fill(Offset()); note = Lang.S("Đã khôi phục ") + l.Count + Lang.S(" bài vào thư viện."); UpdateStatus(); }
         void DropRoot(string d) { lib.Roots.Remove(d); lib.KeepRoots(); lib.Take(lib.All.Where(t => !Library.Under(t.Path, d)).ToList()); lib.KeepSongs(); ShowCount(); Show(view.StartsWith("folder") ? "folders" : view, 0); }

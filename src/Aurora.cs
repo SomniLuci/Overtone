@@ -99,9 +99,10 @@ namespace EqGon
             if (on == running) return; running = on; last = TimeSpan.Zero; if (on) { Step(0); CompositionTarget.Rendering += Frame; } else CompositionTarget.Rendering -= Frame;
         }
 
+        public Action<double> Ticked; // what moves along with the colours, in the same picture
         void Frame(object o, EventArgs a)
         {
-            var now = ((RenderingEventArgs)a).RenderingTime; double dt = (now - last).TotalSeconds; if (dt < 0.0145) return; last = now; Step(Math.Min(dt, 0.1)); // about 60 pictures a second
+            var now = ((RenderingEventArgs)a).RenderingTime; double dt = (now - last).TotalSeconds; if (dt < 0.0145) return; last = now; dt = Math.Min(dt, 0.1); Step(dt); if (Ticked != null) Ticked(dt); // about 60 pictures a second
         }
 
         public void Step(double dt)

@@ -108,10 +108,13 @@ namespace EqGon
         public static readonly Color Teal = Color.FromRgb(94, 234, 212); static readonly string[] Swatches = { "#5EEAD4", "#7DD3FC", "#A5B4FC", "#D8B4FE", "#F9A8D4", "#FCA5A5", "#FDBA74", "#FDE047", "#BEF264", "#E5E7EB" };
         readonly ResourceDictionary look = new ResourceDictionary(); Color accent = Teal, accentNow, accentCover; bool accentAuto = true, accentHas; ImageSource accentOf; Popup colourPop;
 
-        ContextMenu SpecMenu()
+        // Stays open after a pick, so styles can be tried one after the other; a click anywhere else closes it.
+        ContextMenu SpecMenu() { var m = MenuAt(LookAt, PlacementMode.Top); FillSpec(m); return m; }
+        void FillSpec(ContextMenu m)
         {
-            var m = MenuAt(LookAt, PlacementMode.Top); for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; Add(m, Spectrum.Looks[i], delegate { spectrum.Look = k; SpecPicked(); }, i == spectrum.Look); } Add(m, spectrum.Tinted ? Lang.S("Màu xanh dịu") : Lang.S("Theo màu nhấn"), delegate { spectrum.Tinted = !spectrum.Tinted; SpecPicked(); });
-            m.Items.Add(new MenuItem { Header = Lang.S("Kết hợp thêm"), IsEnabled = false, Style = (Style)w.FindResource(typeof(MenuItem)) }); for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; if (k != spectrum.Look) Add(m, "+ " + Spectrum.Looks[i], delegate { spectrum.Also = spectrum.Also == k ? -1 : k; SpecPicked(); }, k == spectrum.Also); } return m;
+            m.Items.Clear(); Action<string, Action, bool> add = (head, act, on) => { Add(m, head, delegate { act(); SpecPicked(); FillSpec(m); }, on); ((MenuItem)m.Items[m.Items.Count - 1]).StaysOpenOnClick = true; };
+            for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; add(Spectrum.Looks[i], delegate { spectrum.Look = k; }, i == spectrum.Look); } add(spectrum.Tinted ? Lang.S("Màu xanh dịu") : Lang.S("Theo màu nhấn"), delegate { spectrum.Tinted = !spectrum.Tinted; }, false);
+            m.Items.Add(new MenuItem { Header = Lang.S("Kết hợp thêm"), IsEnabled = false, Style = (Style)w.FindResource(typeof(MenuItem)) }); for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; if (k != spectrum.Look) add("+ " + Spectrum.Looks[i], delegate { spectrum.Also = spectrum.Also == k ? -1 : k; }, k == spectrum.Also); }
         }
         void SpecPicked() { SaveState(); if (!showSpec) { note = Lang.S("Đã chọn. Bật Phổ nhạc trong Giao diện để hiển thị."); UpdateStatus(); } }
 
@@ -120,7 +123,7 @@ namespace EqGon
 
         void PaintAccent(Color c)
         {
-            accentNow = c; calmNow = accentAuto; var q = Calm(c); var n = new SolidColorBrush(q); n.Freeze(); var n2 = new SolidColorBrush(Color.FromArgb(40, q.R, q.G, q.B)); n2.Freeze(); night["Accent"] = n; night["AccentSoft"] = n2; spectrum.Accent = Veiled(Lit(c)); var g = Worn(c); c = Skin.Light ? g : q; var b = new SolidColorBrush(c); b.Freeze(); var s = new SolidColorBrush(Color.FromArgb(40, c.R, c.G, c.B)); s.Freeze(); look["Accent"] = b; look["AccentSoft"] = s; var raw = accentNow; Func<byte, byte, byte> half = (x, y) => (byte)((x + y) / 2); var map = new SolidColorBrush(Skin.Light ? g : Color.FromRgb(half(q.R, raw.R), half(q.G, raw.G), half(q.B, raw.B))); map.Freeze(); look["MapInk"] = map; /* the small map of the window: between the calm frame and the full colour of the curve */ Item.StarOn.Color = c; Graph.SetAccent(Skin.Day ? g : accentNow); graph.InvalidateVisual();
+            accentNow = c; calmNow = accentAuto; var q = Calm(c); var n = new SolidColorBrush(q); n.Freeze(); var n2 = new SolidColorBrush(Color.FromArgb(40, q.R, q.G, q.B)); n2.Freeze(); night["Accent"] = n; night["AccentSoft"] = n2; spectrum.Accent = Veiled(Lit(c)); var g = Worn(c); c = Skin.Light ? g : q; var b = new SolidColorBrush(c); b.Freeze(); var s = new SolidColorBrush(Color.FromArgb(40, c.R, c.G, c.B)); s.Freeze(); look["Accent"] = b; look["AccentSoft"] = s; var raw = accentNow; Func<byte, byte, byte> half = (x, y) => (byte)((x + y) / 2); var map = new SolidColorBrush(Skin.Light ? g : Color.FromRgb(half(q.R, raw.R), half(q.G, raw.G), half(q.B, raw.B))); map.Freeze(); look["MapInk"] = map; /* the small map of the window: between the calm frame and the full colour of the curve */ Item.StarOn.Color = c; Graph.SetAccent(Skin.Day ? g : accentNow); rim.Paint(accentNow); graph.InvalidateVisual();
         }
 
         // The spectrum covers a large part of the picture, so over a muted one it turns pale instead of shouting in the full accent colour.

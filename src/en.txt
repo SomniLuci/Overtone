@@ -1,5 +1,5 @@
 # Vietnamese (as written in the source) <tab> English. Spaces at the ends count. "xaml|" in front: only for the window file.
-\n(kéo để sắp xếp, chuột phải để đổi tên hoặc xóa)	\n(drag to reorder, right-click to rename or delete)
+\n(kéo để sắp xếp, nhấp đúp để bỏ chỉnh sửa chưa lưu, chuột phải để đổi tên hoặc xóa)	\n(drag to reorder, double-click to discard unsaved edits, right-click to rename or delete)
 Hay dùng	Favourites
 Tất cả	All
 Không đọc được 	Could not read
@@ -199,7 +199,7 @@ Không dùng target	No target
 Đo trên 	Measured on
 Màu xanh dịu	Soft blue
 Theo màu nhấn	Accent colour
-Đã chọn. Bật Phổ nhạc trong Giao diện để hiển thị.	Selected. Turn on Spectrum under Look to see it.
+Đã chọn. Bật Phổ nhạc trong Giao diện để hiển thị.	Selected. Turn on Spectrum under Appearance to see it.
 Theo Ambient	Follow Ambient
 Lấy màu nổi nhất của ảnh nền hoặc bìa. Cần bật Ambient.	Uses the strongest colour of the background or cover. Needs Ambient.
 Màu tùy chọn	Custom colour
@@ -228,8 +228,8 @@ Luôn dùng \"	Always use \"
 Đã gán EQ này cho 	EQ assigned to
 Bỏ \"	Remove \"
 \" khỏi 	\" from
-Tạm tắt EQ theo bài	Pause EQ by song
-Bật lại EQ theo bài	Resume EQ by song
+Tạm tắt EQ theo bài	Pause per-track EQ
+Bật lại EQ theo bài	Resume per-track EQ
 Các mục đã gán (	Assigned (
 Bỏ  	Remove
 Chưa có số đo của 	No measurements of
@@ -247,7 +247,7 @@ Nội dung sao chép không có EQ.	The copied text contains no EQ.
 EQ đã có sẵn: \"	EQ already exists: \"
 Đã dán thành \"	Pasted as \"
 , chọn Tai nghe: Tất cả để xem	, choose Headphone: All to see it
-Chưa có ảnh để ngắm. Bật Theo bài hát hoặc chọn Ảnh nền trong Giao diện.	No picture to show. Turn on Follow song or choose a Background under Look.
+Chưa có ảnh để ngắm. Bật Theo bài hát hoặc chọn Ảnh nền trong Giao diện.	No picture to show. Turn on Follow song or choose a Background under Appearance.
 Đường EQ được ẩn khi so mù	The EQ curve is hidden during the blind test
  sau EQ	 with EQ
  gốc	 stock
@@ -435,8 +435,7 @@ Khôi phục EQ trước khi dò	Restore the EQ from before
 Độ to tiếng thử	Test tone loudness
 Chói tại đây	Harsh here
 Tìm bài, album, ca sĩ	Search songs, albums, artists
-Giao diện	Look
-Thư mục nhạc	Music folders
+Giao diện	Appearance
 Tạo mới	New
 Quay lại	Back
 Trộn bài	Shuffle
@@ -449,7 +448,7 @@ Chọn thư mục	Choose a folder
 Thêm bài đang phát vào playlist	Add the song playing to a playlist
 Âm lượng	Volume
 Bật, tắt hoặc đổi EQ	Turn the EQ on or off, or change it
-Ngắm bìa	Cover view
+Ngắm bìa	Now playing
 Thêm band	Add band
 Đưa mọi band về 0 dB, giữ nguyên tần số và Q. Có thể hoàn tác.	Sets every band to 0 dB, keeps frequency and Q. Can be undone.
 Bài trước	Previous song
@@ -462,12 +461,12 @@ Chống clip	Clip protection
 Tự hạ preamp để tránh méo tiếng khi quá mức.	Lowers the preamp to prevent distortion.
 Giữ âm lượng	Keep volume
 Giữ preamp khi tắt EQ để âm lượng không tăng đột ngột.	Keeps the preamp when the EQ is off, so the volume does not jump.
-Dò treble	Find harsh treble
+Dò treble	Treble finder
 Quét 3 tới 12 kHz để tìm và hạ tần số chói	Sweeps 3 to 12 kHz to find and cut harsh frequencies
 Hiện đường target trên đồ thị, so theo đúng loại máy đo.	Shows a target curve on the graph, compared on the same kind of rig.
 Mức khớp	Match amount
 Chỉnh mức khớp target hoặc lưu thành preset	Set how closely to match the target, or save it as a preset
-EQ theo bài	EQ by song
+EQ theo bài	Per-track EQ
 Gán EQ cho bài, album hoặc ca sĩ đang phát	Assign an EQ to the song, album or artist playing
 Tùy chỉnh hiển thị	Display options
 Bìa và tên bài toàn màn hình. Esc để thoát.	Cover and title in full screen. Esc to leave.
@@ -483,7 +482,7 @@ Dùng bìa bài đang phát làm nền và Ambient. Bài không có bìa thì d�
 Bìa nét	Sharp covers
 Tìm bìa lớn trên Apple, YouTube và YouTube Music. Khi bật, tên bài và ca sĩ đang phát (với video: tên video và kênh) được gửi tới ba nơi này. Cần bật Theo bài hát.	Looks for large covers on Apple, YouTube and YouTube Music. While on, the title and artist playing (for videos, the video and channel name) are sent to these three. Needs Follow song.
 Lời bài hát	Lyrics
-Lời chạy theo nhạc trong Ngắm bìa. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB.	Lyrics that follow the music in Cover view. While on, the title and artist playing are sent to LRCLIB.
+Lời chạy theo nhạc trong Ngắm bìa. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB.	Lyrics that follow the music in Now playing. While on, the title and artist playing are sent to LRCLIB.
 Kiểu phổ	Spectrum style
 Màu	Colour
 Đổi màu nhấn hoặc để tự đổi theo Ambient	Change the accent colour or let it follow Ambient
@@ -495,7 +494,7 @@ Trễ hơn	Later
 Lời trễ hơn 0,5 giây. Nhớ riêng cho bài này.	Lyrics 0.5 s later. Remembered for this song.
 Hiện lời chạy theo nhạc. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB.	Shows lyrics that follow the music. While on, the title and artist playing are sent to LRCLIB.
 Thoát (Esc)	Leave (Esc)
-Thoát ngắm bìa	Leave cover view
+Thoát ngắm bìa	Leave Now playing
 Bỏ hết	Discard all
 Lặp lại	Repeat
 Đổi sang tiếng Anh?	Switch to Vietnamese?
@@ -546,9 +545,9 @@ Lỗi tìm bìa và tag: 	Search for covers and tags failed:
 Tìm được bìa hoặc tag cho 	Found a cover or tags for 
  bài. File nhạc giữ nguyên.	 songs. The music files are unchanged.
 Đã bỏ bìa và tag tải về.	Downloaded cover and tags removed.
- bài. File giữ nguyên. Khôi phục trong Thư mục nhạc.	 songs. Files are kept. Restore them under Music folders.
+ bài. File giữ nguyên. Khôi phục bằng nút thư mục ở góc dưới.	 songs. Files are kept. Restore them with the folder button at the bottom left.
 Đã bỏ khỏi thư viện: 	Removed from the library: 
-Đã bỏ thư mục khỏi thư viện. File giữ nguyên. Khôi phục trong Thư mục nhạc.	Folder removed from the library. Files are kept. Restore it under Music folders.
+Đã bỏ thư mục khỏi thư viện. File giữ nguyên. Khôi phục bằng nút thư mục ở góc dưới.	Folder removed from the library. Files are kept. Restore it with the folder button at the bottom left.
 Đã khôi phục 	Restored
  bài vào thư viện.	 songs to the library.
 Khôi phục vào thư viện	Restore to the library
@@ -621,7 +620,7 @@ Chuyển sang nền tối	Switch to dark
 Chuyển sang nền sáng	Switch to light
 Phóng to bìa	Enlarge the cover
 Thu nhỏ bìa	Make the cover small
-Ngắm bìa toàn màn hình	Full screen cover view
+Ngắm bìa toàn màn hình	Now playing, full screen
 Dịch: tắt	English: off
 Dịch: bật	English: on
 Dịch: đang dịch	English: translating
@@ -632,3 +631,16 @@ Mờ	Faint
 Rõ	Clear
 Độ rõ của vùng chuẩn. Không ảnh hưởng EQ.	How clearly the bounds are drawn. Does not affect the EQ.
 Độ rõ của vùng chuẩn	How clear the bounds are
+Dò treble: quét 3 tới 12 kHz để tìm và hạ tần số chói	Treble finder: sweeps 3 to 12 kHz to find and lower harsh frequencies
+Target: hiện đường target trên đồ thị, so theo đúng loại máy đo.	Target curve: shows a target on the graph, compared on the matching measurement rig.
+Mức khớp: chỉnh mức khớp target hoặc lưu thành preset	Match amount: how closely to follow the target, or save as a preset
+EQ theo bài: gán EQ cho bài, album hoặc ca sĩ đang phát	Per-track EQ: assign an EQ to the song, album or artist playing
+Giao diện: tùy chỉnh hiển thị	Appearance: display options
+Ngắm bìa: bìa và tên bài toàn màn hình. Esc để thoát.	Now playing: cover and title in full screen. Esc to leave.
+Viền màu	Colour border
+Viền chuyển màu theo ảnh bìa chạy quanh đồ thị. Cần bật Ambient.	A border around the graph that shifts through the colours of the cover. Needs Ambient.
+Target	Target curve
+Đã khôi phục bản đã lưu. Ctrl+Z để lấy lại chỉnh sửa.	Back to the saved version. Ctrl+Z brings your edits back.
+Thêm hoặc bỏ thư mục nhạc	Add or remove music folders
+Kéo bài vào đây để tạo playlist từ các bài đó	Drop songs here to make a playlist of them
+Playlist	Playlists

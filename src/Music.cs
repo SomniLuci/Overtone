@@ -78,7 +78,7 @@ namespace EqGon
             F<RadioButton>("ToEq").Checked += delegate { if (!syncing) SetMusic(false); }; F<RadioButton>("ToMusic").Checked += delegate { if (!syncing) SetMusic(true); }; F<Button>("MusicIcon").Click += delegate { SetMusic(true); };
             var find = F<TextBox>("SongSearch"); find.TextChanged += delegate { F<TextBlock>("SongSearchHint").Visibility = find.Text == "" ? Visibility.Visible : Visibility.Collapsed; fillDue = true; fillAt = clock.Elapsed.TotalSeconds + 0.15; };
             F<Button>("SongBack").Click += delegate { GoBack(); }; F<Button>("SongPlay").Click += delegate { var l = Shown0(); if (l.Count > 0) PlayHere(l, shuffle ? dice.Next(l.Count) : 0, view); }; F<Button>("SongMix").Click += delegate { var l = Shown0(); if (l.Count > 0) { SetShuffle(true); PlayHere(l, dice.Next(l.Count), view); } }; F<Button>("SongClean").Click += delegate { AskClean(); }; F<Button>("SongMore").Click += delegate { MoreMenu(); };
-            F<Button>("NewList").Click += delegate { AskList(null); }; F<Button>("Roots").Click += delegate { RootMenu(); }; F<Button>("FirstFolder").Click += delegate { AddRoot(null); }; F<Button>("FirstFound").Click += delegate { foreach (var d in Likely()) AddRoot(d); }; F<Button>("MusicLook").Click += delegate { var pop = F<Popup>("LookPop"); pop.PlacementTarget = LookAt; pop.IsOpen = true; };
+            F<Button>("NewList").Click += delegate { AskList(null); }; F<Button>("FirstList").Click += delegate { AskList(null); }; F<Button>("FirstList").Drop += (o, e) => { var l = e.Data.GetData("KensiSongs") as List<Track>; if (l != null) { AskList(l); e.Handled = true; } }; F<Button>("Roots").Click += delegate { RootMenu(); }; F<Button>("FirstFolder").Click += delegate { AddRoot(null); }; F<Button>("FirstFound").Click += delegate { foreach (var d in Likely()) AddRoot(d); }; F<Button>("MusicLook").Click += delegate { var pop = F<Popup>("LookPop"); pop.PlacementTarget = LookAt; pop.IsOpen = true; };
             foreach (var h in new[] { "name", "artist", "album", "kind", "time" }) { string by = h; F<Button>("By_" + h).Click += delegate { if (sortBy == by && sortDown) { sortBy = ""; sortDown = false; } else if (sortBy == by) sortDown = true; else { sortBy = by; sortDown = false; } KeepSort(); Fill(0); }; }
             F<Button>("Shuffle").Click += delegate { SetShuffle(!shuffle); }; foreach (var n in new[] { "Shuffle", "GazeShuffle" }) { var mix = F<Button>(n); mix.MouseRightButtonUp += (o, e) => { e.Handled = true; MixMenu(mix); }; } F<Button>("Repeat").Click += delegate { NextRepeat(); }; F<Button>("LikeNow").Click += delegate { LikeNow(); }; F<Button>("LikeNow").Content = heart; F<Button>("AddNow").Click += delegate { var t = NowTrack; if (t != null) PickList(new List<Track> { t }); }; F<Button>("MusicGaze").Click += delegate { LookAtCover(); }; F<Border>("NowBox").MouseLeftButtonUp += delegate { SetBig(true); }; WireBig(); F<Button>("MusicEq").Click += delegate { EqMenu(); };
             var vol = F<Slider>("Volume"); vol.ValueChanged += delegate { if (!syncing) SetVolume(vol.Value); }; vol.PreviewMouseWheel += (o, e) => { SetVolume(volumeAt + (e.Delta > 0 ? 0.04 : -0.04)); e.Handled = true; }; vol.LostMouseCapture += delegate { KeepMusic(); };
@@ -95,9 +95,9 @@ namespace EqGon
         Button LookAt { get { return F<Button>(music ? "MusicLook" : "Look"); } }
         void SetMusic(bool on)
         {
-            if (on && (comparing || dialog.Visibility == Visibility.Visible)) on = music; if (on != music) { if (on) EndProbe(true); CloseSlider(); music = on; KeepMusic(); }
+            Leave(); if (on && (comparing || dialog.Visibility == Visibility.Visible)) on = music; if (on != music) { if (on) EndProbe(true); CloseSlider(); music = on; KeepMusic(); }
             syncing = true; F<RadioButton>("ToMusic").IsChecked = music; F<RadioButton>("ToEq").IsChecked = !music; syncing = false; SetPanels(listOn, bandOn, levelOn); PlaceMedia(); Animate();
-            if (music) { Show(view, 0); if (lib.Roots.Count > 0 && clock.Elapsed.TotalSeconds > scanned + 600) ScanAgain(); } else graph.Focus();
+            if (music) { Show(view, 0); if (lib.Roots.Count > 0 && clock.Elapsed.TotalSeconds > scanned + 600) ScanAgain(); } else graph.Focus(); Arrive();
         }
         void ShowSide() // after SetPanels, which knows only the EQ side
         {
@@ -116,11 +116,37 @@ namespace EqGon
         double Offset() { var s = Scroll(songList); return s == null ? 0 : s.VerticalOffset; }
         static ScrollViewer Scroll(DependencyObject d) { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) { var c = VisualTreeHelper.GetChild(d, i); var s = c as ScrollViewer ?? Scroll(c); if (s != null) return s; } return null; }
         void Go(string v) { back.Push(new KeyValuePair<string, double>(view, Offset())); F<TextBox>("SongSearch").Text = ""; Show(v, 0); }
-        void GoBack() { if (back.Count == 0) return; var b = back.Pop(); F<TextBox>("SongSearch").Text = ""; Show(b.Key, b.Value); }
+        // The side buttons of the mouse go through the places seen, as in Explorer: both halves of the window, every page, at the spot it was scrolled to.
+        class Stop { public bool Music; public string View; public double At; public KeyValuePair<string, double>[] Up; }
+        readonly List<Stop> trail = new List<Stop>(); int trailAt = -1; bool travelling;
+        Stop Here() { return new Stop { Music = music, View = view, At = Offset(), Up = back.Reverse().ToArray() }; }
+        void Leave() { if (travelling || !w.IsLoaded) return; if (trailAt < 0) { trail.Add(Here()); trailAt = 0; } else if (trail[trailAt].Music == music && (!music || trail[trailAt].View == view)) trail[trailAt].At = Offset(); }
+        void Arrive()
+        {
+            if (travelling || trailAt < 0) return; var h = trail[trailAt]; if (h.Music == music && (!music || h.View == view)) return;
+            trail.RemoveRange(trailAt + 1, trail.Count - trailAt - 1); trail.Add(Here()); if (trail.Count > 100) trail.RemoveAt(0); trailAt = trail.Count - 1;
+        }
+        void Travel(int by)
+        {
+            if (dialog.Visibility == Visibility.Visible || comparing || probing) return; if (by < 0 && gaze) { SetGaze(false); return; } if (gaze) return; if (F<Grid>("Bank").Visibility == Visibility.Visible) { if (by < 0) CloseBank(); return; }
+            Leave(); int to = trailAt + by; while (to >= 0 && to < trail.Count && trail[to].View.StartsWith("list:") && trail[to].Music && !lib.HasList(trail[to].View.Substring(5))) to += by; if (to < 0 || to >= trail.Count) return;
+            var s = trail[to]; travelling = true;
+            try
+            {
+                trailAt = to; if (s.Music) { back.Clear(); foreach (var u in s.Up) back.Push(u); F<TextBox>("SongSearch").Text = ""; view = s.View; }
+                if (s.Music != music) SetMusic(s.Music); if (s.Music) Show(s.View, s.At);
+            }
+            finally { travelling = false; }
+        }
+        bool TravelKey(KeyEventArgs e)
+        {
+            var k = e.Key == Key.System ? e.SystemKey : e.Key; bool alt = e.Key == Key.System; if (k == Key.BrowserBack || (alt && k == Key.Left)) Travel(-1); else if (k == Key.BrowserForward || (alt && k == Key.Right)) Travel(1); else return false; return true;
+        }
+        void GoBack() { if (back.Count == 0) return; if (trailAt > 0 && trail[trailAt - 1].Music && trail[trailAt - 1].View == back.Peek().Key) { Travel(-1); return; } var b = back.Pop(); F<TextBox>("SongSearch").Text = ""; Show(b.Key, b.Value); }
 
         void Show(string v, double offset)
         {
-            if (v != view) TakeSort(v); view = v; bool s = syncing; syncing = true; foreach (var n in new[] { "NavMain", "NavLists" }) { var nav = F<ListBox>(n); string top = v.StartsWith("same:") ? "dupes" : v.StartsWith("genre:") ? "moods" : v; int i = v.IndexOf(':'); if (i > 0 && !v.StartsWith("list:") && top == v) top = v.Substring(0, i) + "s"; nav.SelectedItem = nav.Items.Cast<NavItem>().FirstOrDefault(x => x.Key == top); } syncing = s; if (v.StartsWith("mood")) HearMoods(); Fill(offset);
+            Leave(); if (v != view) TakeSort(v); view = v; bool s = syncing; syncing = true; foreach (var n in new[] { "NavMain", "NavLists" }) { var nav = F<ListBox>(n); string top = v.StartsWith("same:") ? "dupes" : v.StartsWith("genre:") ? "moods" : v; int i = v.IndexOf(':'); if (i > 0 && !v.StartsWith("list:") && top == v) top = v.Substring(0, i) + "s"; nav.SelectedItem = nav.Items.Cast<NavItem>().FirstOrDefault(x => x.Key == top); } syncing = s; if (v.StartsWith("mood")) HearMoods(); Fill(offset); if (music) Arrive();
         }
 
         static string ArtistOf(Track t) { string a = Library.Fold(t.AlbumArtist).StartsWith("various") || t.AlbumArtist == "" ? t.Artist : t.AlbumArtist; return a == "" ? Lang.S("Không rõ ca sĩ") : a; }
@@ -246,7 +272,7 @@ namespace EqGon
             int n = 0; foreach (var f in files) { try { var ids = Library.Ids(Tags.Text(File.ReadAllBytes(f)), Path.GetDirectoryName(f)); if (ids.Count == 0) continue; string name = Path.GetFileNameWithoutExtension(f); if (f.EndsWith(".fplite", StringComparison.OrdinalIgnoreCase)) name = "foobar2000"; string free = name; for (int k = 2; lib.HasList(free); k++) free = name + " " + k; lib.KeepList(free, ids); n += ids.Count; } catch (IOException) { } catch (UnauthorizedAccessException) { } } ShowLists(); note = n == 0 ? Lang.S("Playlist trống hoặc không đọc được.") : Lang.S("Đã nhập ") + n + Lang.S(" bài."); UpdateStatus();
         }
 
-        void ShowLists() { bool s = syncing; syncing = true; F<ListBox>("NavLists").ItemsSource = lib.Lists().Select(n => new NavItem { Key = "list:" + n, Name = n, Icon = Geometry.Parse("M1.5,3 L14.5,3 M1.5,8 L10,8 M1.5,13 L10,13") }).ToList(); F<ListBox>("NavLists").SelectedItem = F<ListBox>("NavLists").Items.Cast<NavItem>().FirstOrDefault(x => x.Key == view); syncing = s; }
+        void ShowLists() { bool s = syncing; syncing = true; F<ListBox>("NavLists").ItemsSource = lib.Lists().Select(n => new NavItem { Key = "list:" + n, Name = n, Icon = Geometry.Parse("M1.5,3 L14.5,3 M1.5,8 L10,8 M1.5,13 L10,13") }).ToList(); F<ListBox>("NavLists").SelectedItem = F<ListBox>("NavLists").Items.Cast<NavItem>().FirstOrDefault(x => x.Key == view); syncing = s; bool none = F<ListBox>("NavLists").Items.Count == 0; F<Button>("FirstList").Visibility = none ? Visibility.Visible : Visibility.Collapsed; F<DockPanel>("ListHead").Visibility = none ? Visibility.Collapsed : Visibility.Visible; }
         void AddTo(string key, List<Track> t) { if (key == "queue") { Enqueue(t, false); return; } if (key == "likes") { foreach (var x in t) if (!Liked(x)) Like(x); return; } if (!key.StartsWith("list:")) return; string n = key.Substring(5); lib.KeepList(n, lib.ListIds(n).Concat(t.Select(x => x.Id))); note = Lang.S("Đã thêm ") + t.Count + Lang.S(" bài vào ") + n + "."; UpdateStatus(); if (view == key) Fill(Offset()); }
 
         void RemoveChosen()
