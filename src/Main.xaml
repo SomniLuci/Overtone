@@ -607,6 +607,7 @@
               <Border Background="{DynamicResource Veil1E}" CornerRadius="3"/>
               <Border x:Name="Meter" Background="{DynamicResource Accent}" CornerRadius="3" Visibility="Hidden"/>
             </Grid>
+            <Viewbox x:Name="LevelVu" StretchDirection="DownOnly" MaxHeight="70" HorizontalAlignment="Left" Margin="0,2,0,0" Visibility="Collapsed"><StackPanel x:Name="LevelVuRow" Orientation="Horizontal" Background="#01000000" Cursor="Hand" ToolTip="Đồng hồ VU: bấm để đổi mặt và mức 0 VU"/></Viewbox>
           </StackPanel>
           <Button x:Name="Power" Grid.Row="1" Grid.Column="3" Margin="24,0,0,0" MinWidth="104" VerticalAlignment="Center" ToolTip="Tắt EQ để so sánh"/>
           <DockPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="0,10,0,-3">
@@ -633,6 +634,9 @@
                     <CheckBox x:Name="Follow" Content="Theo bài hát" Margin="0,4,0,4" ToolTip="Dùng bìa bài đang phát làm nền và Ambient. Bài không có bìa thì dùng Ảnh nền."/>
                     <CheckBox x:Name="Sharp" Content="Bìa nét" Margin="0,4,0,4" ToolTipService.ShowOnDisabled="True" ToolTip="Tìm bìa lớn trên Apple, YouTube và YouTube Music. Khi bật, tên bài và ca sĩ đang phát (với video: tên video và kênh) được gửi tới ba nơi này. Cần bật Theo bài hát."/>
                     <CheckBox x:Name="Lyric" Content="Lời bài hát" Margin="0,4,0,4" ToolTip="Lời chạy theo nhạc trong Ngắm bìa. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB."/>
+                    <CheckBox x:Name="UseVu" Content="Đồng hồ VU" Margin="0,4,0,4" ToolTip="Hai kim L và R dưới ảnh bìa trong Ngắm bìa"/>
+                    <CheckBox x:Name="UseVuBar" Content="VU thay thanh mức" Margin="0,4,0,4" ToolTip="Hai kim thay cho thanh Mức phát ra dưới đồ thị"/>
+                    <CheckBox x:Name="UseEco" Content="Tiết kiệm điện" Margin="0,4,0,4" ToolTip="Giới hạn chuyển động ở khoảng 60 hình mỗi giây và vẽ ít hơn. Tự bật trên máy có pin."/>
                     <UniformGrid Columns="2" Margin="-3,8,-3,0">
                       <Button x:Name="SpecLook" Content="Kiểu phổ" Margin="3,0,3,6" ToolTip="Chọn kiểu hiển thị phổ"/><Button x:Name="Language" Content="English" Margin="3,0,3,6"/>
                       <Button x:Name="Colour" Content="Màu" Margin="3,0" ToolTip="Đổi màu nhấn hoặc để tự đổi theo Ambient"/>
@@ -658,9 +662,10 @@
         <StackPanel x:Name="WordList"><StackPanel.RenderTransform><TranslateTransform x:Name="WordMove"/></StackPanel.RenderTransform></StackPanel>
       </Canvas>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Border x:Name="GazeCard" CornerRadius="16" HorizontalAlignment="Center"><Border.Effect><DropShadowEffect BlurRadius="50" ShadowDepth="8" Direction="270" Opacity="0.5"/></Border.Effect></Border>
+        <Border x:Name="GazeShade" HorizontalAlignment="Center"><Border x:Name="GazeCard" CornerRadius="16" HorizontalAlignment="Center"><Border.Effect><DropShadowEffect BlurRadius="50" ShadowDepth="8" Direction="270" Opacity="0.5"/></Border.Effect></Border></Border>
         <TextBlock x:Name="GazeTitle" FontSize="26" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="1000" Margin="20,26,20,0"/>
         <TextBlock x:Name="GazeBy" FontSize="16" Foreground="#CDD6E2" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="1000" Margin="20,4,20,0"/>
+        <StackPanel x:Name="GazeVu" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0" Background="#01000000" Cursor="Hand" Visibility="Collapsed" ToolTip="Đồng hồ VU: bấm để đổi mặt và mức 0 VU"/>
         <Border x:Name="GazeMedia" Width="560" Margin="0,18,0,0" Background="#01000000"/>
         <StackPanel x:Name="GazeKeys" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="Collapsed">
           <Button x:Name="GazeLike" Style="{StaticResource Flat}" Foreground="White" Padding="12,9" Margin="3,0" Focusable="False" ToolTip="Yêu thích" AutomationProperties.Name="Yêu thích"></Button>

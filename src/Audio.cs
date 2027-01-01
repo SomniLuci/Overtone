@@ -219,10 +219,19 @@ namespace EqGon
         public Action<byte[], int> Tee; public Func<int, string> Refuse; public int[] Shape = { 32, 4 }; // tests: what would go out, which rates the pretend DAC does not take, bits and bytes
 
         // What was sent lately, one channel at about 48 kHz, so the spectrum can show what is heard now.
-        readonly float[] tap = new float[65536]; double tapSum; int tapStep = 1; long heardAt; double heardWhen; readonly System.Diagnostics.Stopwatch tapClock = System.Diagnostics.Stopwatch.StartNew();
+        readonly float[] tap = new float[65536], left = new float[65536], right = new float[65536]; double tapSum, leftSum, rightSum; long bothAt; int tapStep = 1; long heardAt; double heardWhen; readonly System.Diagnostics.Stopwatch tapClock = System.Diagnostics.Stopwatch.StartNew();
         public double Tap(double[] to)
         {
             if (!running) return -1; long end; lock (tap) end = Math.Min(written, heardAt + (long)((tapClock.Elapsed.TotalSeconds - heardWhen) * rate)) / tapStep; for (int i = 0; i < to.Length; i++) { long k = end - to.Length + i; to[i] = k < 0 ? 0 : tap[k & 65535]; } return (double)rate / tapStep;
+        }
+        // Both sides since the last time: the mean of the sound left and right, then the peaks. Nothing new yet: what was there stays.
+        public bool Both(double[] to)
+        {
+            if (!running) return false; lock (tap)
+            {
+                long end = Math.Min(written, heardAt + (long)((tapClock.Elapsed.TotalSeconds - heardWhen) * rate)) / tapStep, from = bothAt; if (end == from) return true; if (end < from || end - from > 9600) from = Math.Max(0, end - 800); bothAt = end; double a = 0, b = 0, p = 0, q = 0; for (long k = from; k < end; k++) { double l = Math.Abs(left[k & 65535]), r = Math.Abs(right[k & 65535]); a += l; b += r; if (l > p) p = l; if (r > q) q = r; }
+                double n = Math.Max(1, end - from); to[0] = a / n; to[1] = b / n; to[2] = p; to[3] = q; return true;
+            }
         }
         IClient client; IRender render; IVolume vol; string device; int size; bool running; long written; float heardVol = -1; readonly System.Diagnostics.Stopwatch fake = new System.Diagnostics.Stopwatch(); long fakeFrom;
         readonly List<KeyValuePair<long, KeyValuePair<Track, double>>> marks = new List<KeyValuePair<long, KeyValuePair<Track, double>>>(); // from this frame on, this track from this second on is heard
@@ -276,10 +285,10 @@ namespace EqGon
         // One piece of sound to the device.
         void Send(int n, double v)
         {
-            if (line == null) { if (!silent) { IntPtr p; if (render.GetBuffer(n, out p) < 0) throw new InvalidOperationException(); Marshal.Copy(buf, 0, p, n * ch); render.ReleaseBuffer(n, 0); } lock (tap) for (int f = 0; f < n; f++) { double s = 0; for (int c = 0; c < ch; c++) s += buf[f * ch + c]; Drip(f, s / ch); } written += n; return; }
-            int size = n * line.Frame; if (bytes.Length < size) bytes = new byte[size]; line.Run(buf, n, eq, v, bytes); var x = line.Last; lock (tap) for (int f = 0; f < n; f++) { double s = 0; for (int c = 0; c < ch; c++) s += x[f * ch + c]; Drip(f, s / ch); } Out(n);
+            if (line == null) { if (!silent) { IntPtr p; if (render.GetBuffer(n, out p) < 0) throw new InvalidOperationException(); Marshal.Copy(buf, 0, p, n * ch); render.ReleaseBuffer(n, 0); } lock (tap) for (int f = 0; f < n; f++) { double s = 0; for (int c = 0; c < ch; c++) s += buf[f * ch + c]; Drip(f, s / ch, buf[f * ch], buf[f * ch + (ch > 1 ? 1 : 0)]); } written += n; return; }
+            int size = n * line.Frame; if (bytes.Length < size) bytes = new byte[size]; line.Run(buf, n, eq, v, bytes); var x = line.Last; lock (tap) for (int f = 0; f < n; f++) { double s = 0; for (int c = 0; c < ch; c++) s += x[f * ch + c]; Drip(f, s / ch, x[f * ch], x[f * ch + (ch > 1 ? 1 : 0)]); } Out(n);
         }
-        void Drip(int f, double v) { tapSum += v; if ((written + f) % tapStep != tapStep - 1) return; tap[((written + f) / tapStep) & 65535] = (float)(tapSum / tapStep); tapSum = 0; }
+        void Drip(int f, double v, double l, double r) { tapSum += v; leftSum += l; rightSum += r; if ((written + f) % tapStep != tapStep - 1) return; long i = ((written + f) / tapStep) & 65535; tap[i] = (float)(tapSum / tapStep); left[i] = (float)(leftSum / tapStep); right[i] = (float)(rightSum / tapStep); tapSum = leftSum = rightSum = 0; }
         void Out(int n) { if (Tee != null) Tee(bytes, n * line.Frame); if (!silent) { IntPtr p; if (render.GetBuffer(n, out p) < 0) throw new InvalidOperationException(); Marshal.Copy(bytes, 0, p, n * line.Frame); render.ReleaseBuffer(n, 0); } written += n; }
         void Hush(int n) { if (n <= 0) return; int size = n * line.Frame; if (bytes.Length < size) bytes = new byte[size]; Array.Clear(bytes, 0, size); Out(n); }
         // Windows gives no volume to turn down here: the sound itself is led to nothing, and the device stops once that was heard.

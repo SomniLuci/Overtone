@@ -98,8 +98,8 @@ namespace EqGon
 
         void Glide(object o, EventArgs a)
         {
-            var now = ((RenderingEventArgs)a).RenderingTime; double dt = (now - last).TotalSeconds; if (dt <= 0) return; last = now; dt = Math.Min(dt, 0.1); Frames++;
-            wait += dt; if (goal == null || wait >= 0.0155) { Measure(Math.Min(wait, 0.1), heard); wait = 0; glided = clock.Elapsed.TotalSeconds; goal = Smooth(level); } Step(dt, goal);
+            if (!Pace.Due(a)) return; var now = ((RenderingEventArgs)a).RenderingTime; double dt = (now - last).TotalSeconds; if (dt <= 0) return; last = now; dt = Math.Min(dt, 0.1); Frames++;
+            wait += dt; if (goal == null || wait >= (Pace.Light ? 0.012 : 0.0155)) { Measure(Math.Min(wait, 0.1), heard); wait = 0; glided = clock.Elapsed.TotalSeconds; goal = Smooth(level); } Step(dt, goal);
         }
         readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); double wait, glided = -1, heard; double[] goal; public int Frames;
 
@@ -148,38 +148,39 @@ namespace EqGon
         // Energy around each of the 121 graph points (a sixth of an octave wide), so ordinary music looks level instead of falling off.
         public static double[] Analyse(double[] x, double[] y, double rate)
         {
-            int n = x.Length; for (int i = 0; i < n; i++) { x[i] *= 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / n); y[i] = 0; }
-            Fft(x, y); var r = new double[121]; double hz = rate / n, norm = 16.0 / n / n;
+            // Two neighbouring values go in as one complex number, and the result is taken apart again. x: afterwards the energy of each step of the scale.
+            int n = x.Length, m = n / 2; var w = Angles.Of(n); if (half.Length != m) { half = new double[m]; halfIm = new double[m]; } for (int i = 0; i < m; i++) { half[i] = x[2 * i] * w.Hann[2 * i]; halfIm[i] = x[2 * i + 1] * w.Hann[2 * i + 1]; }
+            Fft(half, halfIm); for (int k = 0; k < m; k++) { int j = (m - k) & (m - 1); double er = (half[k] + half[j]) / 2, ei = (halfIm[k] - halfIm[j]) / 2, or = (halfIm[k] + halfIm[j]) / 2, oi = (half[j] - half[k]) / 2, re = er + w.Cos[k] * or - w.Sin[k] * oi, im = ei + w.Cos[k] * oi + w.Sin[k] * or; x[k] = re * re + im * im; }
+            var r = new double[121]; double hz = rate / n, norm = 16.0 / n / n;
             for (int i = 0; i < 121; i++)
             {
                 double f = Zone.F[i], a = f / 1.0595 / hz, b = f * 1.0595 / hz, p = 0;
-                if (b - a < 2) { int k = (int)(f / hz); double t = f / hz - k; p = (Pow(x, y, k) * (1 - t) + Pow(x, y, k + 1) * t) * (b - a); }
-                else for (int k = (int)Math.Ceiling(a); k <= b && k < n / 2; k++) p += Pow(x, y, k);
+                if (b - a < 2) { int k = (int)(f / hz); double t = f / hz - k; p = (Pow(x, k) * (1 - t) + Pow(x, k + 1) * t) * (b - a); }
+                else for (int k = (int)Math.Ceiling(a); k <= b && k < n / 2; k++) p += Pow(x, k);
                 r[i] = 10 * Math.Log10(p * norm + 1e-12);
             }
             return r;
         }
-        static double Pow(double[] x, double[] y, int k) { return k < x.Length / 2 ? x[k] * x[k] + y[k] * y[k] : 0; }
+        static double Pow(double[] x, int k) { return k < x.Length / 2 ? x[k] : 0; }
+        [ThreadStatic] static double[] halfA, halfB; static double[] half { get { return halfA ?? (halfA = new double[0]); } set { halfA = value; } } static double[] halfIm { get { return halfB; } set { halfB = value; } }
+        class Angles // for a length of n: e^(-2 pi i k / n) for the first half, and the window
+        {
+            public double[] Cos, Sin, Hann; static readonly Angles[] all = new Angles[32];
+            public static Angles Of(int n) { int l = 0; while (1 << l < n) l++; var a = all[l]; if (a != null) return a; a = new Angles { Cos = new double[n / 2], Sin = new double[n / 2], Hann = new double[n] }; for (int i = 0; i < n; i++) { double v = 2 * Math.PI * i / n; a.Hann[i] = 0.5 - 0.5 * Math.Cos(v); if (i < n / 2) { a.Cos[i] = Math.Cos(v); a.Sin[i] = -Math.Sin(v); } } return all[l] = a; }
+        }
 
         internal static void Fft(double[] re, double[] im)
         {
             int n = re.Length;
             for (int i = 1, j = 0; i < n; i++) { int b = n >> 1; for (; (j & b) != 0; b >>= 1) j ^= b; j ^= b; if (i < j) { double t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
-            for (int len = 2; len <= n; len <<= 1)
+            if (n < 2) return; var w = Angles.Of(n); double[] cs = w.Cos, sn = w.Sin;
+            for (int i = 0; i < n; i += 2) { double a = re[i + 1], b = im[i + 1]; re[i + 1] = re[i] - a; im[i + 1] = im[i] - b; re[i] += a; im[i] += b; }
+            for (int len = 4; len <= n; len <<= 1)
             {
-                double w = -2 * Math.PI / len, cr = Math.Cos(w), ci = Math.Sin(w);
-                for (int i = 0; i < n; i += len)
-                {
-                    double ur = 1, ui = 0;
-                    for (int k = i; k < i + len / 2; k++)
-                    {
-                        int m = k + len / 2; double a = re[m] * ur - im[m] * ui, b = re[m] * ui + im[m] * ur;
-                        re[m] = re[k] - a; im[m] = im[k] - b; re[k] += a; im[k] += b; double t = ur * cr - ui * ci; ui = ur * ci + ui * cr; ur = t;
-                    }
-                }
+                int h = len / 2, hop = n / len;
+                for (int i = 0; i < n; i += len) for (int k = i, j = 0; k < i + h; k++, j += hop) { int m = k + h; double c = cs[j], s = sn[j], a = re[m] * c - im[m] * s, b = re[m] * s + im[m] * c; re[m] = re[k] - a; im[m] = im[k] - b; re[k] += a; im[k] += b; }
             }
         }
-
         // ---------- how it looks ----------
         public const int First = 2; // Haze, until another style is picked
         public static readonly string[] Looks = { Lang.S("Dải lụa"), Lang.S("Sáng theo EQ"), Lang.S("Quầng sáng"), "Neon", Lang.S("Sóng") };

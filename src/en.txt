@@ -134,7 +134,7 @@ LỖI khôi phục: 	ERROR restoring:
 . Lỗi: 	. Error:
  (bỏ qua tên trùng)	 (existing names skipped)
 Khôi phục cài đặt mặc định?	Reset all settings?
-Bật: EQ, Chống clip, Giữ âm lượng, Vùng chuẩn.\nTắt: Nghe nhỏ, Bìa nét, Lời bài hát, Chạy cùng Windows.\nMàu nhấn về mặc định. Preset và mục ghim giữ nguyên.	On: EQ, Clip protection, Keep volume, Bounds.\nOff: Quiet listening, Sharp covers, Lyrics, Start with Windows.\nAccent colour returns to default. Presets and pins stay.
+Bật: EQ, Chống clip, Giữ âm lượng, Vùng chuẩn.\nTắt: Nghe nhỏ, Bìa nét, Lời bài hát, Đồng hồ VU, Chạy cùng Windows.\nMàu nhấn về mặc định. Preset và mục ghim giữ nguyên.	On: EQ, Clip protection, Keep volume, Bounds.\nOff: Quiet listening, Sharp covers, Lyrics, VU meter, Start with Windows.\nAccent colour returns to default. Presets and pins stay.
 EQ hiện tại	Current EQ
 Bản nháp (	Drafts (
 Sao chép EQ	Copy EQ
@@ -646,3 +646,13 @@ Kéo bài vào đây để tạo playlist từ các bài đó	Drop songs here to
 Playlist	Playlists
 Thu nhỏ	Minimize
 Phóng to	Maximize
+Đồng hồ VU	VU meter
+Hai kim L và R dưới ảnh bìa trong Ngắm bìa	Two needles, L and R, under the cover in Now playing
+Tiết kiệm điện	Power saving
+Giới hạn chuyển động ở khoảng 60 hình mỗi giây và vẽ ít hơn. Tự bật trên máy có pin.	Limits motion to about 60 frames a second and draws less. On by default on battery-powered PCs.
+Đồng hồ VU: bấm để đổi mặt và mức 0 VU	VU meter: click to change the face and the 0 VU level
+Mặt tối	Dark face
+Mặt cổ điển	Classic face
+Mức 0 VU	0 VU level
+VU thay thanh mức	VU as level meter
+Hai kim thay cho thanh Mức phát ra dưới đồ thị	Two needles instead of the Output level bar below the graph

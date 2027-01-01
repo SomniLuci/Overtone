@@ -548,7 +548,7 @@ namespace EqGon
         public override string ToString() { return (Rate / 1000.0).ToString("0.###", Num.Inv) + " kHz, " + Bits + "-bit"; }
     }
     [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IAudioMeterInformation { [PreserveSig] int GetPeakValue(out float peak); }
+    interface IAudioMeterInformation { [PreserveSig] int GetPeakValue(out float peak); [PreserveSig] int GetMeteringChannelCount(out int n); [PreserveSig] int GetChannelsPeakValues(int n, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] float[] peaks); }
 
     // The default playback device, and whether Equalizer APO is attached to it (without that no EQ can reach it).
     public static class Output
@@ -603,6 +603,7 @@ namespace EqGon
             }
             catch (COMException) { meter = null; return 0; }
         }
+        public bool Sides(out double a, out double b) { a = b = 0; int n; if (meter == null || meter.GetMeteringChannelCount(out n) != 0 || n < 1) return false; var p = new float[n]; if (meter.GetChannelsPeakValues(n, p) != 0) return false; a = p[0]; b = p[n > 1 ? 1 : 0]; return true; }
         public double Level() { float p; return meter != null && meter.GetPeakValue(out p) == 0 ? p : 0; } // of the device found last; quick enough for every frame
     }
 }

@@ -40,7 +40,7 @@ namespace EqGon
 
         void Wake() { if (hooked || !IsVisible) return; hooked = true; last = clock.Elapsed.TotalSeconds; CompositionTarget.Rendering += Frame; }
         void Sleep() { if (!hooked) return; hooked = false; CompositionTarget.Rendering -= Frame; }
-        void Frame(object o, EventArgs e) { double now = clock.Elapsed.TotalSeconds; if (now - last < 0.0155) return; double dt = now - last; last = now; if (!Step(dt)) Sleep(); } // at most about 60 pictures a second
+        void Frame(object o, EventArgs e) { double now = clock.Elapsed.TotalSeconds; if (Pace.Light ? !Pace.Due(e) : now - last < 0.0155) return; double dt = now - last; last = now; if (!Step(dt)) Sleep(); } // at most about 60 pictures a second
 
         protected override void OnRender(DrawingContext d)
         {
@@ -72,7 +72,7 @@ namespace EqGon
         }
         void Wake() { if (hooked || !IsVisible) return; hooked = true; last = clock.Elapsed.TotalSeconds; CompositionTarget.Rendering += Frame; }
         void Sleep() { if (!hooked) return; hooked = false; CompositionTarget.Rendering -= Frame; }
-        void Frame(object o, EventArgs e) { double now = clock.Elapsed.TotalSeconds; if (now - last < 0.0155) return; double dt = now - last; last = now; if (!Step(dt)) Sleep(); }
+        void Frame(object o, EventArgs e) { double now = clock.Elapsed.TotalSeconds; if (Pace.Light ? !Pace.Due(e) : now - last < 0.0155) return; double dt = now - last; last = now; if (!Step(dt)) Sleep(); }
 
         protected override void OnRender(DrawingContext d)
         {
