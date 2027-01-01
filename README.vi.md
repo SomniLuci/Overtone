@@ -27,6 +27,7 @@ Giao diện có tiếng Việt và tiếng Anh, lần mở đầu tiên theo ng�
 - Khớp target: nghe ngay, bấm lại để khôi phục EQ gốc.
 - Kho hơn 3.900 tai nghe và IEM: chọn tai, chọn target, bấm một cái là có EQ riêng cho tai đó. Nhập được file số đo của bạn.
 - Dò treble, EQ theo bài, nghe riêng từng vùng tần số.
+- Nhấp đúp preset đang sửa để về bản đã lưu.
 - Nhập EQ từ Peace (`.peace`) và file chữ của Equalizer APO, REW, AutoEq.
 
 **Nghe nhạc**
@@ -39,9 +40,11 @@ Giao diện có tiếng Việt và tiếng Anh, lần mở đầu tiên theo ng�
 **Giao diện**
 - Nền tối và nền sáng, đổi bằng một nút: giao diện mới mở ra thành vòng tròn từ nút đó. Menu và bảng nhỏ là kính mờ.
 - Màu nền (tùy chọn) lấy từ ảnh bìa bài đang phát và chuyển động theo nhạc.
+- Viền màu quanh đồ thị lấy theo ảnh bìa (tùy chọn).
 - Bấm vào bìa nhỏ để phóng to ngay cạnh thư viện.
 - Thanh chỉnh vùng chuẩn hiện mờ hay rõ. Chữ trên đồ thị tự đổi sáng hoặc tối theo ảnh phía sau.
 - Bản đồ thu nhỏ của cửa sổ để ẩn hiện từng phần: bấm vào phần cần đổi. Màu lấy theo ảnh bìa.
+- Nút hông chuột để lùi và tiến, như trong File Explorer.
 - Toàn màn hình bằng Alt+Enter hoặc F11.
 - Năm kiểu phổ nhạc, chế độ ngắm bìa toàn màn hình có lời chạy theo nhạc. Lời tiếng Nhật, Hàn, Trung có thể hiện thêm dòng tiếng Anh bên dưới (máy dịch).
 

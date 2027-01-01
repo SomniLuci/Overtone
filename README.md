@@ -27,6 +27,7 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 - Target matching: hear a target at once, click again to go back to your own EQ.
 - More than 3,900 headphones and IEMs to choose from: pick yours, pick a target, and one click makes the EQ for it. You can also import a measurement file.
 - Treble finder, EQs per song, and soloing of frequency ranges.
+- Double-click the preset you are editing to go back to the saved version.
 - Imports Peace presets (`.peace`) and text files from Equalizer APO, REW and AutoEq.
 
 **Music**
@@ -39,18 +40,20 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 **Looks**
 - Dark and light, switched with one button: the new look opens in a circle from it. Menus and small panels are frosted glass.
 - Optional background colours that follow the cover of the current song and move with the music.
+- An optional colour border around the graph, taken from the cover.
 - Click the small cover to enlarge it beside the library.
 - A slider sets how clearly the preference bounds are drawn. Labels on the graph turn light or dark to suit the picture behind them.
 - A small map of the window hides or shows each panel: click the part you want. It takes its colour from the cover.
+- The side buttons of the mouse go back and forward, as in File Explorer.
 - Full screen with Alt+Enter or F11.
-- Five spectrum styles, and a full-screen cover view with synced lyrics. Japanese, Korean and Chinese lyrics can show an English line below each line (machine translation).
+- Five spectrum styles, and a full-screen Now playing view with synced lyrics. Japanese, Korean and Chinese lyrics can show an English line below each line (machine translation).
 
 ## Privacy
 
 Overtone collects nothing. These features send something to other services, and all of them are **off by default**:
 - **Sharp covers** sends the title, artist and album of the current song to Apple, YouTube and YouTube Music to find a large cover.
 - **Lyrics** sends the same details to [LRCLIB](https://lrclib.net).
-- **English** in the cover view sends Japanese, Korean and Chinese lyrics to Google Translate.
+- **English** in the Now playing view sends Japanese, Korean and Chinese lyrics to Google Translate.
 
 **Get cover and tags online** sends the title, artist and album of the songs you picked to Apple and Deezer, only when you click it. The **headphone collection** downloads a measurement from GitHub when you press Sync.
 
