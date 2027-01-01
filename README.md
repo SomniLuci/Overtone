@@ -12,7 +12,7 @@ A visual equalizer and offline music player for Windows 10/11 (64-bit). Overtone
 2. Download `Overtone.exe` from [Releases](../../releases) and put it in a folder of its own, for example `D:\Overtone`. Overtone keeps presets and settings in a `Data` folder next to it.
 3. Open `Overtone.exe` and click **Use Overtone**.
 
-**Moondrop Para owners:** download `Overtone-Para.zip` instead. It has the app and ready-made EQs for both sets of pads. It opens in Vietnamese: to change that, click **Giao diện**, then **English**.
+To get an EQ for your headphones, open the headphone collection, find yours, pick a target and press **Match now**. The Moondrop Para is in there with both sets of pads (perforated leather and hybrid).
 
 Windows may say "Windows protected your PC", because the app is not signed. If you would rather not trust it, build it yourself as described below.
 
@@ -25,6 +25,7 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 - Clipping protection, and an option to keep the volume steady between presets.
 - Level-matched A/B comparison, with a blind mode.
 - Target matching: hear a target at once, click again to go back to your own EQ.
+- More than 3,900 headphones and IEMs to choose from: pick yours, pick a target, and one click makes the EQ for it. You can also import a measurement file.
 - Treble finder, EQs per song, and soloing of frequency ranges.
 - Imports Peace presets (`.peace`) and text files from Equalizer APO, REW and AutoEq.
 
@@ -32,17 +33,25 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 - FLAC, MP3, M4A, WAV, AIFF, DSF, DFF and `.cue`, with gapless playback.
 - Exclusive mode sends music to the DAC at its own sample rate, with the EQ still working.
 - Playlists, favourites, queue, sleep timer, and import from m3u and foobar2000.
+- Shuffle by mood (happy, sad, energetic, chill) or by genre. The app sorts songs by listening to the files on your computer, nothing is sent anywhere.
 - Copies of the same song are shown once and the best one is played. Music files are only read. The app deletes one only when you tell it to, and the file goes to the Recycle Bin.
 
 **Looks**
-- Background colours and optional glass panels that follow the cover of the current song.
-- Five spectrum styles, and a full-screen cover view with synced lyrics.
+- Dark and light, switched with one button.
+- Optional background colours that follow the cover of the current song and move with the music.
+- Click the small cover to enlarge it beside the library.
+- A slider sets how clearly the preference bounds are drawn.
+- Full screen with Alt+Enter or F11.
+- Five spectrum styles, and a full-screen cover view with synced lyrics. Japanese, Korean and Chinese lyrics can show an English line below each line (machine translation).
 
 ## Privacy
 
-Overtone collects nothing. Two features send the title and artist of the current song to other services, and both are **off by default**:
-- **Sharp covers** asks Apple, YouTube and YouTube Music for a large cover.
-- **Lyrics** asks [LRCLIB](https://lrclib.net).
+Overtone collects nothing. These features send something to other services, and all of them are **off by default**:
+- **Sharp covers** sends the title, artist and album of the current song to Apple, YouTube and YouTube Music to find a large cover.
+- **Lyrics** sends the same details to [LRCLIB](https://lrclib.net).
+- **English** in the cover view sends Japanese, Korean and Chinese lyrics to Google Translate.
+
+**Get cover and tags online** sends the title, artist and album of the songs you picked to Apple and Deezer, only when you click it. The **headphone collection** downloads a measurement from GitHub when you press Match now.
 
 The **spectrum**, also off by default, listens to what your speakers are playing when the music comes from another app. It never opens the microphone and stores nothing, but antivirus software may ask about it.
 
@@ -58,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Measurements and targets
 
-The preference bounds and targets are worked out for the **Moondrop Cosmo and Para** only. On other headphones they are wrong, so untick "Show bounds".
+The **Moondrop Cosmo and Para** have their measurements and preference bounds built in. Other headphones come from the collection: the app holds only their names, and downloads the measurement from the public [AutoEq](https://github.com/jaakkopasanen/AutoEq) repository (MIT license) when you press Match now. It always names who measured it. The targets for the collection come from AutoEq too. The bounds are shown only for headphones measured on a B&K 5128.
 
 The preference bounds and the Cosmo response were read from the public graph at [Headphones.com](https://graph.headphones.com). The Para, the pads and the targets come from public measurements by Super* Review, VSG, boizoff, Unheard Lab and others in the community. Measurements belong to the people who made them. The MIT license covers Overtone's source code only.
 
