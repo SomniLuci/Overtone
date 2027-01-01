@@ -555,7 +555,7 @@ namespace EqGon
             listOn = list; bandOn = band; levelOn = level; CloseSlider(); if (picturePop != null) picturePop.IsOpen = false; var c = F<Grid>("Body").ColumnDefinitions; c[0].Width = new GridLength(list ? 326 : 0); c[2].Width = new GridLength(band ? 338 : 0); w.MinWidth = 590 + (list ? 326 : 0) + (band ? 338 : 0); // the middle keeps room for its buttons
             Action<string, string, bool, string> part = (panel, button, on, what) =>
             {
-                F<Border>(panel).Visibility = on ? Visibility.Visible : Visibility.Collapsed; var b = F<Button>(button); b.ToolTip = (on ? Lang.S("Ẩn ") : Lang.S("Hiện ")) + what; ((UIElement)b.Content).Opacity = on ? 1 : 0.45;
+                F<Border>(panel).Visibility = on ? Visibility.Visible : Visibility.Collapsed; var b = F<Button>(button); b.ToolTip = (on ? Lang.S("Ẩn ") : Lang.S("Hiện ")) + what; ((UIElement)b.Content).Opacity = on ? 0.75 : 0.18;
             };
             part("ListPanel", "ToggleList", list, Lang.S("danh sách EQ")); part("BandPanel", "ToggleBand", band, Lang.S("bảng band")); part("LevelPanel", "ToggleLevel", level, Lang.S("thanh dưới"));
             F<Button>("Panels").ToolTip = list || band || level ? Lang.S("Chỉ hiện đồ thị") : Lang.S("Hiện tất cả"); ShowSide();

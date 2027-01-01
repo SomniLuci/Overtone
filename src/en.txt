@@ -402,7 +402,7 @@ Lọc EQ theo tai nghe	Filter EQs by headphone
 Tìm preset	Search presets
 EQ mới	New EQ
 Tạo EQ mới từ đường phẳng	New EQ from a flat line
-Nhập từ file	Import a file
+Nhập	Import
 Hoàn tác	Undo
 Ghim lên đầu	Pin to the top
 Xóa preset này	Delete this preset

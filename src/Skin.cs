@@ -29,9 +29,11 @@ namespace EqGon
             "OnAccent #06231F #FFFFFF", "OnAccent2 #0A0D11 #FFFFFF",
             // milky glass: its veil, its light rim, the hairline around it, small text on it, the line under the mouse
             "IceVeil #4D34373E #A3F7F5F1", "IceRim v#66FFFFFF,#2EFFFFFF,#40FFFFFF #BFFFFFFF", "IceLine #40000000 #241F1E1A", "IceDim #E2E6EC #2B2925", "IceShade #470B0D12 #00FFFFFF", "IceTick #8CFFFFFF #A6302D28", "IcePick #26FFFFFF #8CFFFFFF",
+            // the scroll handle: a small piece of the same glass
+            "BarGlass v#2EFFFFFF,#12FFFFFF,#1FFFFFFF v#14302D28,#26302D28,#1A302D28", "BarRim v#73FFFFFF,#2EFFFFFF,#47FFFFFF v#33302D28,#4D302D28,#40302D28", "BarOn #47FFFFFF #47302D28",
             // warnings, red
             "BannerBack #3A2F16 #FFF0CC", "BannerInk #FFDF9C #6A4B00", "Warn #FDBA74 #A8500A", "Red #FF6961 #D23A30",
-            // the plates for Hi-Res and lossless: gold on a dark window, black with gold letters on a light one
+            // the plates for Hi-Res and lossless: gold and deep blue, the same in both looks
             "HiPlate d#F4E3B5,#D9B76C,#B98F42 d#F4E3B5,#D9B76C,#B98F42", "HiEdge #8F6A28 #8F6A28", "HiInk #1C1508 #1C1508", "LoPlate v#1B2C44,#0C1626 v#1B2C44,#0C1626", "LoEdge #4E80B8 #4E80B8", "LoInk #CFE4FA #CFE4FA",
         };
         static readonly Dictionary<string, Brush[]> all = table.Select(s => s.Split(' ')).ToDictionary(a => a[0], a => new[] { Fill(a[1]), Fill(a[2]) });
