@@ -30,7 +30,7 @@ namespace EqGon
             if (on && picture == null) { note = Lang.S("Chưa có ảnh để ngắm. Bật Theo bài hát hoặc chọn Ảnh nền trong Giao diện."); UpdateStatus(); return; }
             if (on) { EndProbe(true); CloseSlider(); gazeFull = full; } gaze = on; if (!on) { gazeList = false; F<DockPanel>("GazeList").Visibility = Visibility.Collapsed; F<ListBox>("GazeSongs").ItemsSource = null; gazeLines = new List<Line>(); } PlaceMedia(); GazeModes();
             F<TextBlock>("MediaText").Visibility = on ? Visibility.Collapsed : Visibility.Visible; F<Grid>("Body").Visibility = on ? Visibility.Hidden : Visibility.Visible; F<Grid>("Gaze").Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-            SetFull(on || gazeFull); gazeOf = null; ShowAmbient(false); if (on) ShowGaze(false); else { F<Border>("GazeCard").Background = null; F<Border>("GazeCard").Child = null; F<Grid>("Gaze").Cursor = null; graph.Focus(); }
+            SetFull(on || gazeFull); FitEdge(); gazeOf = null; ShowAmbient(false); if (on) ShowGaze(false); else { F<Border>("GazeCard").Background = null; F<Border>("GazeCard").Child = null; F<Grid>("Gaze").Cursor = null; graph.Focus(); }
             WakeGaze(); NeedWords(); ShowWords(); ShowMedia(mediaState); Animate(); if (!on && peek) { peek = false; if (!follow) { cover = small = null; Refresh(false); } } UpdateStatus();
         }
 

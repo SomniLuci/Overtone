@@ -24,7 +24,8 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Overtone")]
 [assembly: AssemblyProduct("Overtone")]
-[assembly: AssemblyVersion("1.0.0.0")]
+// The number of the next release; raise it here, the Look panel and the file's properties follow.
+[assembly: AssemblyVersion("1.5.0.0")]
 
 namespace EqGon
 {
@@ -515,6 +516,7 @@ namespace EqGon
             if (on == full) return; full = on; CloseSlider(); if (picturePop != null) picturePop.IsOpen = false;
             if (on) { before = w.WindowState; w.WindowState = WindowState.Normal; w.WindowStyle = WindowStyle.None; w.ResizeMode = ResizeMode.NoResize; w.WindowState = WindowState.Maximized; } // from normal, or the taskbar stays on top
             else { w.WindowStyle = WindowStyle.SingleBorderWindow; w.ResizeMode = ResizeMode.CanResize; w.WindowState = before == WindowState.Minimized ? WindowState.Normal : before; }
+            FitEdge();
             F<Button>("Full").ToolTip = on ? Lang.S("Thoát toàn màn hình (Esc)") : Lang.S("Toàn màn hình (Alt+Enter hoặc F11)");
         }
 
@@ -1090,7 +1092,7 @@ namespace EqGon
             w.Drop += (s, e) => { var f = e.Data.GetData(DataFormats.FileDrop) as string[]; if (f == null) return; var lists = f.Where(q => System.Text.RegularExpressions.Regex.IsMatch(q, @"\.(m3u8?|fplite)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray(); if (lists.Length > 0) { TakeLists(lists); return; } var tunes = f.Where(IsSong).ToArray(); if (tunes.Length > 0) { OpenFiles(tunes); return; } string pic = f.FirstOrDefault(Backdrop.IsPicture); if (pic != null) SetPicture(pic); f = f.Where(q => !Backdrop.IsPicture(q)).ToArray(); if (f.Length > 0 && !comparing) ImportFiles(f); };
             RenderOptions.SetBitmapScalingMode(backdrop, BitmapScalingMode.HighQuality); LoadPicture(); F<Border>("Ambient").Child = still; F<Border>("Ambient2").Child = aurora; var fullBtn = F<Button>("Full"); fullBtn.ToolTip = Lang.S("Toàn màn hình (Alt+Enter hoặc F11)"); fullBtn.Click += delegate { SetFull(!full); graph.Focus(); }; SetPanels(listOn, bandOn, levelOn); F<Button>("ToggleList").Click += delegate { SetPanels(!listOn, bandOn, levelOn); SaveState(); }; F<Button>("ToggleBand").Click += delegate { SetPanels(listOn, !bandOn, levelOn); SaveState(); }; F<Button>("ToggleLevel").Click += delegate { SetPanels(listOn, bandOn, !levelOn); SaveState(); };
             F<Button>("Panels").Click += delegate { bool on = !(listOn || bandOn || levelOn); SetPanels(on, on, on); SaveState(); }; F<Button>("Compare").Click += delegate { if (!listOn) { SetPanels(true, bandOn, levelOn); SaveState(); } }; // the other EQ is picked from the list
-            var ambBox = F<CheckBox>("UseAmbient"); RoutedEventHandler amb = delegate { if (!syncing) SetAmbient(ambBox.IsChecked == true); }; ambBox.Checked += amb; ambBox.Unchecked += amb; var rimBox = F<CheckBox>("UseRim"); RoutedEventHandler rimmed = delegate { if (!syncing) SetRim(rimBox.IsChecked == true); }; rimBox.Checked += rimmed; rimBox.Unchecked += rimmed;
+            var ver = typeof(Spectrum).Assembly.GetName().Version; F<TextBlock>("Version").Text = "Overtone " + ver.Major + "." + ver.Minor; var ambBox = F<CheckBox>("UseAmbient"); RoutedEventHandler amb = delegate { if (!syncing) SetAmbient(ambBox.IsChecked == true); }; ambBox.Checked += amb; ambBox.Unchecked += amb; var rimBox = F<CheckBox>("UseRim"); RoutedEventHandler rimmed = delegate { if (!syncing) SetRim(rimBox.IsChecked == true); }; rimBox.Checked += rimmed; rimBox.Unchecked += rimmed;
             var folBox = F<CheckBox>("Follow"); RoutedEventHandler fol = delegate { if (!syncing) SetFollow(folBox.IsChecked == true); }; folBox.Checked += fol; folBox.Unchecked += fol; if (follow) { bool amb0 = ambient; SetFollow(true); ambient = amb0; ShowAmbient(); }
             F<Button>("Language").Content = Lang.En ? "Tiếng Việt" : "English"; F<Button>("Language").Click += delegate { AskLang(); }; F<Slider>("ZoneLook").ValueChanged += delegate { SetZoneLook(F<Slider>("ZoneLook").Value); }; F<Slider>("ZoneLook").LostMouseCapture += delegate { SaveState(); }; F<Slider>("ZoneLook").LostKeyboardFocus += delegate { SaveState(); }; F<Button>("SpecLook").Click += delegate { CloseLook(); SpecMenu().IsOpen = true; }; F<Button>("Picture").Click += delegate { CloseLook(); PictureMenu(); };
             var more = F<Button>("More");
@@ -1133,7 +1135,7 @@ namespace EqGon
                 if (!owned && Modified && undo.Count > 0) drafts.Add(cur); if (!quitting && !test) { e.Cancel = true; w.Hide(); } spectrum.Stop();
             };
             WireMusic();
-            w.SourceInitialized += delegate { TitleBar(); };
+            MakeEdge(); w.SourceInitialized += delegate { TitleBar(); };
         }
 
         void Undo()

@@ -70,19 +70,29 @@ namespace EqGon
             foreach (var root in roots)
             {
                 if (!Directory.Exists(root)) { foreach (var t in known) if (Under(t.Path, root) && seen.Add(t.Id)) l.Add(t); continue; } // a drive that is not plugged in: keep what is known
-                var todo = new Stack<string>(); todo.Push(root); while (todo.Count > 0)
+                bool whole = Path.GetPathRoot(root).TrimEnd('\\').Length == root.TrimEnd('\\').Length; var todo = new Stack<string>(); todo.Push(root); while (todo.Count > 0)
                 {
-                    string d = todo.Pop(); FileInfo[] files; try { var i = new DirectoryInfo(d); files = i.GetFiles(); foreach (var s in i.GetDirectories()) if ((s.Attributes & (FileAttributes.ReparsePoint | FileAttributes.System)) == 0 && !s.Name.StartsWith("$")) todo.Push(s.FullName); } catch (UnauthorizedAccessException) { continue; } catch (IOException) { continue; }
+                    string d = todo.Pop(); FileInfo[] files; try { var i = new DirectoryInfo(d); files = i.GetFiles(); foreach (var s in i.GetDirectories()) if (!Foreign(s.FullName, s.Attributes)) todo.Push(s.FullName); } catch (UnauthorizedAccessException) { continue; } catch (IOException) { continue; }
                     var cut = new HashSet<string>(StringComparer.OrdinalIgnoreCase); foreach (var f in files.Where(x => x.Extension.Equals(".cue", StringComparison.OrdinalIgnoreCase))) { List<Track> c; try { c = Tags.Cue(f.FullName); } catch (IOException) { continue; } catch (UnauthorizedAccessException) { continue; } foreach (var t in c) { cut.Add(t.Path); if (seen.Add(t.Id)) { t.Added = f.CreationTimeUtc.Ticks; l.Add(t); } } }
                     foreach (var f in files)
                     {
                         if (stop()) return null; if (cut.Contains(f.FullName) || !Tags.Kinds.Contains(f.Extension.ToLowerInvariant()) || (skip != null && skip(f.FullName)) || !seen.Add(f.FullName)) continue; Track t; try { if (!old.TryGetValue(f.FullName, out t) || t.Pic == null || t.Stamp != f.LastWriteTimeUtc.Ticks) { t = Tags.Read(f.FullName); t.Added = f.CreationTimeUtc.Ticks; } } catch (IOException) { continue; } catch (UnauthorizedAccessException) { continue; }
-                        l.Add(t); if (++n % 50 == 0) progress(n);
+                        if (whole && Effect(t)) continue; l.Add(t); if (++n % 50 == 0) progress(n);
                     }
                 }
             }
             return l;
         }
+        // Folders of Windows and of programs hold alert sounds, not songs. They are passed over on the way down; a folder the user chose is read whatever it is called.
+        static readonly string[] Theirs = { "Windows", "Windows.old", "Program Files", "Program Files (x86)", "Program Files (Arm)", "ProgramData", "WindowsApps", "XboxGames", "PerfLogs", "Recovery", "MSOCache", "inetpub" }, Parts = { "node_modules", "site-packages", "__pycache__" };
+        public static bool Foreign(string path, FileAttributes a)
+        {
+            if ((a & (FileAttributes.ReparsePoint | FileAttributes.System | FileAttributes.Hidden)) != 0) return true; string name = Path.GetFileName(path), up = Path.GetDirectoryName(path) ?? ""; Func<string, string, bool> same = (x, y) => x.TrimEnd('\\').Equals(y.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            if (name.StartsWith("$") || Parts.Any(x => same(x, name)) || (same(name, "common") && same(Path.GetFileName(up), "steamapps"))) return true; if (same(up, Path.GetPathRoot(path)) && Theirs.Any(x => same(x, name))) return true;
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile); return same(up, home) && (name.StartsWith(".") || same(name, "AppData"));
+        }
+        // With a whole drive chosen: a few seconds of sound without artist or album is an effect or a ringtone.
+        public static bool Effect(Track t) { return t.Length > 0 && t.Length < 30 && t.Artist == "" && t.Album == ""; }
         public static bool Under(string path, string root) { return path.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase); }
 
         // ---- playlists: ordinary .m3u8 files, so any other player can open them ----

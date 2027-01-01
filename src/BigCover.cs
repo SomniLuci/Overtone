@@ -33,7 +33,7 @@ namespace EqGon
         void FitBig()
         {
             bool on = F<Grid>("BigBox").Visibility == Visibility.Visible; double wide = on ? Math.Max(248, Math.Min(380, w.ActualWidth * 0.15)) : 248; var col = F<Grid>("Music").ColumnDefinitions[0]; if (Math.Abs(col.Width.Value - wide) > 0.5) col.Width = new GridLength(wide); if (!on) return;
-            double room = F<Border>("MusicNav").ActualHeight - 60 - 46 - F<ListBox>("NavMain").ActualHeight - 130; room = Math.Max(96, room); bigSide = Math.Floor(Math.Min(wide, room * bigShape)); double tall = Math.Round(bigSide / bigShape); var b = F<Grid>("BigBox"); if (b.Width != bigSide) b.Width = bigSide; if (b.Height != tall) b.Height = tall;
+            double room = F<Border>("MusicNav").ActualHeight - F<Border>("MusicNav").Padding.Top - 46 - F<ListBox>("NavMain").ActualHeight - 130; room = Math.Max(96, room); bigSide = Math.Floor(Math.Min(wide, room * bigShape)); double tall = Math.Round(bigSide / bigShape); var b = F<Grid>("BigBox"); if (b.Width != bigSide) b.Width = bigSide; if (b.Height != tall) b.Height = tall;
         }
 
         // Called often: does something only when another song or another cover is there.

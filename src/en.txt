@@ -644,3 +644,5 @@ Target	Target curve
 Thêm hoặc bỏ thư mục nhạc	Add or remove music folders
 Kéo bài vào đây để tạo playlist từ các bài đó	Drop songs here to make a playlist of them
 Playlist	Playlists
+Thu nhỏ	Minimize
+Phóng to	Maximize
