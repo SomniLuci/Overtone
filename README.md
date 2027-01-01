@@ -12,7 +12,7 @@ A visual equalizer and offline music player for Windows 10/11 (64-bit). Overtone
 2. Download `Overtone.exe` from [Releases](../../releases) and put it in a folder of its own, for example `D:\Overtone`. Overtone keeps presets and settings in a `Data` folder next to it.
 3. Open `Overtone.exe` and click **Use Overtone**.
 
-To get an EQ for your headphones, open the headphone collection, find yours, pick a target and press **Match now**. The Moondrop Para is in there with both sets of pads (perforated leather and hybrid).
+To get an EQ for your headphones, open the headphone collection, find yours, pick a target and press **Sync**. The Moondrop Para is in there with both sets of pads (perforated leather and hybrid).
 
 Windows may say "Windows protected your PC", because the app is not signed. If you would rather not trust it, build it yourself as described below.
 
@@ -37,10 +37,10 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 - Copies of the same song are shown once and the best one is played. Music files are only read. The app deletes one only when you tell it to, and the file goes to the Recycle Bin.
 
 **Looks**
-- Dark and light, switched with one button.
+- Dark and light, switched with one button: the new look opens in a circle from it. Menus and small panels are frosted glass.
 - Optional background colours that follow the cover of the current song and move with the music.
 - Click the small cover to enlarge it beside the library.
-- A slider sets how clearly the preference bounds are drawn.
+- A slider sets how clearly the preference bounds are drawn. Labels on the graph turn light or dark to suit the picture behind them.
 - Full screen with Alt+Enter or F11.
 - Five spectrum styles, and a full-screen cover view with synced lyrics. Japanese, Korean and Chinese lyrics can show an English line below each line (machine translation).
 
@@ -51,7 +51,7 @@ Overtone collects nothing. These features send something to other services, and 
 - **Lyrics** sends the same details to [LRCLIB](https://lrclib.net).
 - **English** in the cover view sends Japanese, Korean and Chinese lyrics to Google Translate.
 
-**Get cover and tags online** sends the title, artist and album of the songs you picked to Apple and Deezer, only when you click it. The **headphone collection** downloads a measurement from GitHub when you press Match now.
+**Get cover and tags online** sends the title, artist and album of the songs you picked to Apple and Deezer, only when you click it. The **headphone collection** downloads a measurement from GitHub when you press Sync.
 
 The **spectrum**, also off by default, listens to what your speakers are playing when the music comes from another app. It never opens the microphone and stores nothing, but antivirus software may ask about it.
 
@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Measurements and targets
 
-The **Moondrop Cosmo and Para** have their measurements and preference bounds built in. Other headphones come from the collection: the app holds only their names, and downloads the measurement from the public [AutoEq](https://github.com/jaakkopasanen/AutoEq) repository (MIT license) when you press Match now. It always names who measured it. The targets for the collection come from AutoEq too. The bounds are shown only for headphones measured on a B&K 5128.
+The **Moondrop Cosmo and Para** have their measurements and preference bounds built in. Other headphones come from the collection: the app holds only their names, and downloads the measurement from the public [AutoEq](https://github.com/jaakkopasanen/AutoEq) repository (MIT license) when you press Sync. It always names who measured it. The targets for the collection come from AutoEq too. The bounds are shown only for headphones measured on a B&K 5128.
 
 The preference bounds and the Cosmo response were read from the public graph at [Headphones.com](https://graph.headphones.com). The Para, the pads and the targets come from public measurements by Super* Review, VSG, boizoff, Unheard Lab and others in the community. Measurements belong to the people who made them. The MIT license covers Overtone's source code only.
 
