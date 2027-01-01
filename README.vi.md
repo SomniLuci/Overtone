@@ -41,6 +41,7 @@ Giao diện có tiếng Việt và tiếng Anh, lần mở đầu tiên theo ng�
 - Màu nền (tùy chọn) lấy từ ảnh bìa bài đang phát và chuyển động theo nhạc.
 - Bấm vào bìa nhỏ để phóng to ngay cạnh thư viện.
 - Thanh chỉnh vùng chuẩn hiện mờ hay rõ. Chữ trên đồ thị tự đổi sáng hoặc tối theo ảnh phía sau.
+- Bản đồ thu nhỏ của cửa sổ để ẩn hiện từng phần: bấm vào phần cần đổi. Màu lấy theo ảnh bìa.
 - Toàn màn hình bằng Alt+Enter hoặc F11.
 - Năm kiểu phổ nhạc, chế độ ngắm bìa toàn màn hình có lời chạy theo nhạc. Lời tiếng Nhật, Hàn, Trung có thể hiện thêm dòng tiếng Anh bên dưới (máy dịch).
 

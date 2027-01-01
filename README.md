@@ -41,6 +41,7 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 - Optional background colours that follow the cover of the current song and move with the music.
 - Click the small cover to enlarge it beside the library.
 - A slider sets how clearly the preference bounds are drawn. Labels on the graph turn light or dark to suit the picture behind them.
+- A small map of the window hides or shows each panel: click the part you want. It takes its colour from the cover.
 - Full screen with Alt+Enter or F11.
 - Five spectrum styles, and a full-screen cover view with synced lyrics. Japanese, Korean and Chinese lyrics can show an English line below each line (machine translation).
 
