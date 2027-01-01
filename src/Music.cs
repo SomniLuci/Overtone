@@ -146,7 +146,7 @@ namespace EqGon
         }
         // One cover more or fewer in a row.
         void StepCards(int by) { int n = Math.Max(2, Math.Min((int)((songList.ActualWidth - 12) / 130), PerRow() + by)); SetCards(Math.Floor((songList.ActualWidth - 12) / n)); bool s = syncing; syncing = true; F<Slider>("CardSize").Value = cardWide; syncing = s; KeepMusic(); }
-        Line LineOf(Track t, string lead) { int n = !Plain(view) && (merging || view == "dupes") && !view.StartsWith("folder") ? CopiesOf(t).Count : 1; return new Line { T = t, Linked = view != "gone", From = thumbs, Lead = lead, Name = t.Title, Sub = (t.Artist == "" ? Lang.S("Không rõ ca sĩ") : t.Artist) + (n > 1 ? " (" + n + Lang.S(" bản)") : ""), Act = view == "dupes" ? Lang.S("Xem bản") : view == "gone" ? Lang.S("Lấy lại") : null, Album = t.Album, Info = t.Quality, Time = Clock(t.Length), Liked = Liked(t) }; }
+        Line LineOf(Track t, string lead) { int n = !Plain(view) && (merging || view == "dupes") && !view.StartsWith("folder") ? CopiesOf(t).Count : 1; return new Line { T = t, Linked = view != "gone", From = thumbs, Lead = lead, Name = t.Title, Sub = (t.Artist == "" ? Lang.S("Không rõ ca sĩ") : t.Artist) + (n > 1 ? " (" + n + Lang.S(" bản)") : ""), Act = view == "dupes" ? Lang.S("Xem bản") : view == "gone" ? Lang.S("Khôi phục") : null, Album = t.Album, Info = t.Quality, Time = Clock(t.Length), Liked = Liked(t) }; }
         Line PlaceOf(string go, string name, List<Track> l, string sub) { var face = l.Where(t => t.Pic != "" || t.Art != "").GroupBy(Thumbs.Key).OrderByDescending(g => g.Count()).FirstOrDefault(); return new Line { Go = go, T = l.FirstOrDefault(), Face = face == null ? null : face.First(), From = thumbs, Songs = l, Name = name, Sub = sub }; }
 
         void Fill(double offset)
@@ -182,7 +182,7 @@ namespace EqGon
             foreach (var h in new[] { Lang.S("name:Tên bài"), Lang.S("artist:Ca sĩ"), "album:Album", Lang.S("kind:Định dạng"), Lang.S("time:Dài") }) { var a = h.Split(':'); F<Button>("By_" + a[0]).Content = a[1] + (sortBy == a[0] ? sortDown ? " ↓" : " ↑" : ""); }
             var card = F<Border>("SongArt"); card.Visibility = artOf == null ? Visibility.Collapsed : Visibility.Visible; card.Background = null; if (artOf != null) { string was = view; Action put = null; put = delegate { if (view != was) return; var b = thumbs.Get(artOf, delegate { }); if (b != null) card.Background = Backdrop.Fill(b); else card.Visibility = Visibility.Collapsed; }; art = thumbs.Get(artOf, put); if (art != null) put(); }
             bool none = lib.Roots.Count == 0 && lib.All.Count == 0, bare = made.Count == 0; F<StackPanel>("NoFolder").Visibility = none && view != "queue" && !view.StartsWith("list:") ? Visibility.Visible : Visibility.Collapsed; if (none) { var d = Likely(); F<Button>("FirstFound").Visibility = d.Count > 0 ? Visibility.Visible : Visibility.Collapsed; F<Button>("FirstFound").Content = Lang.S("Thêm ") + string.Join(", ", d); }
-            var say = F<TextBlock>("NoSongs"); say.Visibility = bare && F<StackPanel>("NoFolder").Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed; say.Text = words.Length > 0 ? Lang.S("Không có gì khớp với \"") + F<TextBox>("SongSearch").Text.Trim() + "\"" : view == "queue" ? Lang.S("Chưa có bài nào chờ. Nhấp đúp một bài để phát cả danh sách đó.") : view == "likes" ? Lang.S("Bấm trái tim ở bài nào thì bài đó nằm ở đây.") : view == "dupes" ? Lang.S("Không có bài nào trùng.") : view == "often" ? Lang.S("Nghe vài bài rồi quay lại nhé.") : view.StartsWith("list:") ? Lang.S("Playlist trống. Kéo bài thả vào tên playlist bên trái, hoặc nhấp phải vào bài.") : scanning ? Lang.S("Đang quét nhạc") : view.StartsWith("mood:") && hearing ? HearText : Lang.S("Không có bài nào ở đây.");
+            var say = F<TextBlock>("NoSongs"); say.Visibility = bare && F<StackPanel>("NoFolder").Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed; say.Text = words.Length > 0 ? Lang.S("Không có gì khớp với \"") + F<TextBox>("SongSearch").Text.Trim() + "\"" : view == "queue" ? Lang.S("Hàng chờ trống. Nhấp đúp một bài để phát cả danh sách.") : view == "likes" ? Lang.S("Bấm trái tim để thêm bài vào đây.") : view == "dupes" ? Lang.S("Không có bài trùng.") : view == "often" ? Lang.S("Chưa có dữ liệu nghe.") : view.StartsWith("list:") ? Lang.S("Playlist trống. Kéo bài vào tên playlist, hoặc nhấp phải vào bài.") : scanning ? Lang.S("Đang quét nhạc") : view.StartsWith("mood:") && hearing ? HearText : Lang.S("Không có bài nào.");
             F<Button>("SongClean").Visibility = !bare && (view == "dupes" || view.StartsWith("same:")) ? Visibility.Visible : Visibility.Collapsed; foreach (var n in new[] { "SongPlay", "SongMix" }) F<Button>(n).Visibility = bare || view == "moods" ? Visibility.Collapsed : Visibility.Visible; ShowSort(!bare); var sc = Scroll(songList); if (sc != null) { songList.UpdateLayout(); sc.ScrollToVerticalOffset(offset); }
         }
 
@@ -216,25 +216,25 @@ namespace EqGon
         void PickList(List<Track> t) { var m = MenuAt(gaze ? (UIElement)F<Grid>("Gaze") : songList, PlacementMode.MousePoint); Add(m, Lang.S("Playlist mới"), delegate { AskList(t); }, true); foreach (var n in lib.Lists().Take(20)) { string name = n; Add(m, n, delegate { AddTo("list:" + name, t); }); } if (!test) m.IsOpen = true; }
         void ListMenu(string name)
         {
-            var m = MenuAt(F<ListBox>("NavLists"), PlacementMode.MousePoint); Add(m, Lang.S("Phát"), delegate { var l = SongsOf("list:" + name); if (l.Count > 0) PlayFrom(l, 0); }); Add(m, Lang.S("Đổi tên"), delegate { AskText(Lang.S("Đổi tên playlist"), name, n => { if (n == name) return; if (lib.HasList(n) && !n.Equals(name, StringComparison.OrdinalIgnoreCase)) { note = Lang.S("Đã có playlist tên này."); UpdateStatus(); return; } lib.RenameList(name, n); if (view == "list:" + name) view = "list:" + n; ShowLists(); Show(view, 0); }); });
-            Add(m, Lang.S("Xóa playlist"), delegate { Ask(Lang.S("Xóa playlist \"") + name + "\"?", Lang.S("Chỉ xóa danh sách, file nhạc vẫn còn nguyên."), null, new[] { Lang.S("Thôi"), Lang.S("Xóa") }, i => { if (i != 1) return; lib.DropList(name); ShowLists(); if (view == "list:" + name) Show("songs", 0); }); }); m.IsOpen = true;
+            var m = MenuAt(F<ListBox>("NavLists"), PlacementMode.MousePoint); Add(m, Lang.S("Phát"), delegate { var l = SongsOf("list:" + name); if (l.Count > 0) PlayFrom(l, 0); }); Add(m, Lang.S("Đổi tên"), delegate { AskText(Lang.S("Đổi tên playlist"), name, n => { if (n == name) return; if (lib.HasList(n) && !n.Equals(name, StringComparison.OrdinalIgnoreCase)) { note = Lang.S("Tên playlist đã tồn tại."); UpdateStatus(); return; } lib.RenameList(name, n); if (view == "list:" + name) view = "list:" + n; ShowLists(); Show(view, 0); }); });
+            Add(m, Lang.S("Xóa playlist"), delegate { Ask(Lang.S("Xóa playlist \"") + name + "\"?", Lang.S("Chỉ xóa danh sách, file nhạc giữ nguyên."), null, new[] { Lang.S("Hủy"), Lang.S("Xóa") }, i => { if (i != 1) return; lib.DropList(name); ShowLists(); if (view == "list:" + name) Show("songs", 0); }); }); m.IsOpen = true;
         }
-        void AskText(string head, string start, Action<string> ok) { Ask(head, "", start, new[] { Lang.S("Thôi"), Lang.S("Xong") }, i => { string n = Library.Clean(dlgBox.Text); if (i == 1 && n != "") ok(n); }); }
+        void AskText(string head, string start, Action<string> ok) { Ask(head, "", start, new[] { Lang.S("Hủy"), Lang.S("Xong") }, i => { string n = Library.Clean(dlgBox.Text); if (i == 1 && n != "") ok(n); }); }
         void AskList(List<Track> t) { askHere = gaze; AskText(Lang.S("Tên playlist mới"), "", n => { if (!lib.HasList(n)) lib.KeepList(n, new string[0]); ShowLists(); if (t != null) AddTo("list:" + n, t); else { back.Clear(); Show("list:" + n, 0); } }); askHere = false; }
 
         ContextMenu MoreMenu()
         {
-            var m = MenuAt(F<Button>("SongMore"), PlacementMode.Bottom); Add(m, merging ? Lang.S("Hiện hết mọi bản trùng") : Lang.S("Gộp bài trùng"), delegate { SetMerging(!merging); }); Add(m, Lang.S("Nhập playlist (m3u, foobar2000)"), ImportLists); if (view != "songs" && view != "albums" && view != "artists" && view != "folders" && view != "moods" && view != "dupes" && !view.StartsWith("same:") && lines.Count > 0) Add(m, Lang.S("Thêm cả danh sách này vào playlist"), delegate { PickList(Shown0()); }); if (view == "queue") { Add(m, Lang.S("Xóa hàng chờ"), ClearQueue); }
+            var m = MenuAt(F<Button>("SongMore"), PlacementMode.Bottom); Add(m, merging ? Lang.S("Hiện mọi bản trùng") : Lang.S("Gộp bài trùng"), delegate { SetMerging(!merging); }); Add(m, Lang.S("Nhập playlist (m3u, foobar2000)"), ImportLists); if (view != "songs" && view != "albums" && view != "artists" && view != "folders" && view != "moods" && view != "dupes" && !view.StartsWith("same:") && lines.Count > 0) Add(m, Lang.S("Thêm danh sách này vào playlist"), delegate { PickList(Shown0()); }); if (view == "queue") { Add(m, Lang.S("Xóa hàng chờ"), ClearQueue); }
             if (seeking) Add(m, Lang.S("Dừng tìm bìa và tag"), delegate { seekStop = true; }, true); else if (view != "queue" && view != "gone") { var lack = Lacking(Shown0()); if (lack.Count > 0) Add(m, Lang.S("Tìm bìa và tag còn thiếu (") + lack.Count + Lang.S(" bài)"), delegate { AskNet(lack, false); }); }
-            foreach (int min in new[] { 15, 30, 60, 90 }) { int k = min; Add(m, Lang.S("Hẹn tắt nhạc sau ") + k + Lang.S(" phút"), delegate { sleepSong = false; sleepAt = clock.Elapsed.TotalSeconds + k * 60; note = Lang.S("Nhạc sẽ nhỏ dần rồi tắt sau ") + k + Lang.S(" phút."); UpdateStatus(); }); } Add(m, Lang.S("Tắt nhạc khi hết bài này"), delegate { sleepAt = -1; sleepSong = true; note = Lang.S("Hết bài này nhạc sẽ dừng."); player.Requeue(); UpdateStatus(); });
-            if (sleepAt >= 0 || sleepSong) Add(m, Lang.S("Bỏ hẹn giờ"), delegate { StopSleep(); note = Lang.S("Đã bỏ hẹn giờ."); UpdateStatus(); }, true); if (!test) m.IsOpen = true; return m;
+            foreach (int min in new[] { 15, 30, 60, 90 }) { int k = min; Add(m, Lang.S("Hẹn tắt nhạc sau ") + k + Lang.S(" phút"), delegate { sleepSong = false; sleepAt = clock.Elapsed.TotalSeconds + k * 60; note = Lang.S("Nhạc nhỏ dần và tắt sau ") + k + Lang.S(" phút."); UpdateStatus(); }); } Add(m, Lang.S("Dừng sau bài này"), delegate { sleepAt = -1; sleepSong = true; note = Lang.S("Nhạc dừng sau bài này."); player.Requeue(); UpdateStatus(); });
+            if (sleepAt >= 0 || sleepSong) Add(m, Lang.S("Hủy hẹn giờ"), delegate { StopSleep(); note = Lang.S("Đã hủy hẹn giờ."); UpdateStatus(); }, true); if (!test) m.IsOpen = true; return m;
         }
         void StopSleep() { sleepAt = -1; sleepSong = false; player.Volume = volumeAt; player.Requeue(); }
 
         // The EQ can be changed without leaving the music.
         void EqMenu()
         {
-            var m = MenuAt(F<Button>("MusicEq"), PlacementMode.Top); Add(m, eqOn ? Lang.S("Tắt EQ") : Lang.S("Bật EQ"), delegate { power.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); }); foreach (var n in new[] { cur.Name }.Concat(pins).Where(x => x != "").Distinct().Take(14)) { var p = presets.FirstOrDefault(x => x.Name == n); if (p != null) Add(m, p.Name, delegate { if (Modified) { note = Lang.S("EQ đang sửa chưa lưu, qua bên EQ lưu lại rồi đổi nhé."); UpdateStatus(); return; } Use(p); }, p.Name == cur.Name); } Add(m, Lang.S("Mở bên EQ"), delegate { SetMusic(false); }); m.IsOpen = true;
+            var m = MenuAt(F<Button>("MusicEq"), PlacementMode.Top); Add(m, eqOn ? Lang.S("Tắt EQ") : Lang.S("Bật EQ"), delegate { power.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); }); foreach (var n in new[] { cur.Name }.Concat(pins).Where(x => x != "").Distinct().Take(14)) { var p = presets.FirstOrDefault(x => x.Name == n); if (p != null) Add(m, p.Name, delegate { if (Modified) { note = Lang.S("EQ có chỉnh sửa chưa lưu. Hãy lưu trước khi đổi."); UpdateStatus(); return; } Use(p); }, p.Name == cur.Name); } Add(m, Lang.S("Mở phần EQ"), delegate { SetMusic(false); }); m.IsOpen = true;
         }
 
         void ImportLists()
@@ -243,7 +243,7 @@ namespace EqGon
         }
         void TakeLists(string[] files)
         {
-            int n = 0; foreach (var f in files) { try { var ids = Library.Ids(Tags.Text(File.ReadAllBytes(f)), Path.GetDirectoryName(f)); if (ids.Count == 0) continue; string name = Path.GetFileNameWithoutExtension(f); if (f.EndsWith(".fplite", StringComparison.OrdinalIgnoreCase)) name = "foobar2000"; string free = name; for (int k = 2; lib.HasList(free); k++) free = name + " " + k; lib.KeepList(free, ids); n += ids.Count; } catch (IOException) { } catch (UnauthorizedAccessException) { } } ShowLists(); note = n == 0 ? Lang.S("Playlist này trống hoặc không đọc được.") : Lang.S("Đã nhập ") + n + Lang.S(" bài."); UpdateStatus();
+            int n = 0; foreach (var f in files) { try { var ids = Library.Ids(Tags.Text(File.ReadAllBytes(f)), Path.GetDirectoryName(f)); if (ids.Count == 0) continue; string name = Path.GetFileNameWithoutExtension(f); if (f.EndsWith(".fplite", StringComparison.OrdinalIgnoreCase)) name = "foobar2000"; string free = name; for (int k = 2; lib.HasList(free); k++) free = name + " " + k; lib.KeepList(free, ids); n += ids.Count; } catch (IOException) { } catch (UnauthorizedAccessException) { } } ShowLists(); note = n == 0 ? Lang.S("Playlist trống hoặc không đọc được.") : Lang.S("Đã nhập ") + n + Lang.S(" bài."); UpdateStatus();
         }
 
         void ShowLists() { bool s = syncing; syncing = true; F<ListBox>("NavLists").ItemsSource = lib.Lists().Select(n => new NavItem { Key = "list:" + n, Name = n, Icon = Geometry.Parse("M1.5,3 L14.5,3 M1.5,8 L10,8 M1.5,13 L10,13") }).ToList(); F<ListBox>("NavLists").SelectedItem = F<ListBox>("NavLists").Items.Cast<NavItem>().FirstOrDefault(x => x.Key == view); syncing = s; }
@@ -269,8 +269,8 @@ namespace EqGon
         // ---------- folders ----------
         static List<string> Likely() { var l = new List<string>(); foreach (var d in DriveInfo.GetDrives()) try { if (d.DriveType == DriveType.Fixed && d.IsReady && Directory.Exists(d.Name + "Music")) l.Add(d.Name + "Music"); } catch (IOException) { } return l; }
         void AddRoot(string d) { if (d == null) d = PickFolder.Ask(w); if (d == null || lib.Roots.Any(r => r.Equals(d, StringComparison.OrdinalIgnoreCase) || Library.Under(d, r))) return; lib.Roots.RemoveAll(r => Library.Under(r, d)); lib.Roots.Add(d); lib.KeepRoots(); ScanAgain(); }
-        ContextMenu RootMenu() { var m = MenuAt(F<Button>("Roots"), PlacementMode.Top); Add(m, Lang.S("Thêm thư mục"), delegate { AddRoot(null); }, true); if (lib.Roots.Count > 0) Add(m, Lang.S("Quét lại"), ScanNow); foreach (var r in lib.Roots) { string d = r; Add(m, Lang.S("Bỏ ") + r + Lang.S(" khỏi app"), delegate { DropRoot(d); }); }
-            if (lib.Gone.Count > 0) Add(m, Lang.S("Bài đã bỏ khỏi thư viện (") + lib.Gone.Count + ")", delegate { Go("gone"); }); foreach (var r in lib.GoneDirs) { string d = r; Add(m, Lang.S("Lấy lại thư mục ") + r, delegate { lib.RestoreDir(d); ScanNow(); }); } if (!test) m.IsOpen = true; return m; }
+        ContextMenu RootMenu() { var m = MenuAt(F<Button>("Roots"), PlacementMode.Top); Add(m, Lang.S("Thêm thư mục"), delegate { AddRoot(null); }, true); if (lib.Roots.Count > 0) Add(m, Lang.S("Quét lại"), ScanNow); foreach (var r in lib.Roots) { string d = r; Add(m, Lang.S("Bỏ ") + r + Lang.S(" khỏi thư viện"), delegate { DropRoot(d); }); }
+            if (lib.Gone.Count > 0) Add(m, Lang.S("Bài đã bỏ khỏi thư viện (") + lib.Gone.Count + ")", delegate { Go("gone"); }); foreach (var r in lib.GoneDirs) { string d = r; Add(m, Lang.S("Khôi phục thư mục ") + r, delegate { lib.RestoreDir(d); ScanNow(); }); } if (!test) m.IsOpen = true; return m; }
         void ScanNow() { scanned = -1e9; ScanAgain(); }
 
         int scanId;
@@ -282,7 +282,7 @@ namespace EqGon
                 List<Track> l = null; string bad = null; try { l = Library.Scan(roots, known, n => w.Dispatcher.BeginInvoke((Action)delegate { if (id == scanId) F<TextBlock>("SongCount").Text = Lang.S("Đang quét, ") + n + Lang.S(" bài"); }), () => id != scanId, skip); } catch (Exception e) { bad = e.Message; }
                 w.Dispatcher.BeginInvoke((Action)delegate
                 {
-                    if (id != scanId) return; scanning = false; if (bad != null) { note = Lang.S("Quét nhạc bị lỗi: ") + bad; UpdateStatus(); } if (l != null && !(l.Count == known.Count && l.SequenceEqual(known))) { lib.Take(l); lib.KeepSongs(); var all = lib.All; ThreadPool.QueueUserWorkItem(delegate { thumbs.Sweep(all); }); if (view != "queue") Fill(Offset()); } else if (l != null && lines.Count == 0) Fill(0); ShowCount(); if (heard.Count > 0) HearMoods(); // new songs, but only for those who use moods
+                    if (id != scanId) return; scanning = false; if (bad != null) { note = Lang.S("Lỗi quét nhạc: ") + bad; UpdateStatus(); } if (l != null && !(l.Count == known.Count && l.SequenceEqual(known))) { lib.Take(l); lib.KeepSongs(); var all = lib.All; ThreadPool.QueueUserWorkItem(delegate { thumbs.Sweep(all); }); if (view != "queue") Fill(Offset()); } else if (l != null && lines.Count == 0) Fill(0); ShowCount(); if (heard.Count > 0) HearMoods(); // new songs, but only for those who use moods
                 });
             }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }; th.Start();
         }
@@ -316,7 +316,7 @@ namespace EqGon
         // Straight to the DAC: Windows neither resamples nor mixes, and the EQ is worked out in here.
         void SetStraight(bool on)
         {
-            TellPlan(); player.Direct = on; refusedSaid = null; note = on ? Lang.S("Exclusive bật: nhạc đi thẳng ra DAC, EQ do Overtone tự tính. App khác sẽ im trong lúc nhạc phát.") : Lang.S("Exclusive tắt: nhạc phát qua Windows như trước."); KeepMusic(); UpdateStatus();
+            TellPlan(); player.Direct = on; refusedSaid = null; note = on ? Lang.S("Exclusive bật: phát thẳng tới DAC, Overtone xử lý EQ. App khác không có tiếng khi đang phát.") : Lang.S("Exclusive tắt: phát qua Windows."); KeepMusic(); UpdateStatus();
         }
         string refusedSaid;
         void ShowStraight()
@@ -324,21 +324,21 @@ namespace EqGon
             var b = F<Button>("MusicStraight"); bool on = player.Direct, live = Inner && player.Playing && player.Going != null; string no = player.Refused;
             string s = "Exclusive: " + (!on ? Lang.S("tắt") : no != null ? Lang.S("không được") : live ? player.Going + (player.Pure ? ", bit-perfect" : "") : Lang.S("bật")); if ((string)b.Content != s)
             {
-                b.Content = s; b.ToolTip = Lang.S("Phát thẳng ra DAC đúng sample rate của bài, không qua bộ trộn của Windows. EQ vẫn chạy, kể cả khi thiết bị chưa gắn Equalizer APO.\nTrong lúc phát, app khác không ra tiếng ở thiết bị này. Tạm dừng thì trả lại.\nMuốn bit-perfect: tắt EQ, bỏ tick Giữ âm lượng, để âm lượng Overtone 100%.");
+                b.Content = s; b.ToolTip = Lang.S("Phát thẳng tới DAC ở sample rate gốc, không qua bộ trộn của Windows. EQ vẫn hoạt động, không cần Equalizer APO.\nKhi đang phát, app khác không có tiếng trên thiết bị này.\nBit-perfect: tắt EQ, tắt Giữ âm lượng, âm lượng Overtone 100%.");
                 if (on) b.SetResourceReference(Control.ForegroundProperty, "Accent"); else b.SetResourceReference(Control.ForegroundProperty, "Quiet");
             }
-            if (no == null || no == refusedSaid) return; refusedSaid = no; note = Lang.S("Không phát thẳng được: ") + no + Lang.S(". Bài này phát qua Windows như thường."); UpdateStatus();
+            if (no == null || no == refusedSaid) return; refusedSaid = no; note = Lang.S("Không phát được ở Exclusive: ") + no + Lang.S(". Bài này phát qua Windows."); UpdateStatus();
         }
 
         void NextRepeat() { repeat = (repeat + 1) % 3; if (repeat > 0) DropExtra(); player.Requeue(); Refill(); ShowModes(); KeepMusic(); if (view == "queue") Fill(Offset()); }
-        string MixTip() { return (shuffle ? Lang.S("Trộn bài: bật") + (pool != "" ? ", " + PoolName(pool) : "") : Lang.S("Trộn bài: tắt")) + Lang.S(". Nhấp phải để trộn theo tâm trạng, thể loại."); }
+        string MixTip() { return (shuffle ? Lang.S("Trộn bài: bật") + (pool != "" ? ", " + PoolName(pool) : "") : Lang.S("Trộn bài: tắt")) + Lang.S(". Nhấp phải để trộn theo tâm trạng hoặc thể loại."); }
         string RepeatTip() { return repeat == 0 ? Lang.S("Lặp lại: tắt") : repeat == 1 ? Lang.S("Lặp cả hàng chờ") : Lang.S("Lặp một bài"); }
         void LikeNow() { var t = NowTrack; if (t == null) return; Like(t); if (Liked(t)) { heart.Burst(); gazeHeart.Burst(); } }
         void SetShuffle(bool on) { if (on == shuffle) return; shuffle = on; if (!on) DropExtra(); lock (queue) { var now = queueAt >= 0 && queueAt < queue.Count ? queue[queueAt] : null; if (on) Mix(); else { queue.Clear(); queue.AddRange(plain); queueAt = queue.IndexOf(now); } } player.Requeue(); Refill(); ShowModes(); KeepMusic(); if (view == "queue") Fill(0); }
         void Enqueue(List<Track> t, bool next)
         {
             DropExtra(); var c = t.Select(x => x.Copy()).ToList(); bool empty; lock (queue) { empty = queue.Count == 0; int i = next && queueAt >= 0 ? queueAt + 1 : queue.Count; queue.InsertRange(i, c); var now = queueAt >= 0 && queueAt < queue.Count ? queue[queueAt] : null; int p = next && now != null ? plain.IndexOf(now) + 1 : plain.Count; plain.InsertRange(p, c); } if (empty) { lock (queue) queueAt = 0; ours = true; player.Play(c[0]); } else player.Requeue();
-            note = (next ? Lang.S("Sẽ phát kế tiếp: ") : Lang.S("Đã thêm vào hàng chờ: ")) + (c.Count == 1 ? c[0].Title : c.Count + Lang.S(" bài")); UpdateStatus(); KeepMusic(); if (view == "queue") Fill(Offset());
+            note = (next ? Lang.S("Phát kế tiếp: ") : Lang.S("Đã thêm vào hàng chờ: ")) + (c.Count == 1 ? c[0].Title : c.Count + Lang.S(" bài")); UpdateStatus(); KeepMusic(); if (view == "queue") Fill(Offset());
         }
         void ClearQueue() { extra.Clear(); lock (queue) { queue.Clear(); plain.Clear(); queueAt = -1; } player.Stop(); resumeAt = 0; if (keys != null) keys.Off(); ours = false; songNow = null; ShowMedia(0); SyncReader(); ShowModes(); KeepMusic(); Fill(0); }
 
@@ -369,7 +369,7 @@ namespace EqGon
         {
             note = (t == null ? Lang.S("Không phát được. ") : Lang.S("Không phát được \"") + t.Title + "\". ") + why + "."; UpdateStatus(); if (!file) { resumeAt = timeAt; ShowMedia(1); return; } if (player.Current != null) return; int next; lock (queue) { int i = queue.IndexOf(t); next = i < 0 ? -1 : i + 1; if (next >= queue.Count) next = -1; } if (++fails <= 20 && next >= 0) { Track n; lock (queue) { queueAt = next; n = queue[next]; } player.Play(n); } else ShowMedia(1);
         }
-        void QueueEnded() { if (player.Current != null) return; if (sleepSong) { sleepSong = false; note = Lang.S("Đã dừng nhạc như bạn hẹn."); UpdateStatus(); int i; lock (queue) { i = queueAt + 1 < queue.Count ? queueAt + 1 : 0; queueAt = i; } } else lock (queue) queueAt = queue.Count > 0 ? 0 : -1; resumeAt = 0; mediaState = 1; var t = NowTrack; if (t != null) Loaded(t); try { if (keys != null) keys.State(false, 0, timeLen); } catch (Exception) { } KeepMusic(); }
+        void QueueEnded() { if (player.Current != null) return; if (sleepSong) { sleepSong = false; note = Lang.S("Đã dừng nhạc theo hẹn giờ."); UpdateStatus(); int i; lock (queue) { i = queueAt + 1 < queue.Count ? queueAt + 1 : 0; queueAt = i; } } else lock (queue) queueAt = queue.Count > 0 ? 0 : -1; resumeAt = 0; mediaState = 1; var t = NowTrack; if (t != null) Loaded(t); try { if (keys != null) keys.State(false, 0, timeLen); } catch (Exception) { } KeepMusic(); }
 
         void KeyPressed(int k) { if (!ours) { if (k != 2 || queueAt < 0) return; ours = true; PressOwn(0); var t = NowTrack; if (t != null) { Loaded(t); TellKeys(t); } return; } 
             // above: play pressed on this app in the volume flyout, while another player was shown
@@ -380,7 +380,7 @@ namespace EqGon
             if (what < 0 && player.Position > 3) { player.Seek(0); return; } if (what > 0 && shuffle && Last && (repeat != 1 || queue.Count == 1)) Extend(); lock (queue) { if (queue.Count == 0) return; int i = queueAt + what; if (i < 0) i = repeat == 1 ? queue.Count - 1 : 0; if (i >= queue.Count) i = 0; queueAt = i; t = queue[i]; } player.Volume = volumeAt; player.Play(t);
         }
         void SeekOwn(double at) { if (player.Current == null) resumeAt = at; else player.Seek(at); timeAt = at; timeWhen = clock.Elapsed.TotalSeconds; ShowTime(timeWhen); try { if (keys != null) keys.State(player.Playing, at, timeLen); } catch (Exception) { } }
-        void SetVolume(double v) { volumeAt = Math.Round(Math.Max(0, Math.Min(1, v)), 2); if (sleepAt < 0) player.Volume = volumeAt; bool s = syncing; syncing = true; F<Slider>("Volume").Value = volumeAt; syncing = s; F<Slider>("Volume").ToolTip = Lang.S("Âm lượng của Overtone: ") + (int)Math.Round(volumeAt * 100) + "%"; }
+        void SetVolume(double v) { volumeAt = Math.Round(Math.Max(0, Math.Min(1, v)), 2); if (sleepAt < 0) player.Volume = volumeAt; bool s = syncing; syncing = true; F<Slider>("Volume").Value = volumeAt; syncing = s; F<Slider>("Volume").ToolTip = Lang.S("Âm lượng Overtone: ") + (int)Math.Round(volumeAt * 100) + "%"; }
 
         readonly HeartMark heart = new HeartMark();
         void ShowModes()
@@ -394,7 +394,7 @@ namespace EqGon
             if (fillDue && now > fillAt) Fill(0); if (music && F<TextBlock>("MusicNote").Text != note) F<TextBlock>("MusicNote").Text = note; if (music) { string e = (eqOn ? "EQ: " : Lang.S("EQ tắt: ")) + (cur.Name == "" ? Lang.S("chưa đặt tên") : cur.Name); if ((string)F<Button>("MusicEq").Content != e) F<Button>("MusicEq").Content = e; ShowStraight(); } if (!ours) return;
             if (!player.Playing && otherState == 2) { ours = false; songNow = null; ShowModes(); MarkNow(); SyncReader(); return; } // paused here and another player is running: show that one
             if (player.Current == null) return; int st = player.Playing ? 2 : 1; if (st != mediaState) ShowMedia(st); timeAt = player.Position; timeWhen = now; if (st != 2) return; var t = NowTrack; if (t != null && counted != t && timeAt > Math.Min(30, t.Length / 2)) { counted = t; lib.Played(t); } try { if (keys != null) keys.Time(timeAt, timeLen, false); } catch (Exception) { }
-            if (now > musicKept + 15) KeepMusic(); if (sleepAt >= 0) { double left = sleepAt - now; if (left <= 0) { player.Pause(true); sleepAt = -1; note = Lang.S("Đã tắt nhạc như bạn hẹn."); UpdateStatus(); w.Dispatcher.BeginInvoke((Action)delegate { Later(0.5, delegate { player.Volume = volumeAt; }); }); } else if (left < 20) player.Volume = volumeAt * left / 20; }
+            if (now > musicKept + 15) KeepMusic(); if (sleepAt >= 0) { double left = sleepAt - now; if (left <= 0) { player.Pause(true); sleepAt = -1; note = Lang.S("Đã tắt nhạc theo hẹn giờ."); UpdateStatus(); w.Dispatcher.BeginInvoke((Action)delegate { Later(0.5, delegate { player.Volume = volumeAt; }); }); } else if (left < 20) player.Volume = volumeAt * left / 20; }
         }
         static void Later(double sec, Action a) { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(sec) }; t.Tick += delegate { t.Stop(); a(); }; t.Start(); }
 
@@ -405,7 +405,7 @@ namespace EqGon
             var known = lib.All; ThreadPool.QueueUserWorkItem(delegate
             {
                 var l = new List<Track>(); foreach (var f in files) try { if (Directory.Exists(f)) { var d = Library.Scan(new List<string> { f }, known, n => { }, () => false); if (d != null) l.AddRange(d.OrderBy(t => t.Folder, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.Disc).ThenBy(t => t.No).ThenBy(t => t.Path).ThenBy(t => t.Start)); } else { var t = lib.Get(Path.GetFullPath(f)); if (t != null) l.Add(t); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
-                w.Dispatcher.BeginInvoke((Action)delegate { if (l.Count == 0) { note = Lang.S("Không thấy bài nào đọc được trong đó."); UpdateStatus(); return; } PlayFrom(l, 0); SetMusic(true); if (music) { back.Clear(); Show("queue", 0); } });
+                w.Dispatcher.BeginInvoke((Action)delegate { if (l.Count == 0) { note = Lang.S("Không có bài nào đọc được."); UpdateStatus(); return; } PlayFrom(l, 0); SetMusic(true); if (music) { back.Clear(); Show("queue", 0); } });
             });
         }
         static string AskedPath(string data) { return Path.Combine(data, "mo-file.txt"); }

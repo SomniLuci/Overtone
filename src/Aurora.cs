@@ -35,6 +35,7 @@ namespace EqGon
         public Smooth() { IsHitTestVisible = false; Effect = fx = new SmoothEffect(high, low); SizeChanged += delegate { Fit(); }; Loaded += delegate { Fit(); }; }
         void Fit() { var s = PresentationSource.FromVisual(this); double k = s == null ? 1 : s.CompositionTarget.TransformToDevice.M11; fx.Tiles = new Point(ActualWidth * k / SmoothEffect.Side, ActualHeight * k / SmoothEffect.Side); }
         protected override void OnRender(DrawingContext d) { d.DrawRectangle(Brushes.Black, null, new Rect(RenderSize)); }
+        public BitmapSource Now() { var s = BitmapSource.Create(W, H, 96, 96, PixelFormats.Bgr32, null, a, W * 4); s.Freeze(); return s; }
         protected void Put()
         {
             for (int i = 0, o = 0; i < Px.Length; i += 3, o += 4) for (int c = 0; c < 3; c++) { float v = Px[i + 2 - c]; int f = v <= 0 ? 0 : v >= 254.99f ? 65279 : (int)(v * 256); a[o + c] = (byte)(f >> 8); b[o + c] = (byte)f; }

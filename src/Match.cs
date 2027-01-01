@@ -99,15 +99,15 @@ namespace EqGon
         void ToggleMatch()
         {
             if (comparing || !Known(phone)) return; if (Matched) { EndMatch(); return; }
-            if (target == null) { var m = TargetMenu(); matchNext = true; m.PlacementTarget = F<Button>("MatchNow"); m.Placement = PlacementMode.Bottom; m.Closed += delegate { w.Dispatcher.BeginInvoke((Action)delegate { matchNext = false; }, System.Windows.Threading.DispatcherPriority.Background); }; note = Lang.S("Chọn một target để nghe thử."); UpdateStatus(); m.IsOpen = !test; return; }
+            if (target == null) { var m = TargetMenu(); matchNext = true; m.PlacementTarget = F<Button>("MatchNow"); m.Placement = PlacementMode.Bottom; m.Closed += delegate { w.Dispatcher.BeginInvoke((Action)delegate { matchNext = false; }, System.Windows.Threading.DispatcherPriority.Background); }; note = Lang.S("Chọn target."); UpdateStatus(); m.IsOpen = !test; return; }
             beforeMatch = cur.Clone(); MatchTo(target);
         }
         void MatchTo(Target t)
         {
             double was = t.Off(beforeMatch); var q = Matching.Make(beforeMatch, t, matchPart, Zone.Pad); Edit(delegate { cur.Bands = q.Bands; cur.Pre = q.Pre; graph.Selected = -1; }, true); afterMatch = cur.Clone(); Push();
-            note = Lang.S("Đang nghe theo ") + t.Name + (matchPart < 0.995 ? " " + Math.Round(matchPart * 100) + "%" : "") + Lang.S(", lệch từ ") + Num.S(Math.Round(was, 1)) + Lang.S(" còn ") + Num.S(Math.Round(t.Off(cur), 1)) + Lang.S(" dB. Bấm lại để về EQ gốc."); UpdateStatus();
+            note = Lang.S("Theo ") + t.Name + (matchPart < 0.995 ? " " + Math.Round(matchPart * 100) + "%" : "") + Lang.S(", lệch từ ") + Num.S(Math.Round(was, 1)) + Lang.S(" còn ") + Num.S(Math.Round(t.Off(cur), 1)) + Lang.S(" dB. Bấm lại để khôi phục."); UpdateStatus();
         }
-        void EndMatch() { var o = beforeMatch.Clone(); Edit(delegate { cur.Bands = o.Bands; cur.Pre = o.Pre; graph.Selected = -1; }, true); Push(); note = Lang.S("Đã về EQ trước khi khớp."); UpdateStatus(); }
+        void EndMatch() { var o = beforeMatch.Clone(); Edit(delegate { cur.Bands = o.Bands; cur.Pre = o.Pre; graph.Selected = -1; }, true); Push(); note = Lang.S("Đã khôi phục EQ trước khi khớp."); UpdateStatus(); }
         void TargetPicked(Target was) { bool go = matchNext; matchNext = false; if (target == null) { if (Matched) EndMatch(); } else if (Matched) { if (was != target) MatchTo(target); } else if (go) ToggleMatch(); }
 
         Popup matchPop; double matchPart = 1;
@@ -116,13 +116,13 @@ namespace EqGon
         {
             if (target == null || comparing || !Known(phone)) return; var t = target;
             var say = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 8, 0, 10) }; say.SetResourceReference(TextBlock.ForegroundProperty, "Dim");
-            var bar = new Slider { Minimum = 10, Maximum = 100, SmallChange = 10, LargeChange = 10, TickFrequency = 10, IsSnapToTickEnabled = true, Value = Math.Round(matchPart * 10) * 10 }; System.Windows.Automation.AutomationProperties.SetName(bar, Lang.S("Khớp bao nhiêu phần trăm"));
-            var head = new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap }; if (Matched) { var note2 = new TextBlock { Text = Lang.S("Kéo là nghe liền."), FontSize = 12 }; note2.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); say.Tag = note2; } string own = cur.Name == "" ? Lang.S("EQ đang chỉnh") : cur.Name;
-            Action show = () => { int v = (int)Math.Round(bar.Value); matchPart = v / 100.0; head.Text = Lang.S("Khớp ") + v + Lang.S("% theo ") + t.Name; say.Text = (v == 100 ? Lang.S("Theo hẳn target.") : Lang.S("Giữ ") + (100 - v) + Lang.S("% chất của ") + own + ".") + Lang.S(" Từ 4 kHz trở lên khớp nhẹ dần, trên 12,5 kHz giữ như EQ đang chỉnh."); };
+            var bar = new Slider { Minimum = 10, Maximum = 100, SmallChange = 10, LargeChange = 10, TickFrequency = 10, IsSnapToTickEnabled = true, Value = Math.Round(matchPart * 10) * 10 }; System.Windows.Automation.AutomationProperties.SetName(bar, Lang.S("Mức khớp target"));
+            var head = new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap }; if (Matched) { var note2 = new TextBlock { Text = Lang.S("Kéo để nghe trực tiếp."), FontSize = 12 }; note2.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); say.Tag = note2; } string own = cur.Name == "" ? Lang.S("EQ hiện tại") : cur.Name;
+            Action show = () => { int v = (int)Math.Round(bar.Value); matchPart = v / 100.0; head.Text = Lang.S("Khớp ") + v + Lang.S("% theo ") + t.Name; say.Text = (v == 100 ? Lang.S("Khớp hoàn toàn theo target.") : Lang.S("Giữ ") + (100 - v) + Lang.S("% chất của ") + own + ".") + Lang.S(" Trên 4 kHz khớp nhẹ dần, trên 12,5 kHz giữ nguyên EQ."); };
             bar.ValueChanged += delegate { show(); if (Matched) MatchTo(t); }; show(); var go = new Button { Content = Lang.S("Tạo preset mới"), Style = (Style)w.FindResource("Primary") }; go.Click += delegate { matchPop.IsOpen = false; MakeMatch(t, matchPart); };
             var p = new StackPanel { Width = 270 }; p.Children.Add(head); p.Children.Add(bar); if (say.Tag != null) p.Children.Add((UIElement)say.Tag); p.Children.Add(say); p.Children.Add(go);
             var box = new Border { Background = Skin.Brush("Sheet"), BorderBrush = Skin.Brush("SheetEdge"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 14, 16, 16), Child = p }; TextBlock.SetForeground(box, w.Foreground); box.Resources.MergedDictionaries.Add(w.Resources);
-            matchPop = new Popup { PlacementTarget = F<Button>("Match"), Placement = PlacementMode.Top, VerticalOffset = -6, StaysOpen = false, AllowsTransparency = true, Child = box }; matchPop.IsOpen = true;
+            Ice.Lay(box, 16); matchPop = new Popup { PlacementTarget = F<Button>("Match"), Placement = PlacementMode.Top, VerticalOffset = -6, StaysOpen = false, AllowsTransparency = true, Child = box }; matchPop.IsOpen = true;
         }
 
         // A new preset next to the others; what is playing stays as it is.

@@ -175,7 +175,17 @@ namespace EqGon
         }
 
         // On a bright picture the text is dark, and a picture that is bright as a whole may still be dark right there: a soft light edge keeps it readable.
-        static Pen ZoneLight; static readonly Pen Halo = P("#80FAF9F5", 3.4); void Say(DrawingContext d, FormattedText t, Point at) { if (Skin.Day && OnPicture) d.DrawGeometry(null, Halo, t.BuildGeometry(at)); d.DrawText(t, at); }
+        static Pen ZoneLight; static readonly Pen Halo = P("#96FAF9F5", 3.4), HaloDark = P("#96101418", 3.4); static readonly Brush Pale = Fr(new SolidColorBrush(C("#F7F8FA")));
+        void Say(DrawingContext d, FormattedText t, Point at) { if (Skin.Day && OnPicture) { bool dark = Seen(new Rect(at, new Size(t.Width, t.Height))) < 134; if (dark) t.SetForegroundBrush(Pale); d.DrawGeometry(null, dark ? HaloDark : Halo, t.BuildGeometry(at)); } d.DrawText(t, at); }
+        // How light the picture is behind a piece of text, 0 to 255. It fills the graph the way Backdrop.Fill lays it. Below 134 pale text reads better than dark.
+        double[,] lights; double lightW, lightH, shown; public void See(double[,] map, double w, double h, double part) { if (lights == map && Math.Abs(shown - part) < 0.01) return; lights = map; lightW = w; lightH = h; shown = part; InvalidateVisual(); }
+        public double Seen(Rect r)
+        {
+            if (lights == null || ActualWidth < 1 || ActualHeight < 1) return 255; int nx = lights.GetLength(0), ny = lights.GetLength(1); double k = Math.Max(ActualWidth / lightW, ActualHeight / lightH) * 1.008, sum = 0; int n = 0;
+            Func<double, double, double, int, int> cell = (v, size, full, count) => Math.Max(0, Math.Min(count - 1, (int)Math.Floor(((v - size / 2) / k / full + 0.5) * count)));
+            for (int i = cell(r.Left, ActualWidth, lightW, nx); i <= cell(r.Right, ActualWidth, lightW, nx); i++) for (int j = cell(r.Top, ActualHeight, lightH, ny); j <= cell(r.Bottom, ActualHeight, lightH, ny); j++) { sum += lights[i, j]; n++; }
+            return sum / n * shown + 255 * (1 - shown);
+        }
         static FormattedText Txt(string s, double size, Brush b, bool bold = false)
         {
             return new FormattedText(s, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
@@ -204,7 +214,7 @@ namespace EqGon
             total = Heard(); if (After) range = 15; else if (drag < 0) range = Range;
             d.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
             Rope = null; if (!Hidden) { var y = new double[Zone.F.Length]; for (int i = 0; i < y.Length; i++) y[i] = Y(After ? total[i] : Preset.Db(Zone.F[i])); Rope = y; }
-            zone = null; if (Hidden) { if (ZoneShape != null) ZoneShape(null); var h = Txt(Lang.S("Đường EQ đang được giấu, cứ nghe bằng tai thôi"), 14, Dim); d.DrawText(h, new Point((ActualWidth - h.Width) / 2, (ActualHeight - h.Height) / 2)); return; }
+            zone = null; if (Hidden) { if (ZoneShape != null) ZoneShape(null); var h = Txt(Lang.S("Đường EQ được ẩn khi so mù"), 14, Dim); d.DrawText(h, new Point((ActualWidth - h.Width) / 2, (ActualHeight - h.Height) / 2)); return; }
             if (ShowGrid) DrawGrid(d);
             d.PushClip(new RectangleGeometry(new Rect(0, T - 10, ActualWidth, H + 20)));
             if (After) DrawAfter(d); else DrawEq(d);
@@ -291,8 +301,8 @@ namespace EqGon
             var p = After && !EqOn ? new Preset() : Preset;
             if (After && !Bare)
             {
-                d.DrawLine(Curr, new Point(x, y), new Point(x + 16, y)); x += 23; say(Zone.Title + Lang.S(" sau EQ"));
-                d.DrawLine(Plain, new Point(x, y), new Point(x + 16, y)); x += 23; say(Zone.Title + Lang.S(" gốc"));
+                var dash = new LineGeometry(new Point(x, y), new Point(x + 16, y)); Shadow(d, dash); d.DrawGeometry(null, Curr, dash); x += 23; say(Zone.Title + Lang.S(" sau EQ"));
+                dash = new LineGeometry(new Point(x, y), new Point(x + 16, y)); Shadow(d, dash); d.DrawGeometry(null, Plain, dash); x += 23; say(Zone.Title + Lang.S(" gốc"));
             }
             if (ShowZone)
             {
@@ -377,7 +387,7 @@ namespace EqGon
         protected override void OnMouseMove(MouseEventArgs e)
         {
             var m = e.GetPosition(this);
-            if (drag < 0 && RegionHit(m) >= 0) { Cursor = Cursors.Hand; ToolTip = Lang.S("Bấm để nghe riêng vùng này, bấm lại để nghe đủ.\nGiữ Ctrl rồi bấm để thêm hoặc bớt vùng."); return; }
+            if (drag < 0 && RegionHit(m) >= 0) { Cursor = Cursors.Hand; ToolTip = Lang.S("Bấm để nghe riêng vùng này, bấm lại để nghe đủ.\nCtrl + bấm để thêm hoặc bớt vùng."); return; }
             if (ToolTip != null) ToolTip = null; if (Locked || Bare) { Cursor = Cursors.Arrow; return; }
             if (drag < 0) { Cursor = Hit(m) >= 0 ? Cursors.Hand : Cursors.Cross; return; }
             DragTo(m);

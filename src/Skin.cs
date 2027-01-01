@@ -27,10 +27,12 @@ namespace EqGon
             "Veil0A #0AEAF4FF #0A1F1E1A", "Thumb #0D1015 #0C1F1E1A", "Field #0DEAF4FF #0E1F1E1A", "Veil0E #0EEAF4FF #0E1F1E1A", "Veil12 #12EAF4FF #121F1E1A", "Hover #1AEAF4FF #181F1E1A", "Veil1E #1EEAF4FF #1E1F1E1A", "Veil28 #28EAF4FF #2E1F1E1A", "Rail #38FFFFFF #2C1F1E1A", "Focus #B0FFFFFF #A01F1E1A", "TabOn #1AEAF4FF #F4FFFFFF", "PlateEdge #3CCDD6E2 #4C55534D",
             // on the accent colour, which is light in the dark and dark in the light
             "OnAccent #06231F #FFFFFF", "OnAccent2 #0A0D11 #FFFFFF",
+            // milky glass: its veil, its light rim, the hairline around it, small text on it, the line under the mouse
+            "IceVeil #4D34373E #A3F7F5F1", "IceRim v#66FFFFFF,#2EFFFFFF,#40FFFFFF #BFFFFFFF", "IceLine #40000000 #241F1E1A", "IceDim #E2E6EC #2B2925", "IceShade #470B0D12 #00FFFFFF", "IceTick #8CFFFFFF #A6302D28", "IcePick #26FFFFFF #8CFFFFFF",
             // warnings, red
             "BannerBack #3A2F16 #FFF0CC", "BannerInk #FFDF9C #6A4B00", "Warn #FDBA74 #A8500A", "Red #FF6961 #D23A30",
             // the plates for Hi-Res and lossless: gold on a dark window, black with gold letters on a light one
-            "HiPlate d#F4E3B5,#D9B76C,#B98F42 v#2A2620,#12100D", "HiEdge #8F6A28 v#FBEBB8,#E3BE6A,#BE8F38", "HiInk #1C1508 v#FBEBB8,#E3BE6A,#BE8F38", "LoPlate v#1B2C44,#0C1626 v#1B2C44,#0C1626", "LoEdge #4E80B8 v#E6F2FF,#9CC8F5,#5E9BDD", "LoInk #CFE4FA v#E6F2FF,#9CC8F5,#5E9BDD",
+            "HiPlate d#F4E3B5,#D9B76C,#B98F42 d#F4E3B5,#D9B76C,#B98F42", "HiEdge #8F6A28 #8F6A28", "HiInk #1C1508 #1C1508", "LoPlate v#1B2C44,#0C1626 v#1B2C44,#0C1626", "LoEdge #4E80B8 #4E80B8", "LoInk #CFE4FA #CFE4FA",
         };
         static readonly Dictionary<string, Brush[]> all = table.Select(s => s.Split(' ')).ToDictionary(a => a[0], a => new[] { Fill(a[1]), Fill(a[2]) });
         public static IEnumerable<string> Keys { get { return all.Keys; } }
@@ -106,6 +108,7 @@ namespace EqGon
 
         void WireSkin()
         {
+            WireIce();
             var g = F<Grid>("Gaze"); g.Resources.MergedDictionaries.Add(night); System.Windows.Documents.TextElement.SetForeground(g, Skin.Night("Ink"));
             var b = F<Button>("Sky"); b.Content = sky; b.Click += delegate { Flip(); }; var s = F<Border>("ModeSwitch"); s.SizeChanged += delegate { PlaceSky(); }; s.IsVisibleChanged += delegate { PlaceSky(); }; PlaceSky(); SkyTip();
             for (DependencyObject d = bands; d != null; d = LogicalTreeHelper.GetParent(d)) if (d is ScrollViewer) ((ScrollViewer)d).FocusVisualStyle = null; // the black dotted frame of Windows, which only shows by day
@@ -113,7 +116,28 @@ namespace EqGon
         void PlaceSky() { var s = F<Border>("ModeSwitch"); var b = F<Button>("Sky"); b.Visibility = s.Visibility; b.Margin = new Thickness(s.Margin.Left + s.ActualWidth + 6, s.Margin.Top + Math.Max(0, (s.ActualHeight - 34) / 2), 0, 0); }
         void SkyTip() { string t = Skin.Light ? Lang.S("Chuyển sang nền tối") : Lang.S("Chuyển sang nền sáng"); F<Button>("Sky").ToolTip = t; System.Windows.Automation.AutomationProperties.SetName(F<Button>("Sky"), t); }
 
-        void Flip() { SetLight(!Skin.Light, true); }
+        // The new look opens in a circle from the button. What was there lies on top as a still with a hole in it, and only the hole grows.
+        // Laying the window out anew holds this thread up for a moment, but that is before anything moves.
+        Grid dusk; bool spreading;
+        void Flip()
+        {
+            if (spreading) return; if (!w.IsVisible || w.WindowState == WindowState.Minimized || !SystemParameters.ClientAreaAnimation) { SetLight(!Skin.Light, true); return; }
+            var root = (Grid)w.Content; if (dusk == null) { dusk = new Grid { IsHitTestVisible = false }; root.Children.Add(dusk); } var src = PresentationSource.FromVisual(w); double dpi = src == null ? 1 : src.CompositionTarget.TransformToDevice.M11;
+            var b = F<Button>("Sky"); var c = b.TranslatePoint(new Point(b.ActualWidth / 2, b.ActualHeight / 2), root); double x = Math.Max(c.X, root.ActualWidth - c.X), y = Math.Max(c.Y, root.ActualHeight - c.Y), far = Math.Sqrt(x * x + y * y) + 2;
+            var hole = new EllipseGeometry(c, 0, 0); var rest = new GeometryGroup { FillRule = FillRule.EvenOdd }; rest.Children.Add(new RectangleGeometry(new Rect(-far, -far, 4 * far, 4 * far))); rest.Children.Add(hole);
+            dusk.Children.Clear(); dusk.Children.Add(new Still(Still.Of(root, dusk), dpi)); dusk.Clip = rest; dusk.Visibility = Visibility.Visible; spreading = true;
+            // One after the other: the still has to be on the screen before anything changes beneath it, or the new look flashes through for one picture.
+            bool on = !Skin.Light; Pictures(3, delegate { SetLight(on, true); Pictures(2, delegate
+            {
+                var grow = new DoubleAnimation(0, far, TimeSpan.FromSeconds(0.55)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }; hole.BeginAnimation(EllipseGeometry.RadiusXProperty, grow.Clone());
+                grow.Completed += delegate { spreading = false; dusk.Visibility = Visibility.Collapsed; dusk.Children.Clear(); dusk.Clip = null; }; hole.BeginAnimation(EllipseGeometry.RadiusYProperty, grow);
+            }); });
+        }
+        // Goes on once the window has been painted that many more times.
+        static void Pictures(int n, Action then)
+        {
+            var last = TimeSpan.MinValue; EventHandler tick = null; tick = (o, e) => { var at = ((RenderingEventArgs)e).RenderingTime; if (at == last) return; last = at; if (n-- > 0) return; CompositionTarget.Rendering -= tick; then(); }; CompositionTarget.Rendering += tick;
+        }
         void SetLight(bool on, bool show)
         {
             if (Skin.Light == on) return; CloseSlider(); Skin.Light = on; Dress(); sky.Turn(on, show && w.IsVisible); SkyTip(); SaveState(); // at once: a picture of the whole window for an effect held a 4K screen up for seconds
@@ -122,13 +146,13 @@ namespace EqGon
         // Hands the colours of the day or the night to everything that is on show.
         void Dress()
         {
-            Skin.Day = GraphDay; Skin.Cover = Skin.Day && picture != null && backdrop.Opacity >= 0.05; FillSkin(); PaintAccent(accentNow); spectrum.Fresh(); ShowAmbient(false); LiftPicture(); ShowPreset(); ShowModes(); UpdateStatus(); graph.InvalidateVisual(); TitleBar(); PlaceSky();
+            Skin.Day = GraphDay; Skin.Cover = Skin.Day && picture != null && backdrop.Opacity >= 0.05; FillSkin(); PaintAccent(accentNow); spectrum.Fresh(); ShowAmbient(false); LiftPicture(); ShowPreset(); ShowModes(); UpdateStatus(); graph.InvalidateVisual(); TitleBar(); PlaceSky(); Ice.Dress();
         }
         void TitleBar() { var h = new WindowInteropHelper(w).Handle; if (h == IntPtr.Zero) return; int dark = Skin.Light ? 0 : 1; DwmSetWindowAttribute(h, 20, ref dark, 4); var c = ((SolidColorBrush)Skin.Brush("Back")).Color; int bar = Skin.Light ? c.R | c.G << 8 | c.B << 16 : -1; DwmSetWindowAttribute(h, 35, ref bar, 4); } // 35: the colour of the bar itself, -1 = as Windows has it
 
         // By day the toned down picture looks like mud between the light panels. The picture as it came lies over it then: in full while nothing
         // is drawn on it, otherwise only as bright as the curve and the numbers can stand. Made on another thread; at night it is not there at all.
-        readonly Border lift = new Border { CornerRadius = new CornerRadius(11), Opacity = 0, IsHitTestVisible = false }; BitmapSource liftOf, liftNow; double liftSoft = -1, liftTop, liftGoal;
+        readonly Border lift = new Border { CornerRadius = new CornerRadius(11), Opacity = 0, IsHitTestVisible = false }; BitmapSource liftOf, liftNow; double liftSoft = -1, liftTop, liftGoal; double[,] liftMap; double liftW = 1, liftH = 1;
         bool Clear { get { return !graph.ShowGrid && !graph.ShowCurve && !graph.ShowZone && !showSpec && graph.Other == null && graph.Target == null && graph.Probe == 0 && graph.Solo == 0 && !graph.Hidden; } }
         void LiftPicture()
         {
@@ -136,10 +160,11 @@ namespace EqGon
             if (on && (liftOf != picture || liftSoft != soft))
             {
                 var b = picture; double s = soft; liftOf = b; liftSoft = s;
-                System.Threading.ThreadPool.QueueUserWorkItem(delegate { ImageBrush br = null; double top = 0, mid = 0; try { var o = Backdrop.Original(b); top = Backdrop.Top(o); var m = Backdrop.Mean(o); mid = m.R * 0.3 + m.G * 0.59 + m.B * 0.11; br = Backdrop.Fill(Backdrop.Soften(o, s)); } catch (Exception) { } w.Dispatcher.BeginInvoke((Action)delegate { if (liftOf != b || liftSoft != s || br == null) return; Swap(lift, br, lift.Opacity > 0 && liftNow != b); liftNow = b; liftTop = top; if (bright != mid > 128) { bright = !bright; CoverGraph(); graph.InvalidateVisual(); ShowAmbient(false); } }); });
+                System.Threading.ThreadPool.QueueUserWorkItem(delegate { ImageBrush br = null; double[,] map = null; double top = 0, mid = 0, wide = 1, high = 1; try { var o = Backdrop.Original(b); top = Backdrop.Top(o); var m = Backdrop.Mean(o); mid = m.R * 0.3 + m.G * 0.59 + m.B * 0.11; var z = Backdrop.Soften(o, s); map = Backdrop.Lights(z); wide = z.PixelWidth; high = z.PixelHeight; br = Backdrop.Fill(z); } catch (Exception) { } w.Dispatcher.BeginInvoke((Action)delegate { if (liftOf != b || liftSoft != s || br == null) return; Swap(lift, br, lift.Opacity > 0 && liftNow != b); liftNow = b; liftTop = top; liftMap = map; liftW = wide; liftH = high; if (bright != mid > 128) { bright = !bright; CoverGraph(); graph.InvalidateVisual(); ShowAmbient(false); } }); });
             }
             if (on && liftNow == picture) { double o = backdrop.Opacity, below = o * Math.Min(130, liftTop); goal = Math.Min(1, o / 0.8) * (Clear || Skin.Day ? 1 : liftTop <= Readable ? 1 : Math.Max(0, (Readable - below) / (liftTop - below))); }
             if (on && liftNow != picture) return; // the old one stays until the new one is ready
+            graph.See(on ? liftMap : null, liftW, liftH, goal);
             if (Math.Abs(goal - liftGoal) < 0.002) return; liftGoal = goal; if (!on || !w.IsVisible) { lift.BeginAnimation(UIElement.OpacityProperty, null); lift.Opacity = goal; if (!on) { lift.Background = null; lift.Child = null; liftOf = liftNow = null; } return; }
             lift.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(goal, TimeSpan.FromSeconds(0.25)));
         }

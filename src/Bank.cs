@@ -130,7 +130,7 @@ namespace EqGon
         }
         void OpenBank()
         {
-            if (comparing || probing) return; SetGaze(false); CloseSlider(); bankPick = null; bankEar = null; BankSay(Lang.S("Số đo được tải từ kho AutoEq trên GitHub khi bạn bấm Khớp ngay. Tải một lần, sau đó không cần mạng.")); F<Grid>("Bank").Visibility = Visibility.Visible; F<TextBox>("BankFind").Text = ""; FillBank(); ShowBank(); F<TextBox>("BankFind").Focus();
+            if (comparing || probing) return; SetGaze(false); CloseSlider(); bankPick = null; bankEar = null; BankSay(Lang.S("Số đo tải từ kho AutoEq trên GitHub khi bấm Hiệu chỉnh, chỉ một lần.")); F<Grid>("Bank").Visibility = Visibility.Visible; F<TextBox>("BankFind").Text = ""; FillBank(); ShowBank(); F<TextBox>("BankFind").Focus();
         }
         void CloseBank() { bankAsk++; bankBusy = false; F<Grid>("Bank").Visibility = Visibility.Collapsed; graph.Focus(); }
         void BankSay(string s) { F<TextBlock>("BankNote").Text = s; }
@@ -141,7 +141,7 @@ namespace EqGon
         void PickBank(List<Ear> l, Ear one) { bankPick = l; bankEar = one ?? l[0]; var t = Bank.Targets(bankEar); if (!t.Contains(bankTarget)) bankTarget = t[0]; ShowBank(); }
         void ShowBank()
         {
-            bool any = bankEar != null; F<Button>("BankGo").IsEnabled = any && !bankBusy; F<StackPanel>("BankChoice").Visibility = any ? Visibility.Visible : Visibility.Hidden; if (!any) return; F<Button>("BankBy").Content = bankEar.By + ", " + bankEar.RigName + (bankPick.Count > 1 ? "  ▾" : ""); F<Button>("BankBy").IsEnabled = bankPick.Count > 1; F<Button>("BankTarget").Content = bankTarget.Name + "  ▾"; F<Button>("BankGo").Content = bankBusy ? Lang.S("Đang tải") : Lang.S("Khớp ngay");
+            bool any = bankEar != null; F<Button>("BankGo").IsEnabled = any && !bankBusy; F<StackPanel>("BankChoice").Visibility = any ? Visibility.Visible : Visibility.Hidden; if (!any) return; F<Button>("BankBy").Content = bankEar.By + ", " + bankEar.RigName + (bankPick.Count > 1 ? "  ▾" : ""); F<Button>("BankBy").IsEnabled = bankPick.Count > 1; F<Button>("BankTarget").Content = bankTarget.Name + "  ▾"; F<Button>("BankGo").Content = bankBusy ? Lang.S("Đang tải") : Lang.S("Hiệu chỉnh");
         }
         ContextMenu BankByMenu() { var m = MenuAt(F<Button>("BankBy"), PlacementMode.Top); foreach (var x in bankPick) { var e = x; Add(m, e.By + ", " + e.RigName, delegate { PickBank(bankPick, e); }, e == bankEar); } if (!test) m.IsOpen = true; return m; }
         ContextMenu BankTargetMenu() { var m = MenuAt(F<Button>("BankTarget"), PlacementMode.Top); foreach (var x in Bank.Targets(bankEar)) { var t = x; Add(m, t.Name, delegate { bankTarget = t; ShowBank(); }, t == bankTarget); } if (!test) m.IsOpen = true; return m; }
@@ -151,7 +151,7 @@ namespace EqGon
             if (bankEar == null || bankBusy) return; var e = bankEar; var t = bankTarget; Ear have; if (ears.TryGetValue(e.Name, out have) && have.Path == e.Path && have.By == e.By && e.Raw == null) e = have; if (e.Raw != null) { Snap(e, t); return; }
             bankBusy = true; int ask = ++bankAsk; ShowBank(); BankSay(Lang.S("Đang tải số đo của ") + e.By + "..."); new Thread(delegate ()
             {
-                string bad = null; try { Bank.Load(e); } catch (Exception x) { bad = x is WebException ? Lang.S("không vào được mạng") : x.Message; } // whatever the net or the file does wrong
+                string bad = null; try { Bank.Load(e); } catch (Exception x) { bad = x is WebException ? Lang.S("không có kết nối mạng") : x.Message; } // whatever the net or the file does wrong
                 w.Dispatcher.BeginInvoke((Action)delegate { if (ask != bankAsk) return; bankBusy = false; if (bad != null) { ShowBank(); BankSay(Lang.S("Chưa tải được: ") + bad + Lang.S(". Thử lại, chọn bản đo khác, hoặc nhập file số đo.")); return; } Snap(e, t); });
             }) { IsBackground = true }.Start();
         }
@@ -162,7 +162,7 @@ namespace EqGon
             {
                 try { KeepEar(e); } catch (IOException x) { note = Lang.S("LỖI lưu số đo: ") + x.Message; UpdateStatus(); return; } catch (UnauthorizedAccessException x) { note = Lang.S("LỖI lưu số đo: ") + x.Message; UpdateStatus(); return; }
                 if (!phones.Names.Contains(e.Name, StringComparer.OrdinalIgnoreCase)) phones.Names.Add(e.Name); phones.View = e.Name; phones.Save(); UseEar(null); UseEar(e); var flat = new Preset(); double was = t.Off(flat); var q = Matching.Make(flat, t, 1, 0); if (!AddPreset(q, e.Name)) return; target = t; var p = presets.FirstOrDefault(x => x.Name == q.Name); if (p != null) Use(p); SaveState();
-                note = e.Name + Lang.S(" đã theo ") + t.Name + Lang.S(", lệch từ ") + Num.S(Math.Round(was, 1)) + Lang.S(" còn ") + Num.S(Math.Round(t.Off(q), 1)) + Lang.S(" dB. Số đo: ") + e.By + "." + (Matching.Short(flat, t, 1) ? Lang.S(" Tai này hụt tiếng quá nhiều nên chỉ nâng tối đa 12 dB.") : ""); UpdateStatus();
+                note = e.Name + Lang.S(" đã theo ") + t.Name + Lang.S(", lệch từ ") + Num.S(Math.Round(was, 1)) + Lang.S(" còn ") + Num.S(Math.Round(t.Off(q), 1)) + Lang.S(" dB. Số đo: ") + e.By + "." + (Matching.Short(flat, t, 1) ? Lang.S(" Mức nâng được giới hạn ở 12 dB.") : ""); UpdateStatus();
             });
         }
 
@@ -171,10 +171,10 @@ namespace EqGon
         void TakeCurves(string[] files)
         {
             var c = new List<double[]>(); foreach (var f in files.Take(8)) { double[] v = null; try { v = new FileInfo(f).Length > 20000000 ? null : Bank.Curve(Tags.Text(File.ReadAllBytes(f))); } catch (IOException) { } catch (UnauthorizedAccessException) { } if (v != null) c.Add(v); }
-            if (c.Count == 0) { BankSay(Lang.S("File này không phải bảng tần số và dB từ 20 Hz tới trên 9 kHz.")); return; } string name = Regex.Replace(Path.GetFileNameWithoutExtension(files[0]), @"\s*[\(\[]?\b(L|R|left|right|avg|average)\d*\b[\)\]]?\s*$", "", RegexOptions.IgnoreCase).Trim(); if (name == "") name = Lang.S("Tai của tôi");
-            Ask(Lang.S("Số đo này đo trên máy nào?"), Lang.S("Chọn đúng thì target mới khớp. Trang squig.link thường ghi ở phần giới thiệu: IEM hầu hết là 711, headphone hầu hết là GRAS hoặc KB."), name, new[] { Lang.S("Hủy"), "B&K 5128", "IEM, 711", "Headphone, GRAS" }, k =>
+            if (c.Count == 0) { BankSay(Lang.S("File cần là bảng tần số và dB, từ 20 Hz tới trên 9 kHz.")); return; } string name = Regex.Replace(Path.GetFileNameWithoutExtension(files[0]), @"\s*[\(\[]?\b(L|R|left|right|avg|average)\d*\b[\)\]]?\s*$", "", RegexOptions.IgnoreCase).Trim(); if (name == "") name = Lang.S("Tai nghe của tôi");
+            Ask(Lang.S("Máy đo của số liệu này?"), Lang.S("Cần chọn đúng để target chính xác. squig.link thường ghi máy đo ở phần giới thiệu: IEM đa số là 711, headphone đa số là GRAS hoặc KB."), name, new[] { Lang.S("Hủy"), "B&K 5128", "IEM, 711", "Headphone, GRAS" }, k =>
             {
-                if (k == 0) return; string n = Regex.Replace(dlgBox.Text, @"\s+", " ").Trim(); if (n == "") n = name; var e = new Ear { Name = n, By = Lang.S("file của bạn"), Form = k == 2 ? "in-ear" : "over-ear", Family = k == 1 ? "bk" : k == 2 ? "coupler" : "gras", Rig = "?", Path = Path.GetFileName(files[0]) }; e.Take(Enumerable.Range(0, Zone.F.Length).Select(i => c.Average(x => x[i])).ToArray()); PickBank(new List<Ear> { e }, e); F<ListBox>("BankList").SelectedItem = null; BankSay(Lang.S("Đã đọc ") + n + Lang.S(". Chọn target rồi bấm Khớp ngay."));
+                if (k == 0) return; string n = Regex.Replace(dlgBox.Text, @"\s+", " ").Trim(); if (n == "") n = name; var e = new Ear { Name = n, By = Lang.S("file đã nhập"), Form = k == 2 ? "in-ear" : "over-ear", Family = k == 1 ? "bk" : k == 2 ? "coupler" : "gras", Rig = "?", Path = Path.GetFileName(files[0]) }; e.Take(Enumerable.Range(0, Zone.F.Length).Select(i => c.Average(x => x[i])).ToArray()); PickBank(new List<Ear> { e }, e); F<ListBox>("BankList").SelectedItem = null; BankSay(Lang.S("Đã đọc ") + n + Lang.S(". Chọn target rồi bấm Hiệu chỉnh."));
             });
         }
     }

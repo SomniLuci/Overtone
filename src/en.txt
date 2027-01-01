@@ -1,19 +1,19 @@
 # Vietnamese (as written in the source) <tab> English. Spaces at the ends count. "xaml|" in front: only for the window file.
-\n(giữ chuột kéo để xếp chỗ, chuột phải để đổi tên hoặc xóa)	\n(hold and drag to reorder, right-click to rename or delete)
+\n(kéo để sắp xếp, chuột phải để đổi tên hoặc xóa)	\n(drag to reorder, right-click to rename or delete)
 Hay dùng	Favourites
 Tất cả	All
 Không đọc được 	Could not read
 LỖI ghi EQ: 	ERROR writing the EQ:
-Thích bản này	I like this one
+Chọn bản này	Prefer this
 Dùng bản này	Use this one
-Nghe cả hai bản rồi mới chọn được	Listen to both before you choose
-Kết thúc và giữ bản đang nghe	Finish and keep the one playing
+Cần nghe cả hai bản trước khi chọn	Listen to both first
+Kết thúc, giữ bản đang nghe	Finish, keep this one
 Bản 1	Version 1
 Bản 2	Version 2
 Chưa đặt tên	Unnamed
  (đang sửa)	 (edited)
-B   (chọn ở danh sách)	B   (pick from the list)
-Bấm một EQ ở danh sách bên trái để làm bản B.	Click an EQ in the list on the left to make it version B.
+B   (chọn trong danh sách)	B   (pick from the list)
+Chọn một EQ trong danh sách làm bản B.	Pick an EQ in the list as version B.
 Đã hạ 	Lowered
  dB cho bằng B	 dB to match B
  dB cho bằng A	 dB to match A
@@ -21,57 +21,55 @@ LỖI: 	ERROR:
 LỖI	ERROR
 Đang xuất 	Output
 Windows đang xuất ra 	Windows is playing to
-.\nTrùng sample rate với bài nhạc thì không bị resample.\nApp nhạc chạy Exclusive/ASIO thì số này không áp dụng.	.\nIf this matches the sample rate of the song, nothing is resampled.\nIt does not apply to players in Exclusive or ASIO mode.
-\n\nChuyển sang thiết bị này thì tự bật: 	\n\nTurned on when you switch to this device:
-\n\nBấm để đặt EQ tự bật cho thiết bị này.	\n\nClick to choose an EQ that turns on with this device.
+.\nTrùng sample rate của bài thì không bị resample.\nKhông áp dụng cho app phát ở chế độ Exclusive/ASIO.	.\nNo resampling when it matches the song.\nDoes not apply to players in Exclusive or ASIO mode.
+\n\nEQ tự bật: 	\n\nAutomatic EQ:
+\n\nBấm để đặt EQ tự bật cho thiết bị này.	\n\nClick to set an automatic EQ for this device.
 Đã chuyển sang 	Switched to
-, tự bật EQ này	, this EQ came on with it
-Chuyển sang 	When switching to
- thì tự bật \"	, turn on \"
-Thôi tự bật \"	Stop turning on \"
+, đã bật EQ 	, EQ switched on:
+Khi chuyển sang 	On switching to
+, bật \"	, turn on \"
+Bỏ tự bật \"	Stop turning on \"
 Gắn EQ vào 	Install the EQ on
 Mở cài đặt âm thanh của Windows	Open Windows sound settings
 EQ chưa đặt tên	Unnamed EQ
-Hòa, bạn không thiên về bản nào	A tie, you favour neither
-Bạn thích \"	You really do like \"
-\" thật	\"
-Hơi nghiêng về \"	Leaning towards \"
+Hòa, không thiên về bản nào	Tie, no clear preference
+Ưu tiên rõ: \"	Clear preference: \"
+\"	\"
+Nghiêng về \"	Slight preference: \"
  lượt\nB  	 rounds\nB
  lượt	 rounds
-\n\nChưa đủ rõ, chọn bừa cũng dễ ra như vầy.	\n\nNot clear enough, guessing could easily give the same result.
+\n\nChênh lệch chưa đủ để kết luận.	\n\nThe difference is too small to be conclusive.
 Đóng	Close
-Đã về EQ trước khi kéo.	Back to the EQ from before.
+Đã khôi phục EQ trước đó.	Previous EQ restored.
 Đã 	Already
-% trong vùng, không cần kéo.	% inside the bounds, nothing to change.
+% trong vùng, không cần chỉnh.	% inside the bounds, no change needed.
 Trong vùng: 	Inside the bounds:
 % lên 	% to
 %, chưa lưu.	%, not saved.
-Kéo để tăng giảm cả vùng, nhấp đúp để về 0	Drag to raise or lower the whole range, double-click for 0
-Có phần mềm khác liên tục sửa config.txt. Tắt Peace rồi bấm Dùng Overtone.	Another program keeps changing config.txt. Close Peace, then click Use Overtone.
-Phần mềm khác vừa chen vào config.txt, đã gỡ ra.	Another program got into config.txt and was removed from it.
-Equalizer APO đang chạy EQ của phần mềm khác (Peace). Chỉnh ở đây chưa ra tiếng cho tới khi bạn bấm nút bên phải.	Equalizer APO is running the EQ of another program (Peace). Changes here are not heard until you click the button on the right.
+Kéo để chỉnh cả vùng, nhấp đúp để về 0	Drag to adjust the range, double-click for 0
+Phần mềm khác liên tục sửa config.txt. Tắt Peace rồi bấm Dùng Overtone.	Another program keeps changing config.txt. Close Peace, then click Use Overtone.
+Đã gỡ phần do phần mềm khác chèn vào config.txt.	Removed what another program added to config.txt.
+Equalizer APO đang dùng EQ của phần mềm khác (Peace). Chỉnh ở đây chưa có tác dụng.	Equalizer APO is using the EQ of another program (Peace). Changes here have no effect yet.
  (chưa lưu)	 (not saved)
-Đang xem thử	Preview only
-Thiết bị này chưa gắn Equalizer APO nên EQ không ăn	Equalizer APO is not installed on this device, so the EQ has no effect
+Xem trước	Preview
+Thiết bị chưa gắn Equalizer APO, EQ không có tác dụng	Equalizer APO is not installed on this device, the EQ has no effect
 Chỉ nghe 	Only hearing
-Đang so, nghe bản 	Comparing, hearing
-Đang chạy	Running
-EQ đang tắt	EQ is off
-, preamp thật 	, actual preamp
-, có chỉnh sửa chưa lưu	, unsaved changes
-Chống clip đang tắt	Clip protection is off
-Đang hạ 	Lowered by
- dB chống clip	 dB to avoid clipping
-EQ đang bật	EQ is on
-Về EQ trước khi kéo vào vùng	Back to the EQ from before
-Kéo vào vùng chuẩn: chỉnh EQ đang mở cho lọt vào vùng của tai đang chọn, đổi ít nhất có thể. Bấm lại để về EQ gốc.	Pull into the bounds: changes the open EQ just enough to fit the bounds for your headphone. Click again for the original EQ.
-Bỏ khớp, về EQ gốc	Undo the match, back to the original EQ
-Khớp target: chọn một target rồi nghe thử liền. Bấm lại để về EQ gốc.	Match a target: choose one and hear it right away. Click again for the original EQ.
-Khớp target: nghe thử 	Match a target: try
-). Bấm lại để về EQ gốc.	). Click again for the original EQ.
+So sánh: bản 	Comparing: version
+EQ tắt	EQ off
+Preamp thực: 	Actual preamp:
+Chống clip tắt	Clip protection off
+Hạ 	Lowered by
+ dB chống clip	 dB to prevent clipping
+EQ bật	EQ on
+Khôi phục EQ trước đó	Restore the previous EQ
+Đưa EQ vào vùng chuẩn với thay đổi ít nhất. Bấm lại để khôi phục.	Fits the EQ into the bounds with the least change. Click again to restore.
+Khôi phục EQ gốc	Restore the original EQ
+Khớp EQ theo target. Bấm lại để khôi phục.	Match the EQ to a target. Click again to restore.
+Khớp theo 	Match to
+). Bấm lại để khôi phục.	). Click again to restore.
 So mù, lượt 	Blind test, round
-Bấm nghe cả Bản 1 và Bản 2, đang nghe bản hay hơn thì bấm Thích bản này.	Listen to both Version 1 and Version 2. While the better one plays, click I like this one.
-Bài này không có bìa để xem.	This song has no cover to show.
+Nghe cả Bản 1 và Bản 2. Khi đang phát bản hay hơn, bấm Chọn bản này.	Listen to Version 1 and Version 2. While the better one plays, click Prefer this.
+Bài này không có bìa.	This song has no cover.
 Thoát toàn màn hình (Esc)	Leave full screen (Esc)
 Toàn màn hình (Alt+Enter hoặc F11)	Full screen (Alt+Enter or F11)
 Ẩn 	Hide the
@@ -79,179 +77,178 @@ Hiện 	Show the
 danh sách EQ	EQ list
 bảng band	band panel
 thanh dưới	bottom bar
-Ẩn hết, chỉ để đồ thị	Hide everything but the graph
-Hiện lại tất cả	Show everything again
-Ảnh nền bị hỏng, chọn lại ảnh khác nhé.	The background picture is damaged, please choose another.
-Đang theo bài hát, ảnh này sẽ hiện khi bài không có bìa.	Following the song now; this picture shows when a song has no cover.
-Không mở được ảnh này, thử ảnh JPG hoặc PNG nhé.	This picture could not be opened, please try a JPG or PNG.
+Chỉ hiện đồ thị	Graph only
+Hiện tất cả	Show everything
+Ảnh nền bị hỏng. Hãy chọn ảnh khác.	The background picture is damaged. Choose another.
+Đang theo bài hát. Ảnh này hiện khi bài không có bìa.	Following the song. This picture shows when a song has no cover.
+Không mở được ảnh. Hãy dùng JPG hoặc PNG.	The picture could not be opened. Use a JPG or PNG.
 Ảnh|*	Pictures|*
-Chưa xóa được ảnh nền, thử lại nhé.	The background picture could not be removed, please try again.
-Ảnh đậm nhạt	Picture strength
+Chưa xóa được ảnh nền. Hãy thử lại.	The background picture could not be removed. Try again.
+Độ đậm ảnh	Picture strength
 Độ mờ	Blur
 Đổi ảnh	Change picture
 Xóa ảnh	Remove picture
-Ambient chuyển động theo nhạc	Ambient moves with the music
+Ambient động	Animated Ambient
 Bật/tắt band này	Turn this band on or off
- (bấm để đổi kiểu)	 (click to change the type)
+ (bấm để đổi kiểu)	 (click to change type)
 Xóa band	Delete band
 Tai nghe: 	Headphone:
-Chưa gắn tai	No headphone set
+Chưa gán tai nghe	No headphone set
 Mọi tai nghe	Any headphone
 Tất cả  (	All  (
 Thêm tai nghe...	Add a headphone...
 Thêm tai nghe	Add a headphone
 Bỏ tai nghe 	Remove headphone
 Bỏ tai nghe \"	Remove headphone \"
-EQ vẫn còn đủ, chỉ không gắn với tai này nữa.	All EQs stay, they just no longer belong to this headphone.
+Các EQ vẫn giữ nguyên, chỉ bỏ gán với tai nghe này.	All EQs are kept, only unassigned from this headphone.
 Hủy	Cancel
 Bỏ	Remove
-EQ có tên tai nghe trong tên sẽ tự vào nhóm này. EQ khác thì chuột phải để gắn.	EQs with this headphone in their name join by themselves. Right-click any other EQ to assign it.
+EQ có tên tai nghe sẽ tự vào nhóm. EQ khác: nhấp phải để gán.	EQs named after the headphone join by themselves. Right-click others to assign.
 Thêm	Add
 xaml|Thêm	More
-Tên không được để trống	The name cannot be empty
-Đã có tai nghe tên này	There is already a headphone with this name
+Cần nhập tên	Enter a name
+Tên tai nghe đã tồn tại	This headphone already exists
 Lưu chỉnh sửa của \"	Save the changes to \"
-Bạn đã chỉnh mà chưa lưu. Bỏ thì vẫn còn trong ••• > Bản nháp.	You have unsaved changes. If you discard them they stay in ••• > Drafts.
+Nếu bỏ, bản nháp vẫn nằm trong ••• > Bản nháp.	If discarded, a copy stays in ••• > Drafts.
 Bỏ chỉnh sửa	Discard
 Lưu	Save
 LỖI cất bản nháp, chưa bỏ gì: 	ERROR keeping the draft, nothing was discarded:
 Lưu thành bản mới?	Save as a new preset?
 Bản gốc \"	The original \"
-\" giữ nguyên. Chọn Ghi đè nếu muốn thay bản gốc.	\" stays as it is. Choose Overwrite to replace it.
+\" giữ nguyên. Chọn Ghi đè để thay bản gốc.	\" stays unchanged. Choose Overwrite to replace it.
 Ghi đè	Overwrite
 Lưu bản mới	Save as new
 LỖI cất bản cũ, chưa ghi đè: 	ERROR keeping the old version, nothing was overwritten:
-Đã có preset tên này, chọn tên khác	There is already a preset with this name, choose another
+Tên preset đã tồn tại	This preset name already exists
 LỖI lưu preset: 	ERROR saving the preset:
 Lưu thành preset mới	Save as a new preset
 Sửa \"	Edit \"
-Tên, và EQ này dành cho tai nghe nào.	The name, and which headphone this EQ is for.
+Tên và tai nghe của EQ này.	Name and headphone for this EQ.
 Xóa	Delete
 LỖI đổi tên: 	ERROR renaming:
 Đã xóa 	Deleted
 LỖI xóa preset: 	ERROR deleting the preset:
-LỖI lấy lại: 	ERROR restoring:
-Đã lấy lại \"	Restored \"
+LỖI khôi phục: 	ERROR restoring:
+Đã khôi phục \"	Restored \"
 Đã nhập 	Imported
 . Lỗi: 	. Error:
- (tên trùng thì bỏ qua)	 (names already in use are skipped)
-Đưa mọi cài đặt về mặc định?	Reset all settings?
-Bật lại EQ, Chống clip, Giữ âm lượng khi tắt EQ và Hiện vùng chuẩn. Tắt Nghe nhỏ, Bìa nét, Lời bài hát và Chạy cùng Windows. Màu nhấn về như cũ. Preset và các mục đã ghim giữ nguyên.	Turns the EQ, Clip protection, Keep volume and Show bounds back on. Turns Quiet listening, Sharp covers, Lyrics and Start with Windows off. The accent colour goes back to the original. Presets and pins stay.
-EQ đang mở	The open EQ
+ (bỏ qua tên trùng)	 (existing names skipped)
+Khôi phục cài đặt mặc định?	Reset all settings?
+Bật: EQ, Chống clip, Giữ âm lượng, Vùng chuẩn.\nTắt: Nghe nhỏ, Bìa nét, Lời bài hát, Chạy cùng Windows.\nMàu nhấn về mặc định. Preset và mục ghim giữ nguyên.	On: EQ, Clip protection, Keep volume, Bounds.\nOff: Quiet listening, Sharp covers, Lyrics, Start with Windows.\nAccent colour returns to default. Presets and pins stay.
+EQ hiện tại	Current EQ
 Bản nháp (	Drafts (
-Chép EQ thành chữ	Copy the EQ as text
-Dán EQ (Ctrl+V)	Paste an EQ (Ctrl+V)
-Chuyển sang tai khác	Convert for another headphone
+Sao chép EQ	Copy EQ
+Dán EQ (Ctrl+V)	Paste EQ (Ctrl+V)
+Chuyển sang tai nghe khác	Convert for another headphone
 Ứng dụng	App
 Mở thư mục preset	Open the preset folder
-Trả lại cho Peace	Give control back to Peace
+Trả quyền cho Peace	Hand back to Peace
 Mở Overtone	Open Overtone
 Phát / tạm dừng nhạc	Play / pause
 Bài kế	Next song
 Chạy cùng Windows	Start with Windows
-Thoát hẳn (EQ vẫn chạy)	Quit (the EQ keeps running)
-Không thấy Equalizer APO trên máy.	Equalizer APO was not found on this computer.
-DSD nén (DST) chưa đọc được	Compressed DSD (DST) cannot be read yet
-Không đọc tiếp được file	The rest of the file could not be read
-Không thấy thiết bị phát tiếng	No playback device found
+Thoát (EQ vẫn chạy)	Quit (the EQ keeps running)
+Chưa cài Equalizer APO.	Equalizer APO is not installed.
+Chưa hỗ trợ DSD nén (DST)	Compressed DSD (DST) is not supported
+File bị lỗi giữa chừng	The file is damaged partway
+Không có thiết bị phát	No playback device
 Thiết bị không nhận (	The device refused (
-). Có app khác đang chiếm riêng nó không?	). Is another app using it exclusively?
-File không còn ở chỗ cũ	The file is no longer there
-Windows không đọc được kiểu file này	Windows cannot read this kind of file
+). App khác có thể đang giữ riêng thiết bị.	). Another app may hold it exclusively.
+File không còn ở vị trí cũ	The file has moved or is gone
+Windows không hỗ trợ định dạng này	Windows does not support this format
 Nhiều ca sĩ	Various artists
  bài có bản trùng, dư 	 songs with duplicates,
  bản, 	 spare copies,
 Bản tốt nhất	Best copy
-Kém hơn	Lower quality
-Ngang bản tốt nhất	As good as the best
+Chất lượng thấp hơn	Lower quality
+Chất lượng tương đương	Same quality
 Xóa \"	Delete \"
-Đây là bản duy nhất của bài này. File sẽ vào Thùng rác.	This is the only copy of the song. The file goes to the Recycle Bin.
-Thôi	Cancel
-Không có bản thừa nào.	There are no spare copies.
+Bản duy nhất của bài này. File sẽ vào Thùng rác.	The only copy of this song. The file goes to the Recycle Bin.
+Không có bản thừa.	No spare copies.
 Mỗi bài giữ lại một bản tốt nhất. 	The best copy of every song is kept.
  bản kém hơn (	 of lower quality (
  bản ngang chất lượng (	 of the same quality (
-). File vào Thùng rác, lấy lại được. App nhận bài trùng theo tên, ca sĩ và độ dài, nên thư mục album nào có bài bị dọn sẽ thiếu bài đó.	). Files go to the Recycle Bin and can be restored. Duplicates are found by title, artist and length, so an album folder will miss any song that is cleaned from it.
-Xóa cả hai loại	Delete both kinds
+). File vào Thùng rác, có thể khôi phục. Bài trùng được nhận theo tên, ca sĩ và độ dài, nên album có bài bị dọn sẽ thiếu bài đó.	). Files go to the Recycle Bin and can be restored. Duplicates are found by title, artist and length, so albums lose the songs cleaned from them.
+Xóa cả hai loại	Delete both
 Xóa bản dư	Delete spare copies
 Chỉ xóa bản kém hơn	Only lower quality
 Dọn bản thừa?	Clean up spare copies?
-Bản này đang phát, đổi bài rồi xóa nhé.	This copy is playing, change the song first.
-File này chứa nhiều bài, app không xóa.	This file holds several songs, the app will not delete it.
+Bản này đang phát. Hãy đổi bài trước khi xóa.	This copy is playing. Change the song before deleting.
+File chứa nhiều bài, không thể xóa.	The file holds several songs and cannot be deleted.
 Đang bỏ 	Moving
  file vào Thùng rác	 files to the Recycle Bin
 Đã bỏ 	Moved
  file không xóa được	 files could not be deleted
 . Bản đang phát được giữ lại	. The copy that is playing was kept
 Không hỗ trợ dòng: 	Unsupported line:
-Không thấy EQ nào trong file.	No EQ found in the file.
-Preset này chỉnh riêng từng loa, chưa hỗ trợ.	This preset treats each speaker separately, which is not supported yet.
-Kiểu filter lạ: 	Unknown filter type:
+File không chứa EQ.	The file contains no EQ.
+Chưa hỗ trợ preset chỉnh riêng từng loa.	Presets with separate channels are not supported.
+Kiểu filter không rõ: 	Unknown filter type:
 Chưa hỗ trợ kiểu filter số 	Unsupported filter type number
  của Peace.	 from Peace.
 Không ghi được 	Could not write
  (lỗi 	 (error
-Ghi EQ xong đọc lại không khớp.	The EQ read back differs from what was written.
+EQ đã ghi không khớp khi đọc lại.	The EQ read back differs from what was written.
  chỗ chói, chưa lưu.	 harsh spots, not saved.
 Dừng	Stop
 Quét	Sweep
-Tạm dừng nhạc rồi bấm Quét. Nghe chỗ nào chói hơn hẳn xung quanh thì bấm nút này hoặc phím cách. Muốn dò kỹ thì kéo thanh ở trên.	Pause the music and click Sweep. Where it sounds clearly harsher than around it, click this button or press space. Drag the bar above to look closer.
-Quét lại để kiểm. Còn chói thì bấm tiếp đúng chỗ đó, mỗi lần hạ thêm 1.5 dB.	Sweep again to check. If it is still harsh, click at the same spot, each time takes off another 1.5 dB.
-Bỏ chỗ hạ này	Remove this cut
+Tạm dừng nhạc rồi bấm Quét. Chỗ nào chói hơn hẳn thì bấm nút này hoặc phím cách. Kéo thanh trên để dò kỹ.	Pause the music and click Sweep. Where it sounds clearly harsher, click this button or press space. Drag the bar above to look closer.
+Quét lại để kiểm tra. Còn chói thì bấm tiếp tại đó, mỗi lần hạ thêm 1.5 dB.	Sweep again to check. Still harsh: click there again, each time cuts another 1.5 dB.
+Bỏ điểm hạ này	Remove this cut
 Không dùng target	No target
 Đo trên 	Measured on
-Về màu xanh dịu	Back to soft blue
-Dùng màu của app	Use the accent colour
-Đã chọn kiểu phổ. Tick Phổ nhạc trong Giao diện để hiện nó lên.	Style chosen. Tick Spectrum under Look to see it.
-Tự đổi theo Ambient	Follow Ambient
-Lấy màu nổi nhất trong ảnh nền hoặc bìa bài hát. Cần bật Ambient.	Takes the strongest colour of the background picture or cover. Needs Ambient.
-Màu của bạn	Your colour
-Kéo để chọn màu khác	Drag to pick another colour
+Màu xanh dịu	Soft blue
+Theo màu nhấn	Accent colour
+Đã chọn. Bật Phổ nhạc trong Giao diện để hiển thị.	Selected. Turn on Spectrum under Look to see it.
+Theo Ambient	Follow Ambient
+Lấy màu nổi nhất của ảnh nền hoặc bìa. Cần bật Ambient.	Uses the strongest colour of the background or cover. Needs Ambient.
+Màu tùy chọn	Custom colour
+Kéo để chọn màu	Drag to pick a colour
 Màu nhấn	Accent colour
-Vặn amp nhỏ thì tai nghe thiếu bass. Kéo theo mức bạn nghe nhỏ hơn bình thường, app bù bass và chút treble cho mọi EQ, không sửa preset. Nhấp đúp để tắt.	Bass seems to fade at low volume. Set how much quieter than usual you listen, and bass plus a little treble is added to every EQ without changing presets. Double-click to turn off.
+Bù bass và một ít treble khi nghe nhỏ, áp dụng cho mọi EQ, không sửa preset. Nhấp đúp để tắt.	Adds bass and a little treble for low volume, on every EQ, without changing presets. Double-click to turn off.
 Nghe nhỏ	Quiet listening
 tắt	off
 Tạm dừng	Pause
 Phát	Play
 Không rõ tên bài	Unknown title
-Trình phát này không cho tua từ ngoài.	This player does not allow seeking from outside.
-Trình phát này không cho tua từ ngoài	This player does not allow seeking from outside
-Không thấy thanh tua của Apple Music, mở cửa sổ của nó lên rồi thử lại.	The seek bar of Apple Music was not found, open its window and try again.
-Trình phát này không nhận lệnh từ ngoài.	This player does not take commands from outside.
-Hết bài có EQ riêng, về lại EQ cũ	The song with its own EQ is over, back to the previous EQ
-Bài này gắn EQ \"	This song uses the EQ \"
-\", nhưng bạn đang sửa dở nên chưa đổi.	\", but you have unsaved changes, so it was not switched.
-Tự bật EQ này theo bài đang phát	This EQ came on with the song
-Chưa thấy bài nào đang phát	No song is playing
+Trình phát này không hỗ trợ tua từ bên ngoài.	This player does not support seeking from outside.
+Trình phát này không hỗ trợ tua từ bên ngoài	This player does not support seeking from outside
+Không thấy thanh tua của Apple Music. Hãy mở cửa sổ của nó rồi thử lại.	The seek bar of Apple Music was not found. Open its window and try again.
+Trình phát này không hỗ trợ điều khiển từ bên ngoài.	This player does not support outside control.
+Đã về EQ trước đó	Back to the previous EQ
+Bài này dùng EQ \"	This song uses the EQ \"
+\". Chưa đổi vì có chỉnh sửa chưa lưu.	\". Not switched, there are unsaved changes.
+EQ theo bài đang phát	EQ set by the song
+Không có bài đang phát	No song is playing
 Đang phát: 	Playing:
-Lưu EQ đang mở trước rồi mới gắn được	Save the open EQ first to assign it
- này	 now playing
+Cần lưu EQ trước khi gán	Save the EQ before assigning it
+ hiện tại	 now playing
 Luôn dùng \"	Always use \"
 \" cho 	\" for
-Đã gắn EQ này cho 	This EQ is now used for
+Đã gán EQ này cho 	EQ assigned to
 Bỏ \"	Remove \"
 \" khỏi 	\" from
 Tạm tắt EQ theo bài	Pause EQ by song
 Bật lại EQ theo bài	Resume EQ by song
-Các mục đã gắn (	Assigned (
+Các mục đã gán (	Assigned (
 Bỏ  	Remove
-Chưa có số đo của 	There are no measurements of
- nên không chuyển được, chỉ có Cosmo và Para.	, so it cannot be converted. Only Cosmo and Para are available.
-Đang là: 	Currently:
-Tạo bản cho 	Make a version for
+Chưa có số đo của 	No measurements of
+, không thể chuyển. Hiện chỉ có Cosmo và Para.	, cannot convert. Only Cosmo and Para are available.
+Hiện tại: 	Current:
+Tạo bản cho 	Create a version for
  EQ moi	 new EQ
 Đã tạo \"	Created \"
 , chọn Tai nghe: 	, choose Headphone:
- để thấy	 to see it
-Đã chép EQ, dán vào chat gửi cho bạn được rồi.	EQ copied, paste it into any chat to share it.
-Chưa chép được, app khác đang giữ clipboard. Thử lại nhé.	Could not copy, another app is holding the clipboard. Please try again.
+ để xem	 to see it
+Đã sao chép EQ.	EQ copied.
+Chưa sao chép được, clipboard đang bận. Hãy thử lại.	Could not copy, the clipboard is busy. Try again.
 Không hỗ trợ	Unsupported
-Không thấy EQ nào trong chữ vừa chép.	No EQ found in the copied text.
-EQ này có sẵn rồi: \"	You already have this EQ: \"
+Nội dung sao chép không có EQ.	The copied text contains no EQ.
+EQ đã có sẵn: \"	EQ already exists: \"
 Đã dán thành \"	Pasted as \"
-, chọn Tai nghe: Tất cả để thấy	, choose Headphone: All to see it
-Chưa có ảnh để ngắm. Bật Theo bài hát hoặc chọn Ảnh nền trong Giao diện trước nhé.	There is no picture to show yet. Turn on Follow song or choose a Background under Look first.
-Đường EQ đang được giấu, cứ nghe bằng tai thôi	The EQ curve is hidden, just use your ears
+, chọn Tai nghe: Tất cả để xem	, choose Headphone: All to see it
+Chưa có ảnh để ngắm. Bật Theo bài hát hoặc chọn Ảnh nền trong Giao diện.	No picture to show. Turn on Follow song or choose a Background under Look.
+Đường EQ được ẩn khi so mù	The EQ curve is hidden during the blind test
  sau EQ	 with EQ
  gốc	 stock
 Vùng chuẩn (B&K 5128)	Preference bounds (B&K 5128)
@@ -260,7 +257,7 @@ Vùng chuẩn (B&K 5128): 	Preference bounds (B&K 5128):
 % nằm trong	% inside
 , đo trên 	, measured on
 , lệch trung bình 	, average error
-Bấm để nghe riêng vùng này, bấm lại để nghe đủ.\nGiữ Ctrl rồi bấm để thêm hoặc bớt vùng.	Click to hear only this range, click again to hear everything.\nHold Ctrl and click to add or remove ranges.
+Bấm để nghe riêng vùng này, bấm lại để nghe đủ.\nCtrl + bấm để thêm hoặc bớt vùng.	Click to hear only this range, click again for all.\nCtrl + click to add or remove ranges.
  phút	 min
  giờ	 h
 Lời: tắt	Lyrics: off
@@ -272,21 +269,20 @@ Lời: 	Lyrics:
 trễ 	later by
 sớm 	earlier by
  giây	 s
-Chọn một target để nghe thử.	Choose a target to try.
-Đang nghe theo 	Hearing
+Chọn target.	Choose a target.
+Theo 	Matched to
 , lệch từ 	, error down from
  còn 	 to
- dB. Bấm lại để về EQ gốc.	 dB. Click again for the original EQ.
-Đã về EQ trước khi khớp.	Back to the EQ from before the match.
-Khớp bao nhiêu phần trăm	Match by how many percent
-Kéo là nghe liền.	Drag to hear it live.
-EQ đang chỉnh	the current EQ
+ dB. Bấm lại để khôi phục.	 dB. Click again to restore.
+Đã khôi phục EQ trước khi khớp.	EQ from before the match restored.
+Mức khớp target	Match amount
+Kéo để nghe trực tiếp.	Drag to hear it live.
 Khớp 	Match
 % theo 	% of the way to
-Theo hẳn target.	All the way to the target.
+Khớp hoàn toàn theo target.	Full match to the target.
 Giữ 	Keeps
 % chất của 	% of the character of
- Từ 4 kHz trở lên khớp nhẹ dần, trên 12,5 kHz giữ như EQ đang chỉnh.	 Matching eases off above 4 kHz and leaves the EQ alone above 12.5 kHz.
+ Trên 4 kHz khớp nhẹ dần, trên 12,5 kHz giữ nguyên EQ.	 Matching eases off above 4 kHz and stops above 12.5 kHz.
 Tạo preset mới	Create a new preset
 \", lệch target từ 	\", error to the target down from
 Chọn thư mục nhạc	Choose the music folder
@@ -315,12 +311,12 @@ kind:Định dạng	kind:Format
 time:Dài	time:Length
 Thêm 	Add
 Không có gì khớp với \"	Nothing matches \"
-Chưa có bài nào chờ. Nhấp đúp một bài để phát cả danh sách đó.	The queue is empty. Double-click a song to play its whole list.
-Bấm trái tim ở bài nào thì bài đó nằm ở đây.	Click the heart of a song and it shows up here.
-Không có bài nào trùng.	There are no duplicates.
-Nghe vài bài rồi quay lại nhé.	Listen to a few songs and come back.
-Playlist trống. Kéo bài thả vào tên playlist bên trái, hoặc nhấp phải vào bài.	This playlist is empty. Drag songs onto its name on the left, or right-click a song.
-Không có bài nào ở đây.	There are no songs here.
+Hàng chờ trống. Nhấp đúp một bài để phát cả danh sách.	The queue is empty. Double-click a song to play its list.
+Bấm trái tim để thêm bài vào đây.	Click the heart to add songs here.
+Không có bài trùng.	No duplicates.
+Chưa có dữ liệu nghe.	No listening history yet.
+Playlist trống. Kéo bài vào tên playlist, hoặc nhấp phải vào bài.	Empty playlist. Drag songs onto its name, or right-click a song.
+Không có bài nào.	No songs.
 Phát kế tiếp	Play next
 Thêm vào hàng chờ	Add to the queue
 Thêm vào playlist	Add to a playlist
@@ -335,43 +331,43 @@ Bỏ khỏi playlist	Remove from the playlist
 Playlist mới	New playlist
 Đổi tên	Rename
 Đổi tên playlist	Rename the playlist
-Đã có playlist tên này.	There is already a playlist with this name.
+Tên playlist đã tồn tại.	This playlist name already exists.
 Xóa playlist	Delete the playlist
 Xóa playlist \"	Delete the playlist \"
-Chỉ xóa danh sách, file nhạc vẫn còn nguyên.	Only the list is deleted, the music files stay.
+Chỉ xóa danh sách, file nhạc giữ nguyên.	Only the list is deleted, the music files stay.
 Tên playlist mới	Name of the new playlist
-Hiện hết mọi bản trùng	Show every duplicate
+Hiện mọi bản trùng	Show all duplicates
 Gộp bài trùng	Merge duplicates
 Nhập playlist (m3u, foobar2000)	Import playlists (m3u, foobar2000)
-Thêm cả danh sách này vào playlist	Add this whole list to a playlist
+Thêm danh sách này vào playlist	Add this list to a playlist
 Xóa hàng chờ	Clear the queue
 Hẹn tắt nhạc sau 	Stop the music in
-Nhạc sẽ nhỏ dần rồi tắt sau 	The music fades out in
+Nhạc nhỏ dần và tắt sau 	The music fades out in
  phút.	 min.
-Tắt nhạc khi hết bài này	Stop after this song
-Hết bài này nhạc sẽ dừng.	The music stops after this song.
-Bỏ hẹn giờ	Cancel the timer
-Đã bỏ hẹn giờ.	Timer cancelled.
+Dừng sau bài này	Stop after this song
+Nhạc dừng sau bài này.	The music stops after this song.
+Hủy hẹn giờ	Cancel the timer
+Đã hủy hẹn giờ.	Timer cancelled.
 Tắt EQ	Turn the EQ off
 Bật EQ	Turn the EQ on
-EQ đang sửa chưa lưu, qua bên EQ lưu lại rồi đổi nhé.	The EQ has unsaved changes, save it on the EQ side first.
-Mở bên EQ	Open the EQ side
-Playlist này trống hoặc không đọc được.	This playlist is empty or cannot be read.
+EQ có chỉnh sửa chưa lưu. Hãy lưu trước khi đổi.	The EQ has unsaved changes. Save it first.
+Mở phần EQ	Open EQ
+Playlist trống hoặc không đọc được.	The playlist is empty or cannot be read.
  bài.	 songs.
 Đã thêm 	Added
  bài vào 	 songs to
 Thêm thư mục	Add a folder
 Quét lại	Scan again
 Bỏ 	Remove
- khỏi app	 from the app
+ khỏi thư viện	 from the library
 Đang quét, 	Scanning,
-Quét nhạc bị lỗi: 	Scanning failed:
-Sẽ phát kế tiếp: 	Playing next:
+Lỗi quét nhạc: 	Scanning failed:
+Phát kế tiếp: 	Playing next:
 Đã thêm vào hàng chờ: 	Added to the queue:
 Không phát được. 	Could not play.
 Không phát được \"	Could not play \"
-Đã dừng nhạc như bạn hẹn.	The music stopped as you asked.
-Âm lượng của Overtone: 	Overtone volume:
+Đã dừng nhạc theo hẹn giờ.	Stopped by the timer.
+Âm lượng Overtone: 	Overtone volume:
 Trộn bài: bật	Shuffle: on
 Trộn bài: tắt	Shuffle: off
 Lặp lại: tắt	Repeat: off
@@ -379,8 +375,8 @@ Lặp cả hàng chờ	Repeat the queue
 Lặp một bài	Repeat one song
 EQ tắt: 	EQ off:
 chưa đặt tên	unnamed
-Đã tắt nhạc như bạn hẹn.	The music stopped as you asked.
-Không thấy bài nào đọc được trong đó.	No playable song was found in there.
+Đã tắt nhạc theo hẹn giờ.	Music turned off by the timer.
+Không có bài nào đọc được.	No playable songs found.
 Sóng	Wave
 máy của VSG	VSG's rig
 Harman 2018 không bass	Harman 2018 without bass
@@ -398,14 +394,14 @@ Cosmo gắn pad EP100A	Cosmo with EP100A pads
 EQ dán vào	Pasted EQ
 bài	song
 ca sĩ	artist
-Không phát được tiếng, chắc app nhạc đang giữ riêng thiết bị (Exclusive/ASIO). Tắt nhạc rồi thử lại.	No sound could be played, a music app probably holds the device (Exclusive/ASIO). Close it and try again.
-Thiết bị âm thanh không nhận tiếng nữa.	The audio device stopped taking sound.
-Thiết bị âm thanh vừa bị ngắt.	The audio device was disconnected.
+Không phát được. App khác có thể đang giữ riêng thiết bị (Exclusive/ASIO).	Could not play. Another app may hold the device (Exclusive/ASIO).
+Thiết bị âm thanh ngừng nhận tín hiệu.	The audio device stopped responding.
+Thiết bị âm thanh đã ngắt kết nối.	The audio device was disconnected.
 Dùng Overtone	Use Overtone
-Chọn tai nghe để chỉ hiện EQ của tai đó	Choose a headphone to see only its EQs
+Lọc EQ theo tai nghe	Filter EQs by headphone
 Tìm preset	Search presets
 EQ mới	New EQ
-Tạo EQ mới từ đường phẳng	Start a new EQ from a flat line
+Tạo EQ mới từ đường phẳng	New EQ from a flat line
 Nhập từ file	Import a file
 Hoàn tác	Undo
 Ghim lên đầu	Pin to the top
@@ -413,32 +409,31 @@ Xóa preset này	Delete this preset
 Xóa preset	Delete preset
 Lưu tên mới	Save as
 Ẩn hiện danh sách EQ	Show or hide the EQ list
-Qua bên Nhạc	Go to Music
+Mở phần Nhạc	Open Music
 Nhạc	Music
 Ẩn hiện thanh dưới	Show or hide the bottom bar
 Ẩn hiện bảng band	Show or hide the band panel
 Ẩn hiện tất cả	Show or hide everything
 Toàn màn hình	Full screen
 So A/B	A/B
-So EQ đang nghe với một EQ khác, tự cân cho to bằng nhau	Compare this EQ with another one at equal loudness
-Đường EQ đang chỉnh	The EQ curve you are editing
+So với EQ khác ở cùng độ to	Compare with another EQ at equal loudness
+Đường EQ hiện tại	The current EQ curve
 Sau EQ	After EQ
-Tiếng của tai nghe sau khi cộng EQ, đặt trong vùng chuẩn	The headphone's response with the EQ applied, within the bounds
+Đáp tuyến tai nghe sau EQ, so với vùng chuẩn	The headphone's response after EQ, against the bounds
 Kéo vào vùng	Pull into the bounds
 Khớp target	Match a target
-Kết thúc và quay về bản A	Finish and go back to A
+Kết thúc, về bản A	Finish, back to A
 So mù	Blind test
-Giấu tên và tráo hai bản 8 lượt, xem bạn thích bản nào thật	Hides the names and swaps the two over 8 rounds to see which one you really like
-Phát tiếng cao dần từ 3 tới 12 kHz trong 20 giây	Plays a tone rising from 3 to 12 kHz over 20 seconds
-Kéo để dừng ở một tần số và nghe kỹ	Drag to stay at one frequency and listen closely
+Ẩn tên và tráo hai bản trong 8 lượt	Hides the names and swaps the two over 8 rounds
+Phát tiếng quét từ 3 tới 12 kHz trong 20 giây	Plays a sweep from 3 to 12 kHz over 20 seconds
+Kéo để giữ ở một tần số	Drag to hold one frequency
 Tần số tiếng thử	Test tone frequency
 Xong	Done
-Giữ các chỗ đã hạ, chưa lưu vào preset	Keep the cuts, not saved to the preset yet
-Về lại EQ trước khi dò	Back to the EQ from before
-Tiếng thử to hay nhỏ	How loud the test tone is
+Giữ các điểm đã hạ, chưa lưu preset	Keep the cuts, preset not saved
+Khôi phục EQ trước khi dò	Restore the EQ from before
+Âm lượng tiếng thử	Test tone volume
 Độ to tiếng thử	Test tone loudness
-To nhỏ	Level
-Chỗ này chói	Harsh here
+Chói tại đây	Harsh here
 Tìm bài, album, ca sĩ	Search songs, albums, artists
 Giao diện	Look
 Thư mục nhạc	Music folders
@@ -446,143 +441,141 @@ Tạo mới	New
 Quay lại	Back
 Trộn bài	Shuffle
 Dọn bản thừa	Clean up copies
-Giữ bản tốt nhất, mấy bản còn lại vào Thùng rác. App hỏi lại trước khi làm.	Keeps the best copy and moves the rest to the Recycle Bin. The app asks first.
+Giữ bản tốt nhất, chuyển các bản còn lại vào Thùng rác. Có bước xác nhận.	Keeps the best copy, moves the rest to the Recycle Bin. Asks first.
 Nhập playlist, hẹn giờ tắt nhạc	Import playlists, sleep timer
-Nhạc của bạn nằm ở đâu?	Where is your music?
-App chỉ đọc file, không sửa, không dời gì hết.	The app only reads the files, it does not change or move them.
+Thêm thư mục nhạc	Add a music folder
+App chỉ đọc, không sửa hay di chuyển file.	Files are only read, never changed or moved.
 Chọn thư mục	Choose a folder
-Xem bìa lớn	See the cover large
 Thêm bài đang phát vào playlist	Add the song playing to a playlist
 Âm lượng	Volume
-Bật tắt hoặc đổi EQ	Turn the EQ on or off, or change it
+Bật, tắt hoặc đổi EQ	Turn the EQ on or off, or change it
 Ngắm bìa	Cover view
 Thêm band	Add band
-Đưa mọi band về 0 dB, giữ nguyên các chấm. Hoàn tác được.	Sets every band to 0 dB and keeps the dots. Can be undone.
+Đưa mọi band về 0 dB, giữ nguyên tần số và Q. Có thể hoàn tác.	Sets every band to 0 dB, keeps frequency and Q. Can be undone.
 Bài trước	Previous song
 Phát hoặc dừng	Play or pause
 Tua bài hát	Seek
 Mức phát ra	Output level
 Tắt EQ để so sánh	Turn the EQ off to compare
-Đưa mọi cài đặt về mặc định, không xóa preset	Resets all settings, presets stay
+Khôi phục cài đặt mặc định, giữ nguyên preset	Resets all settings, presets stay
 Chống clip	Clip protection
-Tự hạ preamp khi tiếng quá mức. Bỏ tick thì bài to có thể bị rè.	Lowers the preamp when the sound is too loud. Without it, loud songs may distort.
+Tự hạ preamp để tránh méo tiếng khi quá mức.	Lowers the preamp to prevent distortion.
 Giữ âm lượng	Keep volume
-Tắt EQ vẫn giữ preamp nên tiếng không vọt. Bỏ tick thì tắt EQ sẽ to lên.	Keeps the preamp when the EQ is off, so the volume does not jump. Without it, turning the EQ off gets louder.
+Giữ preamp khi tắt EQ để âm lượng không tăng đột ngột.	Keeps the preamp when the EQ is off, so the volume does not jump.
 Dò treble	Find harsh treble
-Phát tiếng quét 3 tới 12 kHz, nghe chỗ nào chói thì bấm để hạ đúng chỗ đó theo tai bạn	Plays a sweep from 3 to 12 kHz; click where it sounds harsh to cut exactly there, by your own ears
-Vẽ một đường target lên đồ thị để chỉnh theo. Mỗi target ghi rõ máy đo, và được so với số đo tai của bạn trên đúng loại máy đó.	Draws a target curve on the graph to tune towards. Each target names its measuring rig and is compared with your headphone on the same kind of rig.
+Quét 3 tới 12 kHz để tìm và hạ tần số chói	Sweeps 3 to 12 kHz to find and cut harsh frequencies
+Hiện đường target trên đồ thị, so theo đúng loại máy đo.	Shows a target curve on the graph, compared on the same kind of rig.
 Mức khớp	Match amount
-Khớp target bao nhiêu phần trăm, hoặc lưu bản khớp thành preset mới	How closely to match the target, or save the match as a new preset
+Chỉnh mức khớp target hoặc lưu thành preset	Set how closely to match the target, or save it as a preset
 EQ theo bài	EQ by song
-Gắn EQ cho bài, album hoặc ca sĩ đang phát, lần sau tới là tự bật	Assign an EQ to the song, album or artist playing; it comes on by itself next time
-Vùng chuẩn, lưới, phổ nhạc, ambient, bìa bài hát, màu và ảnh nền	Bounds, grid, spectrum, ambient, song cover, colour and background
-Toàn màn hình, chỉ còn bìa với tên bài. Esc để thoát.	Full screen with just the cover and the title. Esc to leave.
-Hiện vùng chuẩn	Show bounds
-Preference Bounds đã trừ số đo của tai nghe (Cosmo hoặc Para). Đường xanh nằm trong vùng xám là tiếng nằm trong vùng. Không đúng cho tai nghe khác.	Preference Bounds minus the measurement of the headphone (Cosmo or Para). When the curve stays in the grey area, the sound is within the bounds. Not valid for other headphones.
+Gán EQ cho bài, album hoặc ca sĩ đang phát	Assign an EQ to the song, album or artist playing
+Tùy chỉnh hiển thị	Display options
+Bìa và tên bài toàn màn hình. Esc để thoát.	Cover and title in full screen. Esc to leave.
+Vùng chuẩn	Bounds
+Preference Bounds theo số đo của tai nghe đang chọn. Đường EQ nằm trong vùng xám là đạt chuẩn.	Preference Bounds for the selected headphone. Inside the grey area is within the bounds.
 Lưới	Grid
-Đường lưới, số và hàng tên vùng (Sub bass, Mid bass...). Bỏ tick để ngắm ảnh nền cho rõ.	Grid lines, numbers and the row of range names (Sub bass, Mid bass...). Untick for a clear view of the background.
+Lưới, thang số và tên vùng tần số	Grid, scales and range names
 Phổ nhạc	Spectrum
-Hiện tần số nào đang kêu, vẽ sau đồ thị. App nghe lại tiếng đang phát ra loa (không mở micro, không lưu), nên phần mềm bảo mật có thể hỏi quyền ghi âm.	Shows which frequencies are sounding, behind the graph. The app listens to what the speakers play (no microphone, nothing stored), so security software may ask about recording.
-Nhuộm cả cửa sổ bằng màu lấy từ Ảnh nền	Colours the whole window with the Background picture
+Hiện phổ tần số của âm thanh đang phát. Không dùng micro, không lưu. Phần mềm bảo mật có thể hỏi quyền ghi âm.	Shows the spectrum of the sound playing. No microphone, nothing stored. Security software may ask about recording.
+Phủ màu của ảnh nền lên cửa sổ	Colours the window with the background picture
 Theo bài hát	Follow song
-Lấy ảnh bìa của bài đang phát làm nền và màu Ambient, tự đổi theo bài. Bài không có bìa thì dùng Ảnh nền của bạn.	Uses the cover of the song playing for the background and Ambient, and changes with it. Songs without a cover use your Background.
+Dùng bìa bài đang phát làm nền và Ambient. Bài không có bìa thì dùng Ảnh nền.	Uses the cover of the song playing as background and Ambient. Without a cover, the Background is used.
 Bìa nét	Sharp covers
-Tìm bìa lớn trên Apple, YouTube và YouTube Music khi Theo bài hát đang bật. App sẽ gửi tên bài và ca sĩ đang phát lên ba chỗ đó (video thì là tên video và tên kênh). Bỏ tick thì không gửi gì. Không tìm thấy bìa đúng thì giữ ảnh cũ.	Looks for large covers on Apple, YouTube and YouTube Music while Follow song is on. The app sends the title and artist playing to those three (for videos, the video and channel name). Untick and nothing is sent. If no right cover is found, the old one stays.
+Tìm bìa lớn trên Apple, YouTube và YouTube Music. Khi bật, tên bài và ca sĩ đang phát (với video: tên video và kênh) được gửi tới ba nơi này. Cần bật Theo bài hát.	Looks for large covers on Apple, YouTube and YouTube Music. While on, the title and artist playing (for videos, the video and channel name) are sent to these three. Needs Follow song.
 Lời bài hát	Lyrics
-Lời chạy theo nhạc trong Ngắm bìa. App sẽ gửi tên bài và ca sĩ đang phát lên LRCLIB, một kho lời miễn phí. Bỏ tick thì không gửi gì. Bài nào kho không có hoặc khác độ dài thì không hiện.	Lyrics that follow the music in Cover view. The app sends the title and artist playing to LRCLIB, a free lyrics library. Untick and nothing is sent. Songs that are missing there or differ in length show no lyrics.
+Lời chạy theo nhạc trong Ngắm bìa. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB.	Lyrics that follow the music in Cover view. While on, the title and artist playing are sent to LRCLIB.
 Kiểu phổ	Spectrum style
 Màu	Colour
-Đổi màu nhấn của app, hoặc để nó tự đổi theo Ambient	Change the accent colour, or let it follow Ambient
+Đổi màu nhấn hoặc để tự đổi theo Ambient	Change the accent colour or let it follow Ambient
 Ảnh nền	Background
-Đặt ảnh của bạn sau đồ thị, chỉnh đậm nhạt, đổi hoặc xóa. Kéo thả ảnh vào app cũng được.	Puts your picture behind the graph; set its strength, change or remove it. You can also drop a picture onto the app.
+Chọn ảnh nền cho đồ thị. Có thể kéo thả ảnh vào app.	Choose a picture behind the graph. You can also drop one onto the app.
 Sớm hơn	Earlier
-Lời đang chậm hơn nhạc: cho lời chạy sớm thêm nửa giây. App nhớ riêng cho bài này.	Lyrics behind the music: move them half a second earlier. Remembered for this song.
+Lời sớm hơn 0,5 giây. Nhớ riêng cho bài này.	Lyrics 0.5 s earlier. Remembered for this song.
 Trễ hơn	Later
-Lời đang chạy trước nhạc: cho lời trễ thêm nửa giây. App nhớ riêng cho bài này.	Lyrics ahead of the music: move them half a second later. Remembered for this song.
-Hiện lời chạy theo nhạc. Khi bật, app gửi tên bài và ca sĩ đang phát lên LRCLIB để tìm lời. Tắt thì không gửi gì.	Shows lyrics that follow the music. When on, the app sends the title and artist playing to LRCLIB. When off, nothing is sent.
+Lời trễ hơn 0,5 giây. Nhớ riêng cho bài này.	Lyrics 0.5 s later. Remembered for this song.
+Hiện lời chạy theo nhạc. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB.	Shows lyrics that follow the music. While on, the title and artist playing are sent to LRCLIB.
 Thoát (Esc)	Leave (Esc)
 Thoát ngắm bìa	Leave cover view
 Bỏ hết	Discard all
 Lặp lại	Repeat
 Đổi sang tiếng Anh?	Switch to Vietnamese?
-App sẽ mở lại ngay để đổi tiếng. Nhạc đang phát trong app sẽ dừng.	The app reopens right away to change the language. Music playing in the app stops.
+App sẽ khởi động lại. Nhạc đang phát sẽ dừng.	The app restarts. Music playing in it stops.
 Đổi	Switch
 Danh sách bài	Song list
 Ẩn danh sách bài	Hide the song list
 Đổi danh sách	Choose another list
-Danh sách này chưa có bài nào.	No songs in this list yet.
-Cỡ bìa album. Giữ Ctrl rồi lăn chuột cũng được.	Cover size. Ctrl and the mouse wheel work too.
+Danh sách trống.	This list is empty.
+Cỡ bìa album (Ctrl + lăn chuột)	Cover size (Ctrl + mouse wheel)
 Cỡ bìa album	Cover size
-Exclusive bật: nhạc đi thẳng ra DAC, EQ do Overtone tự tính. App khác sẽ im trong lúc nhạc phát.	Exclusive on: music goes straight to the DAC and Overtone does the EQ itself. Other apps are silent while it plays.
-Exclusive tắt: nhạc phát qua Windows như trước.	Exclusive off: music plays through Windows as before.
+Exclusive bật: phát thẳng tới DAC, Overtone xử lý EQ. App khác không có tiếng khi đang phát.	Exclusive on: plays straight to the DAC, Overtone handles the EQ. Other apps are silent while it plays.
+Exclusive tắt: phát qua Windows.	Exclusive off: plays through Windows.
 không được	not possible
 bật	on
-Phát thẳng ra DAC đúng sample rate của bài, không qua bộ trộn của Windows. EQ vẫn chạy, kể cả khi thiết bị chưa gắn Equalizer APO.\nTrong lúc phát, app khác không ra tiếng ở thiết bị này. Tạm dừng thì trả lại.\nMuốn bit-perfect: tắt EQ, bỏ tick Giữ âm lượng, để âm lượng Overtone 100%.	Plays straight to the DAC at the sample rate of the song, without the Windows mixer. The EQ works even on devices without Equalizer APO.\nWhile it plays, other apps make no sound on this device. Pausing gives it back.\nFor bit-perfect: EQ off, Keep volume unticked, Overtone volume at 100%.
-Không phát thẳng được: 	Could not play straight: 
-. Bài này phát qua Windows như thường.	. This song plays through Windows as usual.
-Windows đang chặn quyền dùng riêng thiết bị này	Windows does not allow exclusive use of this device
-app khác đang giữ riêng thiết bị	another app holds the device
+Phát thẳng tới DAC ở sample rate gốc, không qua bộ trộn của Windows. EQ vẫn hoạt động, không cần Equalizer APO.\nKhi đang phát, app khác không có tiếng trên thiết bị này.\nBit-perfect: tắt EQ, tắt Giữ âm lượng, âm lượng Overtone 100%.	Plays straight to the DAC at the original sample rate, without the Windows mixer. The EQ works without Equalizer APO.\nWhile it plays, other apps are silent on this device.\nBit-perfect: EQ off, Keep volume off, Overtone volume 100%.
+Không phát được ở Exclusive: 	Exclusive is not available:
+. Bài này phát qua Windows.	. This song plays through Windows.
+Windows chặn quyền Exclusive của thiết bị này	Windows blocks exclusive use of this device
+app khác đang giữ thiết bị	another app holds the device
 thiết bị báo lỗi 	the device reports error 
-DAC không nhận 	the DAC does not take
+DAC không hỗ trợ 	the DAC does not support
 Dải lụa	Silk
 Sáng theo EQ	Lit EQ curve
 Quầng sáng	Haze
-Dải lụa, sáng theo EQ, quầng sáng, neon hoặc sóng	Silk, lit EQ curve, haze, neon or wave
+Chọn kiểu hiển thị phổ	Choose how the spectrum is drawn
 Đường EQ	EQ curve
-Đường EQ, đường gốc và các chấm band. Bỏ tick để ngắm phổ nhạc và ảnh nền. EQ vẫn chạy, chỉ là không kéo band trên đồ thị được.	The EQ curve, the stock curve and the band dots. Untick to enjoy the spectrum and the background. The EQ keeps working; bands just cannot be dragged on the graph.
+Đường EQ, đường gốc và các điểm band. Ẩn đi thì EQ vẫn chạy.	The EQ curve, the stock curve and the band dots. The EQ keeps running while hidden.
 Kết hợp thêm	Combine with
-Lấy lại	Take back
+Khôi phục	Restore
 Đã bỏ khỏi thư viện	Removed from the library
 Dừng tìm bìa và tag	Stop looking for covers and tags
 Tìm bìa và tag còn thiếu (	Find missing covers and tags (
  bài)	 songs)
 Bài đã bỏ khỏi thư viện (	Songs removed from the library (
-Lấy lại thư mục 	Take back the folder 
+Khôi phục thư mục 	Restore the folder
 Tìm bìa và tag trên mạng cho 	Look online for covers and tags of 
  bài?	 songs?
-App gửi tên bài và ca sĩ của các bài này lên Apple và Deezer để tìm, không thấy bìa thì hỏi thêm YouTube. Bìa và thông tin tìm được chỉ lưu trong app, file nhạc không bị sửa.	The titles and artists of these songs are sent to Apple and Deezer, and to YouTube when no cover turns up. What is found is kept in the app only, the music files are not changed.
+Tên bài và ca sĩ được gửi tới Apple và Deezer, và YouTube nếu chưa có bìa. Kết quả chỉ lưu trong app, file nhạc không đổi.	Titles and artists are sent to Apple and Deezer, and to YouTube when no cover is found. Results are kept in the app only, the music files are not changed.
  Mất khoảng 	 It takes about 
- phút, cứ để chạy nền.	 minutes and runs in the background.
+ phút, chạy nền.	 minutes, in the background.
 Tìm	Look
 Đang tìm bìa và tag: 	Looking for covers and tags: 
 , được 	, found 
-Không vào được mạng, dừng tìm bìa và tag.	No connection, stopped looking for covers and tags.
-Tìm bìa và tag bị lỗi: 	Looking for covers and tags failed: 
+Mất kết nối, đã dừng tìm bìa và tag.	No connection, search for covers and tags stopped.
+Lỗi tìm bìa và tag: 	Search for covers and tags failed:
 Đã dừng. 	Stopped. 
 Tìm được bìa hoặc tag cho 	Found a cover or tags for 
  bài. File nhạc giữ nguyên.	 songs. The music files are unchanged.
-Đã bỏ bìa và tag lấy trên mạng, về như trong file.	Online cover and tags removed, back to what the file says.
- bài. File vẫn còn nguyên, muốn lấy lại thì bấm Thư mục nhạc.	 songs. The files are still there, to take them back click Music folders.
+Đã bỏ bìa và tag tải về.	Downloaded cover and tags removed.
+ bài. File giữ nguyên. Khôi phục trong Thư mục nhạc.	 songs. Files are kept. Restore them under Music folders.
 Đã bỏ khỏi thư viện: 	Removed from the library: 
-Đã bỏ thư mục này khỏi thư viện, file vẫn còn nguyên. Muốn lấy lại thì bấm Thư mục nhạc.	Folder removed from the library, the files are still there. To take it back, click Music folders.
-Đã đưa 	Took 
- bài trở lại thư viện.	 songs back into the library.
-Đưa lại vào thư viện	Take back into the library
-Lấy bìa và tag trên mạng	Get cover and tags online
-Bỏ bìa và tag lấy trên mạng	Remove online cover and tags
+Đã bỏ thư mục khỏi thư viện. File giữ nguyên. Khôi phục trong Thư mục nhạc.	Folder removed from the library. Files are kept. Restore it under Music folders.
+Đã khôi phục 	Restored
+ bài vào thư viện.	 songs to the library.
+Khôi phục vào thư viện	Restore to the library
+Tải bìa và tag	Get cover and tags
+Bỏ bìa và tag tải về	Remove downloaded cover and tags
 Bỏ thư mục này khỏi thư viện	Remove this folder from the library
 Bỏ khỏi thư viện	Remove from the library
 Vui	Happy
 Buồn	Sad
-Sung	Energetic
+Sôi động	Energetic
 Tâm trạng	Moods
 Tâm trạng: 	Mood: 
-chưa xếp	none yet
+chưa phân loại	not sorted
 Không lời	Instrumental
-Đang nghe thử kho nhạc để chia tâm trạng: 	Listening to your library to sort moods: 
- bài. Cứ nghe nhạc bình thường.	 songs. Keep playing music as usual.
-App tự đoán từ tiếng nhạc. Bài nào xếp sai thì nhấp phải vào bài để sửa.	Guessed from the sound. Right-click a song to correct it.
+Đang phân tích tâm trạng: 	Analysing moods:
+Phân loại tự động theo âm thanh. Nhấp phải vào bài để sửa.	Sorted automatically by sound. Right-click a song to correct it.
 Thể loại, 	Genre, 
-App đang nghe thử kho nhạc, đợi chút rồi chọn lại nhé.	Still listening to your library, try again in a moment.
-Chưa có bài nào thuộc loại này.	No songs of this kind yet.
+Đang phân tích thư viện. Hãy thử lại sau.	The library is being analysed. Try again later.
+Chưa có bài nào thuộc nhóm này.	No songs in this group.
 Đang trộn: 	Shuffling: 
-cả kho nhạc	the whole library
-Trộn cả kho nhạc	Shuffle the whole library
+toàn bộ thư viện	the whole library
+Trộn toàn bộ thư viện	Shuffle the whole library
 Trộn nhạc 	Shuffle 
 Bỏ khỏi 	Remove from 
 Xếp vào 	Put in 
-Để app tự đoán lại	Let the app guess again
-. Nhấp phải để trộn theo tâm trạng, thể loại.	. Right-click to shuffle by mood or genre.
+Phân loại tự động	Sort automatically
+. Nhấp phải để trộn theo tâm trạng hoặc thể loại.	. Right-click to shuffle by mood or genre.
 Sắp xếp	Sort
 Sắp xếp: 	Sorted by: 
 Tên A → Z	Name A → Z
@@ -598,32 +591,32 @@ Theo ca sĩ, album	By artist, album
 Thứ tự playlist	Playlist order
 file số đo không đọc được	the measurement file could not be read
 Diffuse Field nghiêng 	Diffuse Field, tilt 
-Số đo được tải từ kho AutoEq trên GitHub khi bạn bấm Khớp ngay. Tải một lần, sau đó không cần mạng.	The measurement is downloaded from the AutoEq collection on GitHub when you press Match now. Once only, after that no internet is needed.
+Số đo tải từ kho AutoEq trên GitHub khi bấm Hiệu chỉnh, chỉ một lần.	Measurements are downloaded once from AutoEq on GitHub when you press Sync.
  bản đo	 measurements
  mẫu	 models
 Đang tải	Downloading
-Khớp ngay	Match now
+Hiệu chỉnh	Sync
 Đang tải số đo của 	Downloading the measurement by 
-không vào được mạng	no internet connection
+không có kết nối mạng	no internet connection
 Chưa tải được: 	Could not download: 
 . Thử lại, chọn bản đo khác, hoặc nhập file số đo.	. Try again, pick another measurement, or import a measurement file.
 LỖI lưu số đo: 	ERROR saving the measurement: 
  đã theo 	 now follows 
  dB. Số đo: 	 dB. Measured by 
 Số đo	Measurement
-File này không phải bảng tần số và dB từ 20 Hz tới trên 9 kHz.	This file is not a table of frequencies and dB from 20 Hz to above 9 kHz.
-Tai của tôi	My headphone
-Số đo này đo trên máy nào?	Which rig was this measured on?
-Chọn đúng thì target mới khớp. Trang squig.link thường ghi ở phần giới thiệu: IEM hầu hết là 711, headphone hầu hết là GRAS hoặc KB.	The target only fits if this is right. squig.link sites usually say it in their introduction: most IEMs are on a 711, most headphones on GRAS or KB ears.
-file của bạn	your file
+File cần là bảng tần số và dB, từ 20 Hz tới trên 9 kHz.	The file must be a table of frequencies and dB, from 20 Hz to above 9 kHz.
+Tai nghe của tôi	My headphone
+Máy đo của số liệu này?	Which rig was this measured on?
+Cần chọn đúng để target chính xác. squig.link thường ghi máy đo ở phần giới thiệu: IEM đa số là 711, headphone đa số là GRAS hoặc KB.	The target is only accurate with the right rig. squig.link sites usually name it: mostly 711 for IEMs, GRAS or KB for headphones.
+file đã nhập	imported file
 Đã đọc 	Read 
-. Chọn target rồi bấm Khớp ngay.	. Pick a target, then press Match now.
+. Chọn target rồi bấm Hiệu chỉnh.	. Pick a target, then press Sync.
 Chọn từ kho tai nghe...	Pick from the collection...
-Chọn tai nghe của bạn	Choose your headphone
+Chọn tai nghe	Choose headphones
 Đóng (Esc)	Close (Esc)
 Nhập file số đo	Import a measurement
-File txt hoặc csv tải từ squig.link, REW... Chọn cả L và R thì app lấy trung bình.	A txt or csv file from squig.link, REW... Choose both L and R and the app takes their mean.
- Tai này hụt tiếng quá nhiều nên chỉ nâng tối đa 12 dB.	 This one lacks so much that it is raised by 12 dB at most.
+File txt hoặc csv từ squig.link, REW... Chọn cả L và R để lấy trung bình.	A txt or csv file from squig.link, REW... Choose both L and R to average them.
+ Mức nâng được giới hạn ở 12 dB.	 Boost is limited to 12 dB.
 Chuyển sang nền tối	Switch to dark
 Chuyển sang nền sáng	Switch to light
 Phóng to bìa	Enlarge the cover
@@ -633,9 +626,9 @@ Dịch: tắt	English: off
 Dịch: bật	English: on
 Dịch: đang dịch	English: translating
 Dịch: lỗi, thử lại	English: failed, try again
-Hiện thêm dòng tiếng Anh nhỏ dưới lời Nhật, Hàn, Trung. Khi bật, app gửi lời bài đang nghe tới Google Dịch. Tắt thì không gửi gì.	Shows a small English line under Japanese, Korean and Chinese lyrics. While it is on, the lyrics of the song playing are sent to Google Translate. While it is off, nothing is sent.
- bài. Bài chưa nghe tới tạm xếp theo thể loại, tên bài và ca sĩ.	 songs. Until then, songs are placed by genre, title and artist.
+Hiện bản dịch tiếng Anh dưới lời Nhật, Hàn, Trung. Khi bật, lời bài được gửi tới Google Dịch.	Shows an English translation under Japanese, Korean and Chinese lyrics. While on, the lyrics are sent to Google Translate.
+ bài. Bài chưa phân tích được xếp theo thể loại, tên và ca sĩ.	 songs. Until then, songs are placed by genre, title and artist.
 Mờ	Faint
 Rõ	Clear
-Vùng chuẩn hiện mờ hay rõ. Ở giữa là mức mặc định. Chỉ đổi cách vẽ, không đụng tới EQ.	How clearly the bounds are drawn. The middle is the default. Only the drawing changes, never the EQ.
+Độ rõ của vùng chuẩn. Không ảnh hưởng EQ.	How clearly the bounds are drawn. Does not affect the EQ.
 Độ rõ của vùng chuẩn	How clear the bounds are

@@ -112,7 +112,7 @@ namespace EqGon
 
     public partial class App
     {
-        static readonly string[] MoodNames = { Lang.S("Vui"), Lang.S("Buồn"), Lang.S("Sung"), "Chill" }, MoodIcons = {
+        static readonly string[] MoodNames = { Lang.S("Vui"), Lang.S("Buồn"), Lang.S("Sôi động"), "Chill" }, MoodIcons = {
             "M8,1.5 A6.5,6.5 0 1 1 7.99,1.5 M4.8,9.3 C5.6,12.3 10.4,12.3 11.2,9.3 M5.7,5.8 L5.7,6.6 M10.3,5.8 L10.3,6.6", "M8,1.5 A6.5,6.5 0 1 1 7.99,1.5 M4.9,11.6 C5.8,9 10.2,9 11.1,11.6 M5.7,5.8 L5.7,6.6 M10.3,5.8 L10.3,6.6", "M9,1.5 L3.5,9 L7.5,9 L6.8,14.5 L12.5,6.8 L8.5,6.8 Z", "M13.8,9.9 A6.3,6.3 0 1 1 6.3,2.1 A5,5 0 0 0 13.8,9.9 Z" };
         // heard: what was measured in each song, null when it cannot be played. handMood: where the user put a song, as bits in the order of Mood.Keys.
         readonly Dictionary<string, Mood.Heard> heard = new Dictionary<string, Mood.Heard>(StringComparer.OrdinalIgnoreCase); readonly Dictionary<string, int> handMood = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -146,7 +146,7 @@ namespace EqGon
             }
         }
         int MoodBits(Track t) { SortMoods(); int m; return moodOf.TryGetValue(t.Id, out m) ? m : 0; }
-        string MoodText(Track t) { int m = MoodBits(t); return m == 0 ? Lang.S("chưa xếp") : string.Join(", ", MoodNames.Where((n, i) => (m >> i & 1) == 1)); }
+        string MoodText(Track t) { int m = MoodBits(t); return m == 0 ? Lang.S("chưa phân loại") : string.Join(", ", MoodNames.Where((n, i) => (m >> i & 1) == 1)); }
         List<Track> InMood(string v) { int i = Array.IndexOf(Mood.Keys, v.Substring(v.IndexOf(':') + 1)); if (v.StartsWith("genre:")) { string g = v.Substring(6); return lib.All.Where(t => Mood.Genres(t).Contains(g)).ToList(); } return i < 0 ? new List<Track>() : lib.All.Where(t => (MoodBits(t) >> i & 1) == 1).ToList(); }
         static bool IsPool(string v) { return v.StartsWith("mood:") || v.StartsWith("genre:"); }
         static string PoolName(string v) { int i = Array.IndexOf(Mood.Keys, v.Substring(v.IndexOf(':') + 1)); return v.StartsWith("genre:") || i < 0 ? v.Substring(v.IndexOf(':') + 1) : MoodNames[i]; }
@@ -168,7 +168,7 @@ namespace EqGon
             }) { IsBackground = true, Priority = ThreadPriority.Lowest }.Start();
         }
         void HearTold() { moodStale = true; if (view == "moods" && songList.SelectedItems.Count == 0) Fill(Offset()); else if (music && view.StartsWith("mood:") && !hearing) Fill(Offset()); }
-        string HearText { get { return hearing ? Lang.S("Đang nghe thử kho nhạc để chia tâm trạng: ") + hearAt + "/" + hearAll + Lang.S(" bài. Bài chưa nghe tới tạm xếp theo thể loại, tên bài và ca sĩ.") : Lang.S("App tự đoán từ tiếng nhạc. Bài nào xếp sai thì nhấp phải vào bài để sửa."); } }
+        string HearText { get { return hearing ? Lang.S("Đang phân tích tâm trạng: ") + hearAt + "/" + hearAll + Lang.S(" bài. Bài chưa phân tích được xếp theo thể loại, tên và ca sĩ.") : Lang.S("Phân loại tự động theo âm thanh. Nhấp phải vào bài để sửa."); } }
 
         List<Line> MoodLines(Func<string, bool> has)
         {
@@ -180,12 +180,12 @@ namespace EqGon
         void PlayHere(List<Track> l, int at, string from) { PlayFrom(l, at); pool = IsPool(from) ? from : ""; KeepMusic(); }
         void MixFrom(string v)
         {
-            if (v.StartsWith("mood:")) HearMoods(); var l = Merge(SongsOf(v)); if (l.Count == 0) { note = hearing ? Lang.S("App đang nghe thử kho nhạc, đợi chút rồi chọn lại nhé.") : Lang.S("Chưa có bài nào thuộc loại này."); UpdateStatus(); return; }
-            SetShuffle(true); PlayHere(l, dice.Next(l.Count), v); note = Lang.S("Đang trộn: ") + (IsPool(v) ? PoolName(v) : Lang.S("cả kho nhạc")) + ", " + l.Count + Lang.S(" bài."); UpdateStatus(); ShowModes();
+            if (v.StartsWith("mood:")) HearMoods(); var l = Merge(SongsOf(v)); if (l.Count == 0) { note = hearing ? Lang.S("Đang phân tích thư viện. Hãy thử lại sau.") : Lang.S("Chưa có bài nào thuộc nhóm này."); UpdateStatus(); return; }
+            SetShuffle(true); PlayHere(l, dice.Next(l.Count), v); note = Lang.S("Đang trộn: ") + (IsPool(v) ? PoolName(v) : Lang.S("toàn bộ thư viện")) + ", " + l.Count + Lang.S(" bài."); UpdateStatus(); ShowModes();
         }
         ContextMenu MixMenu(Button at)
         {
-            var m = MenuAt(at, PlacementMode.Top); Add(m, Lang.S("Trộn cả kho nhạc"), delegate { MixFrom("songs"); }, shuffle && pool == ""); for (int i = 0; i < 4; i++) { string v = "mood:" + Mood.Keys[i]; Add(m, Lang.S("Trộn nhạc ") + MoodNames[i], delegate { MixFrom(v); }, shuffle && pool == v); }
+            var m = MenuAt(at, PlacementMode.Top); Add(m, Lang.S("Trộn toàn bộ thư viện"), delegate { MixFrom("songs"); }, shuffle && pool == ""); for (int i = 0; i < 4; i++) { string v = "mood:" + Mood.Keys[i]; Add(m, Lang.S("Trộn nhạc ") + MoodNames[i], delegate { MixFrom(v); }, shuffle && pool == v); }
             foreach (var g in lib.All.SelectMany(Mood.Genres).GroupBy(x => x).Where(g => g.Count() > 9).OrderByDescending(g => g.Count()).Take(8)) { string v = "genre:" + g.Key; Add(m, Lang.S("Trộn nhạc ") + g.Key, delegate { MixFrom(v); }, shuffle && pool == v); } if (!test) m.IsOpen = true; return m;
         }
 
@@ -193,7 +193,7 @@ namespace EqGon
         ContextMenu MoodMenu(List<Track> t)
         {
             var m = MenuAt(songList, PlacementMode.MousePoint); int now = MoodBits(t[0]); for (int i = 0; i < 4; i++) { int b = 1 << i; bool on = (now & b) != 0; Add(m, (on ? Lang.S("Bỏ khỏi ") : Lang.S("Xếp vào ")) + MoodNames[i], delegate { foreach (var x in t) handMood[x.Id] = on ? MoodBits(x) & ~b : MoodBits(x) | b; KeepHand(t); }, on); }
-            if (t.Any(x => handMood.ContainsKey(x.Id))) Add(m, Lang.S("Để app tự đoán lại"), delegate { foreach (var x in t) handMood.Remove(x.Id); KeepHand(t); }); if (!test) m.IsOpen = true; return m;
+            if (t.Any(x => handMood.ContainsKey(x.Id))) Add(m, Lang.S("Phân loại tự động"), delegate { foreach (var x in t) handMood.Remove(x.Id); KeepHand(t); }); if (!test) m.IsOpen = true; return m;
         }
         void KeepHand(List<Track> t) { moodStale = true; try { SafeFile.Write(HandFile, string.Join("", handMood.Select(x => x.Key + "\t" + x.Value + "\r\n"))); } catch (IOException) { } catch (UnauthorizedAccessException) { } note = (t.Count == 1 ? t[0].Title : t.Count + Lang.S(" bài")) + ": " + MoodText(t[0]) + "."; UpdateStatus(); if (view.StartsWith("mood")) Fill(Offset()); }
     }

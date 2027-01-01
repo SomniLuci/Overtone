@@ -116,6 +116,13 @@ namespace EqGon
             var b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgr32, null, p, w * 4); b.Freeze(); return b;
         }
 
+        // How light a picture is, patch by patch: 64 across, as many down as its shape asks for. 0 to 255.
+        public static double[,] Lights(BitmapSource s)
+        {
+            var f = new FormatConvertedBitmap(s, PixelFormats.Bgr32, null, 0); int w = f.PixelWidth, h = f.PixelHeight, nx = Math.Min(64, w), ny = Math.Max(1, Math.Min(h, (int)Math.Round(nx * (double)h / w))); var p = new byte[w * h * 4]; f.CopyPixels(p, w * 4, 0); var sum = new double[nx, ny]; var n = new int[nx, ny];
+            for (int y = 0; y < h; y++) { int j = (int)((long)y * ny / h); for (int x = 0; x < w; x++) { int i = (int)((long)x * nx / w), q = (y * w + x) * 4; sum[i, j] += p[q] * 0.11 + p[q + 1] * 0.59 + p[q + 2] * 0.3; n[i, j]++; } }
+            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) sum[i, j] /= Math.Max(1, n[i, j]); return sum;
+        }
         public static Color Mean(BitmapSource s) { var f = new FormatConvertedBitmap(s, PixelFormats.Bgr32, null, 0); int w = f.PixelWidth, h = f.PixelHeight; var p = new byte[w * h * 4]; f.CopyPixels(p, w * 4, 0); double r = 0, g = 0, b = 0; for (int i = 0; i < p.Length; i += 4) { b += p[i]; g += p[i + 1]; r += p[i + 2]; } double n = p.Length / 4; return Color.FromRgb((byte)(r / n), (byte)(g / n), (byte)(b / n)); }
 
         // Running average of 2R+1 pixels along each of `lines` lines.

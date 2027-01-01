@@ -93,7 +93,7 @@ namespace EqGon
                     f.Position = 16; while (Fill(f, h, 12) == 12)
                     {
                         id = Encoding.ASCII.GetString(h, 0, 4); long n = Big(h, 4, 8), p = f.Position;
-                        if (id == "PROP") { f.Position = p + 4; while (f.Position < p + n && Fill(f, h, 12) == 12) { string q = Encoding.ASCII.GetString(h, 0, 4); long m = Big(h, 4, 8), z = f.Position; Fill(f, h, (int)Math.Min(4, m)); if (q == "FS  ") rate = (int)Big(h, 0, 4); else if (q == "CHNL") Channels = (int)Big(h, 0, 2); else if (q == "CMPR" && Encoding.ASCII.GetString(h, 0, 4) != "DSD ") throw new NotSupportedException(Lang.S("DSD nén (DST) chưa đọc được")); f.Position = z + m + (m & 1); } }
+                        if (id == "PROP") { f.Position = p + 4; while (f.Position < p + n && Fill(f, h, 12) == 12) { string q = Encoding.ASCII.GetString(h, 0, 4); long m = Big(h, 4, 8), z = f.Position; Fill(f, h, (int)Math.Min(4, m)); if (q == "FS  ") rate = (int)Big(h, 0, 4); else if (q == "CHNL") Channels = (int)Big(h, 0, 2); else if (q == "CMPR" && Encoding.ASCII.GetString(h, 0, 4) != "DSD ") throw new NotSupportedException(Lang.S("Chưa hỗ trợ DSD nén (DST)")); f.Position = z + m + (m & 1); } }
                         else if (id == "DSD ") { start = p; bytes = n / Math.Max(1, Channels); break; }
                         f.Position = p + n + (n & 1);
                     }
@@ -156,7 +156,7 @@ namespace EqGon
         {
             for (int k = 0; k < 200; k++)
             {
-                int s, flags; long time; ISample x; int e = r.ReadSample(First, 0, out s, out flags, out time, out x); if (e < 0) throw new IOException(Lang.S("Không đọc tiếp được file")); if (x == null) { if ((flags & 2) != 0) return false; continue; }
+                int s, flags; long time; ISample x; int e = r.ReadSample(First, 0, out s, out flags, out time, out x); if (e < 0) throw new IOException(Lang.S("File bị lỗi giữa chừng")); if (x == null) { if ((flags & 2) != 0) return false; continue; }
                 IBuffer b; x.ConvertToContiguousBuffer(out b); IntPtr p; int max, n; b.Lock(out p, out max, out n); int w = bits / 8, m = n / w; if (left.Length < m) left = new float[m];
                 if (real) Marshal.Copy(p, left, 0, m); else { if (raw.Length < n) raw = new byte[n]; Marshal.Copy(p, raw, 0, n); for (int i = 0, q = 0; i < m; i++, q += w) left[i] = w == 2 ? BitConverter.ToInt16(raw, q) / 32768f : w == 3 ? ((raw[q] << 8 | raw[q + 1] << 16 | raw[q + 2] << 24) >> 8) / 8388608f : BitConverter.ToInt32(raw, q) / 2147483648f; }
                 b.Unlock(); Marshal.ReleaseComObject(b); Marshal.ReleaseComObject(x); have = m; at = 0;
@@ -232,9 +232,9 @@ namespace EqGon
         {
             CloseDevice(); rate = r; ch = c; written = 0; marks.Clear(); tried = direct; refused = null; tapStep = Math.Max(1, (int)Math.Round(r / 48000.0)); tapSum = 0;
             if (silent) { if (tried) { string no = Refuse == null ? null : Refuse(r); if (no != null) refused = no; else { line = new Exact(r, c, c, Shape[0], Shape[1], false); going = Kind(line); } } size = line != null ? r / 4 : r; fakeFrom = 0; fake.Reset(); open = true; return; }
-            IDevice d; if (((IDevices)(object)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d) != 0) throw new IOException(Lang.S("Không thấy thiết bị phát tiếng")); d.GetId(out device); if (tried) { string why; if (GoStraight(d, r, c, out why)) { open = true; return; } refused = why; } object o; var g = typeof(IClient).GUID; d.Activate(ref g, 23, IntPtr.Zero, out o); client = (IClient)o;
+            IDevice d; if (((IDevices)(object)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d) != 0) throw new IOException(Lang.S("Không có thiết bị phát")); d.GetId(out device); if (tried) { string why; if (GoStraight(d, r, c, out why)) { open = true; return; } refused = why; } object o; var g = typeof(IClient).GUID; d.Activate(ref g, 23, IntPtr.Zero, out o); client = (IClient)o;
             var f = new byte[40]; Action<int, int, int> put = (at, v, n) => Buffer.BlockCopy(BitConverter.GetBytes(v), 0, f, at, n); put(0, 0xFFFE, 2); put(2, c, 2); put(4, r, 4); put(8, r * c * 4, 4); put(12, c * 4, 2); put(14, 32, 2); put(16, 22, 2); put(18, 32, 2); put(20, c == 1 ? 4 : c == 2 ? 3 : c == 4 ? 0x33 : c == 6 ? 0x3F : c == 8 ? 0x63F : (1 << c) - 1, 4); new Guid("00000003-0000-0010-8000-00AA00389B71").ToByteArray().CopyTo(f, 24);
-            var p = Marshal.AllocHGlobal(40); try { Marshal.Copy(f, 0, p, 40); int e = client.Initialize(0, 0x88000000, 10000000, 0, p, IntPtr.Zero); if (e < 0) throw new IOException(Lang.S("Thiết bị không nhận (") + e.ToString("X8") + Lang.S("). Có app khác đang chiếm riêng nó không?")); } finally { Marshal.FreeHGlobal(p); } // Windows converts to the rate of the device
+            var p = Marshal.AllocHGlobal(40); try { Marshal.Copy(f, 0, p, 40); int e = client.Initialize(0, 0x88000000, 10000000, 0, p, IntPtr.Zero); if (e < 0) throw new IOException(Lang.S("Thiết bị không nhận (") + e.ToString("X8") + Lang.S("). App khác có thể đang giữ riêng thiết bị.")); } finally { Marshal.FreeHGlobal(p); } // Windows converts to the rate of the device
             client.GetBufferSize(out size); g = typeof(IRender).GUID; client.GetService(ref g, out o); render = (IRender)o; g = typeof(IVolume).GUID; client.GetService(ref g, out o); vol = (IVolume)o; heardVol = -1; open = true;
         }
 
@@ -254,7 +254,7 @@ namespace EqGon
             {
                 foreach (int many in c == 1 ? new[] { 2, 1 } : new[] { c }) foreach (var way in Ways)
                 {
-                    Marshal.Copy(Wave(r, many, way[0], way[1], way[2] == 1), 0, p, 40); e = k.IsFormatSupported(1, p, IntPtr.Zero); if (e == Forbidden) { why = Lang.S("Windows đang chặn quyền dùng riêng thiết bị này"); return false; } if (e != 0) continue;
+                    Marshal.Copy(Wave(r, many, way[0], way[1], way[2] == 1), 0, p, 40); e = k.IsFormatSupported(1, p, IntPtr.Zero); if (e == Forbidden) { why = Lang.S("Windows chặn quyền Exclusive của thiết bị này"); return false; } if (e != 0) continue;
                     fits = true; long usual, least; if (k.GetDevicePeriod(out usual, out least) < 0) usual = 100000;
                     foreach (long len in new long[] { 2500000, 1000000, usual * 2 })
                     {
@@ -266,9 +266,9 @@ namespace EqGon
                         if (e < 0) { if (e == Busy) break; continue; }
                         object o; var g = typeof(IRender).GUID; k.GetBufferSize(out size); k.GetService(ref g, out o); render = (IRender)o; client = k; k = null; line = new Exact(r, c, many, way[0], way[1], way[2] == 1); going = Kind(line); return true;
                     }
-                    if (e == Busy) { why = Lang.S("app khác đang giữ riêng thiết bị"); return false; }
+                    if (e == Busy) { why = Lang.S("app khác đang giữ thiết bị"); return false; }
                 }
-                why = fits ? Lang.S("thiết bị báo lỗi ") + e.ToString("X8") : Lang.S("DAC không nhận ") + (r / 1000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " kHz"; return false;
+                why = fits ? Lang.S("thiết bị báo lỗi ") + e.ToString("X8") : Lang.S("DAC không hỗ trợ ") + (r / 1000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " kHz"; return false;
             }
             finally { Marshal.FreeHGlobal(p); if (k != null) Marshal.ReleaseComObject(k); }
         }
@@ -308,7 +308,7 @@ namespace EqGon
         void Empty() { marks.Clear(); if (!open) return; Run(false); if (silent) { fakeFrom = written; fake.Reset(); } else client.Reset(); if (!silent) written = 0; }
 
         void Drop(ref Source s) { if (s != null) try { s.Dispose(); } catch (Exception) { } s = null; }
-        void Fail(Track t, Exception e, bool file = true) { if (Failed != null) Failed(t, e is FileNotFoundException || e is DirectoryNotFoundException ? Lang.S("File không còn ở chỗ cũ") : file && (e is NotSupportedException || e is COMException) ? Lang.S("Windows không đọc được kiểu file này") : e.Message.TrimEnd('.'), file); }
+        void Fail(Track t, Exception e, bool file = true) { if (Failed != null) Failed(t, e is FileNotFoundException || e is DirectoryNotFoundException ? Lang.S("File không còn ở vị trí cũ") : file && (e is NotSupportedException || e is COMException) ? Lang.S("Windows không hỗ trợ định dạng này") : e.Message.TrimEnd('.'), file); }
 
         // Opens what comes after the file read last. Files that cannot be read are passed over.
         void Fetch() { asked = true; if (Next == null || marks.Count == 0) return; var last = marks[marks.Count - 1].Value.Key; for (int k = 0; k < 20 && after == null; k++) { afterTrack = Next(last); if (afterTrack == null) return; try { after = Source.Open(afterTrack); } catch (Exception e) { Fail(afterTrack, e); last = afterTrack; } } }

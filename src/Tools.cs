@@ -62,7 +62,7 @@ namespace EqGon
         // Chat apps may join the lines or add words around them. Throws FormatException when there is no EQ in it.
         public static Preset Read(string s)
         {
-            if (s == null || s.Length > 20000) throw new FormatException(Lang.S("Không thấy EQ nào trong chữ vừa chép."));
+            if (s == null || s.Length > 20000) throw new FormatException(Lang.S("Nội dung sao chép không có EQ."));
             s = Regex.Replace(s, @"\s*(?=(Preamp:|Filter\s*\d*:))", "\n", RegexOptions.IgnoreCase); var m = Regex.Match(s, @"^\s*EQ:[ \t]*([^\r\n]+)", RegexOptions.Multiline | RegexOptions.IgnoreCase);
             string n = m.Success ? Store.CleanName(m.Groups[1].Value) : ""; if (n.Length > 80) n = n.Substring(0, 80).Trim();
             return Preset.FromText(n == "" ? Lang.S("EQ dán vào") : n, s);
@@ -149,7 +149,7 @@ namespace EqGon
             var me = Thread.CurrentThread; var buf = new short[Frames * 2]; int size = Marshal.SizeOf(typeof(Header)), flags = (int)Marshal.OffsetOf(typeof(Header), "Flags"), bytes = buf.Length * 2;
             if (silent) { while (worker == me) { if (!Fill(buf, false)) break; Thread.Sleep(25); } if (worker == me) worker = null; return; }
             var fmt = new Format { Tag = 1, Channels = 2, Rate = (int)Rate, Bytes = (int)Rate * 4, Align = 4, Bits = 16 }; IntPtr h;
-            if (waveOutOpen(out h, -1, ref fmt, IntPtr.Zero, IntPtr.Zero, 0) != 0) { Failed = Lang.S("Không phát được tiếng, chắc app nhạc đang giữ riêng thiết bị (Exclusive/ASIO). Tắt nhạc rồi thử lại."); if (worker == me) worker = null; return; }
+            if (waveOutOpen(out h, -1, ref fmt, IntPtr.Zero, IntPtr.Zero, 0) != 0) { Failed = Lang.S("Không phát được. App khác có thể đang giữ riêng thiết bị (Exclusive/ASIO)."); if (worker == me) worker = null; return; }
             var head = new IntPtr[Count]; var data = new IntPtr[Count];
             try
             {
@@ -161,10 +161,10 @@ namespace EqGon
                 int k = 0, tail = -1; // tail: silent pieces still to send after stopping, so the end fades out
                 while (tail != 0)
                 {
-                    int waited = 0; while ((Marshal.ReadInt32(head[k], flags) & 1) == 0 && waited++ < 400) Thread.Sleep(3); if (waited >= 400) { Failed = Lang.S("Thiết bị âm thanh không nhận tiếng nữa."); break; }
+                    int waited = 0; while ((Marshal.ReadInt32(head[k], flags) & 1) == 0 && waited++ < 400) Thread.Sleep(3); if (waited >= 400) { Failed = Lang.S("Thiết bị âm thanh ngừng nhận tín hiệu."); break; }
                     if (tail < 0 && worker != me) tail = 3; bool more = Fill(buf, tail > 0); if (tail > 0) tail--; else if (!more) tail = 3;
                     Marshal.Copy(buf, 0, data[k], buf.Length); Marshal.WriteInt32(head[k], flags, Marshal.ReadInt32(head[k], flags) & ~1);
-                    if (waveOutWrite(h, head[k], size) != 0) { Failed = Lang.S("Thiết bị âm thanh vừa bị ngắt."); break; } k = (k + 1) % Count;
+                    if (waveOutWrite(h, head[k], size) != 0) { Failed = Lang.S("Thiết bị âm thanh đã ngắt kết nối."); break; } k = (k + 1) % Count;
                 }
                 if (Failed == null) Thread.Sleep(110); // let the fade play
             }

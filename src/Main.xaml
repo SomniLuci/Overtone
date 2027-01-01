@@ -92,7 +92,7 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="b" CornerRadius="6" Padding="16,5" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter/></Border>
+          <Border x:Name="b" CornerRadius="6" Padding="16,5" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter HorizontalAlignment="Center"/></Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
@@ -184,8 +184,8 @@
     <Style TargetType="MenuItem">
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="b" CornerRadius="5" Padding="12,7" Background="Transparent"><ContentPresenter ContentSource="Header"/></Border>
-          <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Pick}"/></Trigger></ControlTemplate.Triggers>
+          <Border x:Name="b" CornerRadius="7" Padding="12,7" Background="Transparent"><ContentPresenter ContentSource="Header"/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource IcePick}"/></Trigger></ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value></Setter>
     </Style>
@@ -345,7 +345,7 @@
       <!-- Presets -->
       <Border x:Name="ListPanel" Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource Panel}" Padding="12,14,8,12">
         <DockPanel Margin="0,46,0,0">
-          <Button x:Name="Phone" DockPanel.Dock="Top" Margin="0,0,4,8" ToolTip="Chọn tai nghe để chỉ hiện EQ của tai đó"><StackPanel Orientation="Horizontal"><Grid Width="18" Height="16" Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="M2.6,10.5 L2.6,8 A6.4,6.4 0 0 1 15.4,8 L15.4,10.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Rectangle Width="4" Height="6.4" RadiusX="1.7" RadiusY="1.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="1.6,0,0,0.6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/><Rectangle Width="4" Height="6.4" RadiusX="1.7" RadiusY="1.7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1.6,0.6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></Grid><TextBlock x:Name="PhoneName" VerticalAlignment="Center" MaxWidth="190" TextTrimming="CharacterEllipsis"/><TextBlock Text="▾" Margin="10,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button x:Name="Phone" DockPanel.Dock="Top" Margin="0,0,4,8" ToolTip="Lọc EQ theo tai nghe"><StackPanel Orientation="Horizontal"><Grid Width="18" Height="16" Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="M2.6,10.5 L2.6,8 A6.4,6.4 0 0 1 15.4,8 L15.4,10.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Rectangle Width="4" Height="6.4" RadiusX="1.7" RadiusY="1.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="1.6,0,0,0.6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/><Rectangle Width="4" Height="6.4" RadiusX="1.7" RadiusY="1.7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1.6,0.6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></Grid><TextBlock x:Name="PhoneName" VerticalAlignment="Center" MaxWidth="190" TextTrimming="CharacterEllipsis"/><TextBlock Text="▾" Margin="10,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
           <Grid DockPanel.Dock="Top" Margin="0,0,4,10">
             <TextBox x:Name="Search" Padding="8,7"/>
             <TextBlock x:Name="SearchHint" Text="Tìm preset" Foreground="{DynamicResource Dim}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -390,11 +390,11 @@
           <Button x:Name="ToggleList" DockPanel.Dock="Left" Style="{StaticResource Flat}" Padding="7" Margin="-8,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="Ẩn hiện danh sách EQ">
             <Path Data="M3.5,1 L16.5,1 C18,1 19,2 19,3.5 L19,12.5 C19,14 18,15 16.5,15 L3.5,15 C2,15 1,14 1,12.5 L1,3.5 C1,2 2,1 3.5,1 Z M6,4.5 L6,11.5" Stroke="{DynamicResource Soft}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/>
           </Button>
-          <Button x:Name="MusicIcon" DockPanel.Dock="Left" Style="{StaticResource Flat}" Padding="7" Margin="-6,0,8,0" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Qua bên Nhạc" AutomationProperties.Name="Nhạc"><Path Data="M5.5,12.5 L5.5,3 L13.5,1.5 L13.5,11 M5.5,12.5 A2,2 0 1 1 5.49,12.4 M13.5,11 A2,2 0 1 1 13.49,10.9" Stroke="{DynamicResource Soft}" StrokeThickness="1.6" StrokeLineJoin="Round" Width="16" Height="16"/></Button>
-          <StackPanel>
+          <Button x:Name="MusicIcon" DockPanel.Dock="Left" Style="{StaticResource Flat}" Padding="7" Margin="-6,0,8,0" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Mở phần Nhạc" AutomationProperties.Name="Nhạc"><Path Data="M5.5,12.5 L5.5,3 L13.5,1.5 L13.5,11 M5.5,12.5 A2,2 0 1 1 5.49,12.4 M13.5,11 A2,2 0 1 1 13.49,10.9" Stroke="{DynamicResource Soft}" StrokeThickness="1.6" StrokeLineJoin="Round" Width="16" Height="16"/></Button>
+          <Grid MinHeight="47"><StackPanel VerticalAlignment="Center">
             <TextBlock x:Name="Title" FontSize="21" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             <TextBlock x:Name="Status" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-          </StackPanel>
+          </StackPanel></Grid>
         </DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
         <Border x:Name="ViewGroup" DockPanel.Dock="Right" Margin="6,0,-6,0"><StackPanel Orientation="Horizontal">
@@ -403,11 +403,11 @@
           <Button x:Name="Panels" Style="{StaticResource Flat}" Padding="7" AutomationProperties.Name="Ẩn hiện tất cả"><Path Data="M3.5,1 L16.5,1 C18,1 19,2 19,3.5 L19,12.5 C19,14 18,15 16.5,15 L3.5,15 C2,15 1,14 1,12.5 L1,3.5 C1,2 2,1 3.5,1 Z" Stroke="{DynamicResource Soft}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/></Button>
           <Button x:Name="Full" Style="{StaticResource Flat}" Padding="7" AutomationProperties.Name="Toàn màn hình"><Path Data="M2,5.5 L2,1.5 L6.5,1.5 M13.5,1.5 L18,1.5 L18,5.5 M18,10.5 L18,14.5 L13.5,14.5 M6.5,14.5 L2,14.5 L2,10.5" Stroke="{DynamicResource Soft}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="16"/></Button>
         </StackPanel></Border>
-        <Button x:Name="Compare" DockPanel.Dock="Right" Content="So A/B" ToolTip="So EQ đang nghe với một EQ khác, tự cân cho to bằng nhau"/>
+        <Button x:Name="Compare" DockPanel.Dock="Right" Content="So A/B" ToolTip="So với EQ khác ở cùng độ to"/>
         <Border x:Name="TabPanel" DockPanel.Dock="Left" Background="{DynamicResource Panel}" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
           <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="TabEq" Content="EQ" ToolTip="Đường EQ đang chỉnh"/>
-            <RadioButton x:Name="TabAfter" Content="Sau EQ" ToolTip="Tiếng của tai nghe sau khi cộng EQ, đặt trong vùng chuẩn"/>
+            <RadioButton x:Name="TabEq" Content="EQ" ToolTip="Đường EQ hiện tại"/>
+            <RadioButton x:Name="TabAfter" Content="Sau EQ" ToolTip="Đáp tuyến tai nghe sau EQ, so với vùng chuẩn"/>
           </StackPanel>
         </Border>
         <Border x:Name="ToolGroup" DockPanel.Dock="Left" Margin="8,0,0,0"><StackPanel Orientation="Horizontal"><Button x:Name="PullIn" Padding="11,7" AutomationProperties.Name="Kéo vào vùng"><Grid Width="22" Height="18"><Path Data="M1,5.5 C6,0.5 12,8 21,2.5 L21,12.5 C12,18 6,10.5 1,15.5 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.28"/><Path Data="M1,10.5 C6,5.5 12,13 21,7.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Grid></Button>
@@ -423,9 +423,9 @@
               <RadioButton x:Name="PlayB" Grid.Column="2" Style="{StaticResource Side}" BorderBrush="#FB923C"><TextBlock x:Name="NameB" TextTrimming="CharacterEllipsis"/></RadioButton>
             </Grid>
             <DockPanel Margin="6,8,0,0">
-              <Button x:Name="CompareUse" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="13,6" Content="Dùng bản này" ToolTip="Kết thúc và giữ bản đang nghe"/>
-              <Button x:Name="CompareStop" DockPanel.Dock="Right" Content="Thôi" Margin="8,0,6,0" ToolTip="Kết thúc và quay về bản A"/>
-              <Button x:Name="Blind" DockPanel.Dock="Left" Content="So mù" Margin="-6,0,8,0" ToolTip="Giấu tên và tráo hai bản 8 lượt, xem bạn thích bản nào thật"/>
+              <Button x:Name="CompareUse" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="13,6" Content="Dùng bản này" ToolTip="Kết thúc, giữ bản đang nghe"/>
+              <Button x:Name="CompareStop" DockPanel.Dock="Right" Content="Hủy" Margin="8,0,6,0" ToolTip="Kết thúc, về bản A"/>
+              <Button x:Name="Blind" DockPanel.Dock="Left" Content="So mù" Margin="-6,0,8,0" ToolTip="Ẩn tên và tráo hai bản trong 8 lượt"/>
               <TextBlock x:Name="CompareText" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
             </DockPanel>
           </StackPanel>
@@ -433,16 +433,16 @@
         <Border x:Name="ProbeBar" DockPanel.Dock="Top" Background="{DynamicResource Panel}" CornerRadius="10" Padding="12,10" Margin="0,0,0,8" Visibility="Collapsed">
           <StackPanel>
             <DockPanel>
-              <Button x:Name="ProbeSweep" DockPanel.Dock="Left" MinWidth="64" Content="Quét" ToolTip="Phát tiếng cao dần từ 3 tới 12 kHz trong 20 giây"/>
+              <Button x:Name="ProbeSweep" DockPanel.Dock="Left" MinWidth="64" Content="Quét" ToolTip="Phát tiếng quét từ 3 tới 12 kHz trong 20 giây"/>
               <TextBlock x:Name="ProbeHz" DockPanel.Dock="Right" Width="62" TextAlignment="Right" Text="3.0 kHz" VerticalAlignment="Center"/>
-              <Slider x:Name="ProbeFreq" Minimum="0" Maximum="1" Margin="12,0,0,0" VerticalAlignment="Center" IsMoveToPointEnabled="True" ToolTip="Kéo để dừng ở một tần số và nghe kỹ" AutomationProperties.Name="Tần số tiếng thử"/>
+              <Slider x:Name="ProbeFreq" Minimum="0" Maximum="1" Margin="12,0,0,0" VerticalAlignment="Center" IsMoveToPointEnabled="True" ToolTip="Kéo để giữ ở một tần số" AutomationProperties.Name="Tần số tiếng thử"/>
             </DockPanel>
             <DockPanel Margin="0,10,0,0">
-              <Button x:Name="ProbeDone" DockPanel.Dock="Right" Content="Xong" Margin="6,0,0,0" ToolTip="Giữ các chỗ đã hạ, chưa lưu vào preset"/>
-              <Button x:Name="ProbeDrop" DockPanel.Dock="Right" Content="Bỏ hết" Margin="10,0,0,0" ToolTip="Về lại EQ trước khi dò"/>
-              <Slider x:Name="ProbeLevel" DockPanel.Dock="Right" Minimum="-54" Maximum="-24" Width="90" VerticalAlignment="Center" ToolTip="Tiếng thử to hay nhỏ" AutomationProperties.Name="Độ to tiếng thử"/>
-              <TextBlock DockPanel.Dock="Right" Text="To nhỏ" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="10,0,6,0"/>
-              <Button x:Name="ProbeMark" DockPanel.Dock="Left" Style="{StaticResource Primary}" Content="Chỗ này chói" HorizontalAlignment="Left"/>
+              <Button x:Name="ProbeDone" DockPanel.Dock="Right" Content="Xong" Margin="6,0,0,0" ToolTip="Giữ các điểm đã hạ, chưa lưu preset"/>
+              <Button x:Name="ProbeDrop" DockPanel.Dock="Right" Content="Bỏ hết" Margin="10,0,0,0" ToolTip="Khôi phục EQ trước khi dò"/>
+              <Slider x:Name="ProbeLevel" DockPanel.Dock="Right" Minimum="-54" Maximum="-24" Width="90" VerticalAlignment="Center" ToolTip="Âm lượng tiếng thử" AutomationProperties.Name="Độ to tiếng thử"/>
+              <TextBlock DockPanel.Dock="Right" Text="Âm lượng" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="10,0,6,0"/>
+              <Button x:Name="ProbeMark" DockPanel.Dock="Left" Style="{StaticResource Primary}" Content="Chói tại đây" HorizontalAlignment="Left"/>
             </DockPanel>
             <TextBlock x:Name="ProbeText" Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
             <WrapPanel x:Name="ProbeMarks"/>
@@ -477,7 +477,7 @@
           <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12">
             <Button x:Name="SongBack" DockPanel.Dock="Left" Padding="12,8" Margin="0,0,14,0" VerticalAlignment="Center" ToolTip="Quay lại" AutomationProperties.Name="Quay lại"><Path Data="M14,7 L2,7 M7,2 L2,7 L7,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="14"/></Button>
             <Border x:Name="SongArt" DockPanel.Dock="Left" Width="128" Height="128" CornerRadius="12" Margin="0,0,18,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"><StackPanel x:Name="CardTools" Orientation="Horizontal" Margin="0,0,12,0" Visibility="Collapsed"><Path Data="M1,1 L6,1 L6,6 L1,6 Z M8.5,1 L13.5,1 L13.5,6 L8.5,6 Z M1,8.5 L6,8.5 L6,13.5 L1,13.5 Z M8.5,8.5 L13.5,8.5 L13.5,13.5 L8.5,13.5 Z" Stroke="{DynamicResource Soft}" StrokeThickness="1.2" Width="15" Height="15" VerticalAlignment="Center"/><Slider x:Name="CardSize" Style="{StaticResource SeekBar}" Foreground="{DynamicResource Accent}" Width="112" Minimum="130" Maximum="400" SmallChange="20" LargeChange="40" IsMoveToPointEnabled="True" Focusable="False" Cursor="Hand" ToolTip="Cỡ bìa album. Giữ Ctrl rồi lăn chuột cũng được." AutomationProperties.Name="Cỡ bìa album"/></StackPanel><Button x:Name="SongSort" Margin="0,0,6,0" AutomationProperties.Name="Sắp xếp"><Grid Width="18"><TextBlock Text=" "/><Path x:Name="SortMark" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Button><Button x:Name="SongPlay" Style="{StaticResource Primary}" Content="Phát" Margin="0,0,6,0"/><Button x:Name="SongMix" Content="Trộn bài" Margin="0,0,6,0"/><Button x:Name="SongClean" Content="Dọn bản thừa" Margin="0,0,6,0" Visibility="Collapsed" ToolTip="Giữ bản tốt nhất, mấy bản còn lại vào Thùng rác. App hỏi lại trước khi làm."/><Button x:Name="SongMore" ToolTip="Nhập playlist, hẹn giờ tắt nhạc"><Grid Width="18"><TextBlock Text=" "/><Path Data="M2,2 L2,2.01 M9,2 L9,2.01 M16,2 L16,2.01" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Button></StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"><StackPanel x:Name="CardTools" Orientation="Horizontal" Margin="0,0,12,0" Visibility="Collapsed"><Path Data="M1,1 L6,1 L6,6 L1,6 Z M8.5,1 L13.5,1 L13.5,6 L8.5,6 Z M1,8.5 L6,8.5 L6,13.5 L1,13.5 Z M8.5,8.5 L13.5,8.5 L13.5,13.5 L8.5,13.5 Z" Stroke="{DynamicResource Soft}" StrokeThickness="1.2" Width="15" Height="15" VerticalAlignment="Center"/><Slider x:Name="CardSize" Style="{StaticResource SeekBar}" Foreground="{DynamicResource Accent}" Width="112" Minimum="130" Maximum="400" SmallChange="20" LargeChange="40" IsMoveToPointEnabled="True" Focusable="False" Cursor="Hand" ToolTip="Cỡ bìa album (Ctrl + lăn chuột)" AutomationProperties.Name="Cỡ bìa album"/></StackPanel><Button x:Name="SongSort" Margin="0,0,6,0" AutomationProperties.Name="Sắp xếp"><Grid Width="18"><TextBlock Text=" "/><Path x:Name="SortMark" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Button><Button x:Name="SongPlay" Style="{StaticResource Primary}" Content="Phát" Margin="0,0,6,0"/><Button x:Name="SongMix" Content="Trộn bài" Margin="0,0,6,0"/><Button x:Name="SongClean" Content="Dọn bản thừa" Margin="0,0,6,0" Visibility="Collapsed" ToolTip="Giữ bản tốt nhất, chuyển các bản còn lại vào Thùng rác. Có bước xác nhận."/><Button x:Name="SongMore" ToolTip="Nhập playlist, hẹn giờ tắt nhạc"><Grid Width="18"><TextBlock Text=" "/><Path Data="M2,2 L2,2.01 M9,2 L9,2.01 M16,2 L16,2.01" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Button></StackPanel>
             <StackPanel VerticalAlignment="Center"><TextBlock x:Name="SongHead" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="SongSub" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/></StackPanel>
           </DockPanel>
           <Grid x:Name="Columns" DockPanel.Dock="Top" Margin="8,0,26,4">
@@ -488,7 +488,7 @@
           <Grid>
             <ListBox x:Name="Songs" Foreground="{DynamicResource Ink}" Background="Transparent" BorderThickness="0" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"/>
             <TextBlock x:Name="NoSongs" Foreground="{DynamicResource Soft}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" Visibility="Collapsed"/>
-            <StackPanel x:Name="NoFolder" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"><TextBlock Text="Nhạc của bạn nằm ở đâu?" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/><TextBlock Text="App chỉ đọc file, không sửa, không dời gì hết." Foreground="{DynamicResource Soft}" HorizontalAlignment="Center" Margin="0,6,0,18"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button x:Name="FirstFound" Style="{StaticResource Primary}" Margin="0,0,8,0"/><Button x:Name="FirstFolder" Content="Chọn thư mục"/></StackPanel></StackPanel>
+            <StackPanel x:Name="NoFolder" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"><TextBlock Text="Thêm thư mục nhạc" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/><TextBlock Text="App chỉ đọc, không sửa hay di chuyển file." Foreground="{DynamicResource Soft}" HorizontalAlignment="Center" Margin="0,6,0,18"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button x:Name="FirstFound" Style="{StaticResource Primary}" Margin="0,0,8,0"/><Button x:Name="FirstFolder" Content="Chọn thư mục"/></StackPanel></StackPanel>
           </Grid>
         </DockPanel>
         <Border x:Name="MusicBar" Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Panel}" Padding="14,10,16,10">
@@ -504,7 +504,7 @@
                 <Path Data="M1,5 L4,5 L8,1.5 L8,12.5 L4,9 L1,9 Z M10.5,4.5 C12,6 12,8 10.5,9.5" Stroke="{DynamicResource Dim}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 <Slider x:Name="Volume" Style="{StaticResource SeekBar}" Foreground="{DynamicResource Accent}" Width="112" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1" IsMoveToPointEnabled="True" Focusable="False" Cursor="Hand" AutomationProperties.Name="Âm lượng"/>
               </StackPanel>
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0"><Button x:Name="MusicStraight" Style="{StaticResource Flat}" FontSize="12" Foreground="{DynamicResource Dim}"/><Button x:Name="MusicEq" Style="{StaticResource Flat}" FontSize="12" Foreground="{DynamicResource Dim}" MaxWidth="300" ToolTip="Bật tắt hoặc đổi EQ"/><Button x:Name="MusicGaze" Style="{StaticResource Flat}" FontSize="12" Foreground="{DynamicResource Dim}" Content="Ngắm bìa"/></StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0"><Button x:Name="MusicStraight" Style="{StaticResource Flat}" FontSize="12" Foreground="{DynamicResource Dim}"/><Button x:Name="MusicEq" Style="{StaticResource Flat}" FontSize="12" Foreground="{DynamicResource Dim}" MaxWidth="300" ToolTip="Bật, tắt hoặc đổi EQ"/><Button x:Name="MusicGaze" Style="{StaticResource Flat}" FontSize="12" Foreground="{DynamicResource Dim}" Content="Ngắm bìa"/></StackPanel>
             </StackPanel>
             <TextBlock x:Name="MusicNote" DockPanel.Dock="Bottom" Foreground="{DynamicResource Warn}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="4,2,0,0"/>
             <Border x:Name="MusicMedia" VerticalAlignment="Center"/>
@@ -517,7 +517,7 @@
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="4,0,4,8">
             <Button x:Name="AddBand" DockPanel.Dock="Right" Content="Thêm band"/>
-            <Button x:Name="Flatten" DockPanel.Dock="Right" Content="Flatten" Margin="0,0,6,0" ToolTip="Đưa mọi band về 0 dB, giữ nguyên các chấm. Hoàn tác được."/>
+            <Button x:Name="Flatten" DockPanel.Dock="Right" Content="Flatten" Margin="0,0,6,0" ToolTip="Đưa mọi band về 0 dB, giữ nguyên tần số và Q. Có thể hoàn tác."/>
             <TextBlock x:Name="BandTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
           </DockPanel>
           <Grid DockPanel.Dock="Top" Margin="6,0,12,4">
@@ -574,32 +574,32 @@
           </StackPanel>
           <Button x:Name="Power" Grid.Row="1" Grid.Column="3" Margin="24,0,0,0" MinWidth="104" VerticalAlignment="Center" ToolTip="Tắt EQ để so sánh"/>
           <DockPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="0,10,0,-3">
-            <Button x:Name="Reset" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="Reset" FontSize="12" Foreground="{DynamicResource Dim}" ToolTip="Đưa mọi cài đặt về mặc định, không xóa preset"/>
+            <Button x:Name="Reset" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="Reset" FontSize="12" Foreground="{DynamicResource Dim}" ToolTip="Khôi phục cài đặt mặc định, giữ nguyên preset"/>
             <WrapPanel VerticalAlignment="Center">
-              <CheckBox x:Name="AntiClip" Content="Chống clip" ToolTip="Tự hạ preamp khi tiếng quá mức. Bỏ tick thì bài to có thể bị rè." Margin="0,2,14,2"/>
-              <CheckBox x:Name="KeepLevel" Content="Giữ âm lượng" Margin="0,2,14,2" ToolTip="Tắt EQ vẫn giữ preamp nên tiếng không vọt. Bỏ tick thì tắt EQ sẽ to lên."/>
-              <Button x:Name="Probe" Style="{StaticResource Flat}" Content="Dò treble" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Phát tiếng quét 3 tới 12 kHz, nghe chỗ nào chói thì bấm để hạ đúng chỗ đó theo tai bạn"/>
-              <Button x:Name="Aim" Style="{StaticResource Flat}" Content="Target" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Vẽ một đường target lên đồ thị để chỉnh theo. Mỗi target ghi rõ máy đo, và được so với số đo tai của bạn trên đúng loại máy đó."/>
-              <Button x:Name="Match" Style="{StaticResource Flat}" Content="Mức khớp" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" Visibility="Collapsed" ToolTip="Khớp target bao nhiêu phần trăm, hoặc lưu bản khớp thành preset mới"/>
-              <Button x:Name="SongEq" Style="{StaticResource Flat}" Content="EQ theo bài" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Gắn EQ cho bài, album hoặc ca sĩ đang phát, lần sau tới là tự bật"/>
-              <Button x:Name="Look" Style="{StaticResource Flat}" Content="Giao diện" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Vùng chuẩn, lưới, phổ nhạc, ambient, bìa bài hát, màu và ảnh nền"/>
-              <Button x:Name="GazeOn" Style="{StaticResource Flat}" Content="Ngắm bìa" Foreground="{DynamicResource Dim}" Margin="-6,-1,0,-1" ToolTip="Toàn màn hình, chỉ còn bìa với tên bài. Esc để thoát."/>
+              <CheckBox x:Name="AntiClip" Content="Chống clip" ToolTip="Tự hạ preamp để tránh méo tiếng khi quá mức." Margin="0,2,14,2"/>
+              <CheckBox x:Name="KeepLevel" Content="Giữ âm lượng" Margin="0,2,14,2" ToolTip="Giữ preamp khi tắt EQ để âm lượng không tăng đột ngột."/>
+              <Button x:Name="Probe" Style="{StaticResource Flat}" Content="Dò treble" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Quét 3 tới 12 kHz để tìm và hạ tần số chói"/>
+              <Button x:Name="Aim" Style="{StaticResource Flat}" Content="Target" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Hiện đường target trên đồ thị, so theo đúng loại máy đo."/>
+              <Button x:Name="Match" Style="{StaticResource Flat}" Content="Mức khớp" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" Visibility="Collapsed" ToolTip="Chỉnh mức khớp target hoặc lưu thành preset"/>
+              <Button x:Name="SongEq" Style="{StaticResource Flat}" Content="EQ theo bài" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Gán EQ cho bài, album hoặc ca sĩ đang phát"/>
+              <Button x:Name="Look" Style="{StaticResource Flat}" Content="Giao diện" Foreground="{DynamicResource Dim}" Margin="-6,-1,2,-1" ToolTip="Tùy chỉnh hiển thị"/>
+              <Button x:Name="GazeOn" Style="{StaticResource Flat}" Content="Ngắm bìa" Foreground="{DynamicResource Dim}" Margin="-6,-1,0,-1" ToolTip="Bìa và tên bài toàn màn hình. Esc để thoát."/>
               <Popup x:Name="LookPop" PlacementTarget="{Binding ElementName=Look}" Placement="Top" VerticalOffset="-6" AllowsTransparency="True" StaysOpen="False">
                 <Border Background="{DynamicResource Sheet}" BorderBrush="{DynamicResource SheetEdge}" BorderThickness="1" CornerRadius="10" Padding="16,10,16,14" MinWidth="210">
                   <StackPanel>
-                    <CheckBox x:Name="ShowZone" Content="Hiện vùng chuẩn" Margin="0,4,0,4" ToolTip="Preference Bounds đã trừ số đo của tai nghe (Cosmo hoặc Para). Đường xanh nằm trong vùng xám là tiếng nằm trong vùng. Không đúng cho tai nghe khác."/>
-              <DockPanel x:Name="ZoneLookRow" Margin="27,0,0,6"><TextBlock DockPanel.Dock="Left" Text="Mờ" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Dim}"/><TextBlock DockPanel.Dock="Right" Text="Rõ" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Dim}"/><Slider x:Name="ZoneLook" Minimum="0" Maximum="1" Value="0.5" SmallChange="0.05" LargeChange="0.1" IsMoveToPointEnabled="True" MinWidth="110" Margin="8,0" ToolTip="Vùng chuẩn hiện mờ hay rõ. Ở giữa là mức mặc định. Chỉ đổi cách vẽ, không đụng tới EQ." AutomationProperties.Name="Độ rõ của vùng chuẩn"/></DockPanel>
-                    <CheckBox x:Name="ShowCurve" Content="Đường EQ" Margin="0,4,0,4" ToolTip="Đường EQ, đường gốc và các chấm band. Bỏ tick để ngắm phổ nhạc và ảnh nền. EQ vẫn chạy, chỉ là không kéo band trên đồ thị được."/>
-              <CheckBox x:Name="ShowGrid" Content="Lưới" Margin="0,4,0,4" ToolTip="Đường lưới, số và hàng tên vùng (Sub bass, Mid bass...). Bỏ tick để ngắm ảnh nền cho rõ."/>
-                    <CheckBox x:Name="ShowSpec" Content="Phổ nhạc" Margin="0,4,0,4" ToolTip="Hiện tần số nào đang kêu, vẽ sau đồ thị. App nghe lại tiếng đang phát ra loa (không mở micro, không lưu), nên phần mềm bảo mật có thể hỏi quyền ghi âm."/>
-                    <CheckBox x:Name="UseAmbient" Content="Ambient" Margin="0,4,0,4" ToolTip="Nhuộm cả cửa sổ bằng màu lấy từ Ảnh nền"/>
-                    <CheckBox x:Name="Follow" Content="Theo bài hát" Margin="0,4,0,4" ToolTip="Lấy ảnh bìa của bài đang phát làm nền và màu Ambient, tự đổi theo bài. Bài không có bìa thì dùng Ảnh nền của bạn."/>
-                    <CheckBox x:Name="Sharp" Content="Bìa nét" Margin="0,4,0,4" ToolTipService.ShowOnDisabled="True" ToolTip="Tìm bìa lớn trên Apple, YouTube và YouTube Music khi Theo bài hát đang bật. App sẽ gửi tên bài và ca sĩ đang phát lên ba chỗ đó (video thì là tên video và tên kênh). Bỏ tick thì không gửi gì. Không tìm thấy bìa đúng thì giữ ảnh cũ."/>
-                    <CheckBox x:Name="Lyric" Content="Lời bài hát" Margin="0,4,0,4" ToolTip="Lời chạy theo nhạc trong Ngắm bìa. App sẽ gửi tên bài và ca sĩ đang phát lên LRCLIB, một kho lời miễn phí. Bỏ tick thì không gửi gì. Bài nào kho không có hoặc khác độ dài thì không hiện."/>
+                    <CheckBox x:Name="ShowZone" Content="Vùng chuẩn" Margin="0,4,0,4" ToolTip="Preference Bounds theo số đo của tai nghe đang chọn. Đường EQ nằm trong vùng xám là đạt chuẩn."/>
+              <DockPanel x:Name="ZoneLookRow" Margin="27,0,0,6"><TextBlock DockPanel.Dock="Left" Text="Mờ" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Dim}"/><TextBlock DockPanel.Dock="Right" Text="Rõ" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Dim}"/><Slider x:Name="ZoneLook" Minimum="0" Maximum="1" Value="0.5" SmallChange="0.05" LargeChange="0.1" IsMoveToPointEnabled="True" MinWidth="110" Margin="8,0" ToolTip="Độ rõ của vùng chuẩn. Không ảnh hưởng EQ." AutomationProperties.Name="Độ rõ của vùng chuẩn"/></DockPanel>
+                    <CheckBox x:Name="ShowCurve" Content="Đường EQ" Margin="0,4,0,4" ToolTip="Đường EQ, đường gốc và các điểm band. Ẩn đi thì EQ vẫn chạy."/>
+              <CheckBox x:Name="ShowGrid" Content="Lưới" Margin="0,4,0,4" ToolTip="Lưới, thang số và tên vùng tần số"/>
+                    <CheckBox x:Name="ShowSpec" Content="Phổ nhạc" Margin="0,4,0,4" ToolTip="Hiện phổ tần số của âm thanh đang phát. Không dùng micro, không lưu. Phần mềm bảo mật có thể hỏi quyền ghi âm."/>
+                    <CheckBox x:Name="UseAmbient" Content="Ambient" Margin="0,4,0,4" ToolTip="Phủ màu của ảnh nền lên cửa sổ"/>
+                    <CheckBox x:Name="Follow" Content="Theo bài hát" Margin="0,4,0,4" ToolTip="Dùng bìa bài đang phát làm nền và Ambient. Bài không có bìa thì dùng Ảnh nền."/>
+                    <CheckBox x:Name="Sharp" Content="Bìa nét" Margin="0,4,0,4" ToolTipService.ShowOnDisabled="True" ToolTip="Tìm bìa lớn trên Apple, YouTube và YouTube Music. Khi bật, tên bài và ca sĩ đang phát (với video: tên video và kênh) được gửi tới ba nơi này. Cần bật Theo bài hát."/>
+                    <CheckBox x:Name="Lyric" Content="Lời bài hát" Margin="0,4,0,4" ToolTip="Lời chạy theo nhạc trong Ngắm bìa. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB."/>
                     <UniformGrid Columns="2" Margin="-3,8,-3,0">
-                      <Button x:Name="SpecLook" Content="Kiểu phổ" Margin="3,0,3,6" ToolTip="Dải lụa, sáng theo EQ, quầng sáng, neon hoặc sóng"/><Button x:Name="Language" Content="English" Margin="3,0,3,6"/>
-                      <Button x:Name="Colour" Content="Màu" Margin="3,0" ToolTip="Đổi màu nhấn của app, hoặc để nó tự đổi theo Ambient"/>
-                      <Button x:Name="Picture" Content="Ảnh nền" Margin="3,0" ToolTip="Đặt ảnh của bạn sau đồ thị, chỉnh đậm nhạt, đổi hoặc xóa. Kéo thả ảnh vào app cũng được."/>
+                      <Button x:Name="SpecLook" Content="Kiểu phổ" Margin="3,0,3,6" ToolTip="Chọn kiểu hiển thị phổ"/><Button x:Name="Language" Content="English" Margin="3,0,3,6"/>
+                      <Button x:Name="Colour" Content="Màu" Margin="3,0" ToolTip="Đổi màu nhấn hoặc để tự đổi theo Ambient"/>
+                      <Button x:Name="Picture" Content="Ảnh nền" Margin="3,0" ToolTip="Chọn ảnh nền cho đồ thị. Có thể kéo thả ảnh vào app."/>
                     </UniformGrid>
                   </StackPanel>
                 </Border>
@@ -608,7 +608,7 @@
           </DockPanel>
         </Grid>
       </Border>
-      <Border x:Name="ModeSwitch" Grid.Row="1" Grid.ColumnSpan="3" Background="{DynamicResource Veil12}" CornerRadius="9" Padding="3" Margin="12,14,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"><StackPanel Orientation="Horizontal"><RadioButton x:Name="ToEq" GroupName="Side" Content="EQ" IsChecked="True"/><RadioButton x:Name="ToMusic" GroupName="Side" Content="Nhạc"/></StackPanel></Border>
+      <Border x:Name="ModeSwitch" Grid.Row="1" Grid.ColumnSpan="3" Background="{DynamicResource Veil12}" CornerRadius="9" Padding="3" Margin="12,14,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"><UniformGrid Rows="1"><RadioButton x:Name="ToEq" GroupName="Side" Content="EQ" IsChecked="True"/><RadioButton x:Name="ToMusic" GroupName="Side" Content="Nhạc"/></UniformGrid></Border>
       <Button x:Name="Sky" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Flat}" Padding="7" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="False"/>
     </Grid>
 
@@ -637,14 +637,14 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock x:Name="GazeCount" DockPanel.Dock="Right" Foreground="#CDD6E2" FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/><Button x:Name="GazeFrom" Style="{StaticResource Flat}" Foreground="White" FontSize="20" FontWeight="SemiBold" Padding="10,6" HorizontalAlignment="Left" Focusable="False" ToolTip="Đổi danh sách"/></DockPanel>
         <Grid>
           <ListBox x:Name="GazeSongs" Background="Transparent" BorderThickness="0" Focusable="False" ItemTemplate="{StaticResource GazeRow}" ItemContainerStyle="{StaticResource GazeItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"/>
-          <TextBlock x:Name="GazeEmpty" Text="Danh sách này chưa có bài nào." Foreground="#CDD6E2" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+          <TextBlock x:Name="GazeEmpty" Text="Danh sách trống." Foreground="#CDD6E2" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
         </Grid>
       </DockPanel>
       <StackPanel x:Name="GazeTools" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18,18,66,18">
-        <Button x:Name="WordSooner" Style="{StaticResource Flat}" Content="Sớm hơn" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Lời đang chậm hơn nhạc: cho lời chạy sớm thêm nửa giây. App nhớ riêng cho bài này."/>
-        <Button x:Name="WordLater" Style="{StaticResource Flat}" Content="Trễ hơn" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Lời đang chạy trước nhạc: cho lời trễ thêm nửa giây. App nhớ riêng cho bài này."/>
-        <Button x:Name="GazeTrans" Style="{StaticResource Flat}" Content="Dịch: tắt" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Hiện thêm dòng tiếng Anh nhỏ dưới lời Nhật, Hàn, Trung. Khi bật, app gửi lời bài đang nghe tới Google Dịch. Tắt thì không gửi gì."/>
-            <Button x:Name="GazeWord" Style="{StaticResource Flat}" Content="Lời: tắt" FontSize="13" Padding="12,9" ToolTip="Hiện lời chạy theo nhạc. Khi bật, app gửi tên bài và ca sĩ đang phát lên LRCLIB để tìm lời. Tắt thì không gửi gì."/>
+        <Button x:Name="WordSooner" Style="{StaticResource Flat}" Content="Sớm hơn" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Lời sớm hơn 0,5 giây. Nhớ riêng cho bài này."/>
+        <Button x:Name="WordLater" Style="{StaticResource Flat}" Content="Trễ hơn" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Lời trễ hơn 0,5 giây. Nhớ riêng cho bài này."/>
+        <Button x:Name="GazeTrans" Style="{StaticResource Flat}" Content="Dịch: tắt" FontSize="13" Padding="12,9" Visibility="Collapsed" ToolTip="Hiện bản dịch tiếng Anh dưới lời Nhật, Hàn, Trung. Khi bật, lời bài được gửi tới Google Dịch."/>
+            <Button x:Name="GazeWord" Style="{StaticResource Flat}" Content="Lời: tắt" FontSize="13" Padding="12,9" ToolTip="Hiện lời chạy theo nhạc. Khi bật, tên bài và ca sĩ đang phát được gửi tới LRCLIB."/>
       </StackPanel>
       <Button x:Name="GazeOff" Grid.ColumnSpan="2" Style="{StaticResource Flat}" Padding="12" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18" ToolTip="Thoát (Esc)" AutomationProperties.Name="Thoát ngắm bìa"><Path Data="M1,1 L13,13 M13,1 L1,13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14"/></Button>
     </Grid>
@@ -653,12 +653,12 @@
     <Grid x:Name="Bank" Background="{DynamicResource Scrim}" Visibility="Collapsed">
       <Border Background="{DynamicResource Sheet}" CornerRadius="16" Padding="24,20,24,22" Width="560" Height="590" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource SheetEdge}" BorderThickness="1">
         <DockPanel>
-          <DockPanel DockPanel.Dock="Top"><Button x:Name="BankClose" DockPanel.Dock="Right" Style="{StaticResource Flat}" Padding="8" Margin="0,-4,-8,0" ToolTip="Đóng (Esc)" AutomationProperties.Name="Đóng"><Path Data="M1,1 L11,11 M11,1 L1,11" Stroke="{DynamicResource Dim}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12"/></Button><TextBlock x:Name="BankCount" DockPanel.Dock="Right" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="Chọn tai nghe của bạn" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+          <DockPanel DockPanel.Dock="Top"><Button x:Name="BankClose" DockPanel.Dock="Right" Style="{StaticResource Flat}" Padding="8" Margin="0,-4,-8,0" ToolTip="Đóng (Esc)" AutomationProperties.Name="Đóng"><Path Data="M1,1 L11,11 M11,1 L1,11" Stroke="{DynamicResource Dim}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12"/></Button><TextBlock x:Name="BankCount" DockPanel.Dock="Right" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="Chọn tai nghe" FontSize="17" FontWeight="SemiBold"/></DockPanel>
           <Grid DockPanel.Dock="Top" Margin="0,14,0,10"><TextBox x:Name="BankFind" Padding="10,9"/><TextBlock x:Name="BankHint" Text="HD 600, Sundara, Aria, AirPods..." Foreground="{DynamicResource Dim}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0"/></Grid>
           <StackPanel DockPanel.Dock="Bottom">
             <StackPanel x:Name="BankChoice" Orientation="Horizontal" Margin="0,14,0,0" Visibility="Hidden"><TextBlock Text="Số đo" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/><Button x:Name="BankBy" Margin="0,0,18,0"/><TextBlock Text="Target" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/><Button x:Name="BankTarget"/></StackPanel>
             <TextBlock x:Name="BankNote" Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0" MinHeight="32"/>
-            <DockPanel Margin="0,12,0,0"><Button x:Name="BankGo" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Khớp ngay" MinWidth="110"/><Button x:Name="BankFile" HorizontalAlignment="Left" Content="Nhập file số đo" ToolTip="File txt hoặc csv tải từ squig.link, REW... Chọn cả L và R thì app lấy trung bình."/></DockPanel>
+            <DockPanel Margin="0,12,0,0"><Button x:Name="BankGo" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Hiệu chỉnh" MinWidth="110"/><Button x:Name="BankFile" HorizontalAlignment="Left" Content="Nhập file số đo" ToolTip="File txt hoặc csv từ squig.link, REW... Chọn cả L và R để lấy trung bình."/></DockPanel>
           </StackPanel>
           <ListBox x:Name="BankList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
             <ListBox.ItemTemplate><DataTemplate><DockPanel Background="Transparent" Margin="2,1"><TextBlock DockPanel.Dock="Right" Text="{Binding Sub}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"/><TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></ListBox.ItemTemplate>

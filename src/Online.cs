@@ -116,7 +116,7 @@ namespace EqGon
         void AskNet(List<Track> l, bool deep)
         {
             l = l.Select(t => lib.Find(t.Id)).Where(t => t != null).Distinct().ToList(); if (l.Count == 0) return; if (netTold && l.Count <= 20) { SeekNet(l, deep); return; } int min = (int)Math.Ceiling(l.Count * 3.5 / 60);
-            Ask(Lang.S("Tìm bìa và tag trên mạng cho ") + l.Count + Lang.S(" bài?"), Lang.S("App gửi tên bài và ca sĩ của các bài này lên Apple và Deezer để tìm, không thấy bìa thì hỏi thêm YouTube. Bìa và thông tin tìm được chỉ lưu trong app, file nhạc không bị sửa.") + (min > 1 ? Lang.S(" Mất khoảng ") + min + Lang.S(" phút, cứ để chạy nền.") : ""), null, new[] { Lang.S("Thôi"), Lang.S("Tìm") }, i => { if (i != 1) return; netTold = true; KeepMusic(); SeekNet(l, deep); });
+            Ask(Lang.S("Tìm bìa và tag trên mạng cho ") + l.Count + Lang.S(" bài?"), Lang.S("Tên bài và ca sĩ được gửi tới Apple và Deezer, và YouTube nếu chưa có bìa. Kết quả chỉ lưu trong app, file nhạc không đổi.") + (min > 1 ? Lang.S(" Mất khoảng ") + min + Lang.S(" phút, chạy nền.") : ""), null, new[] { Lang.S("Hủy"), Lang.S("Tìm") }, i => { if (i != 1) return; netTold = true; KeepMusic(); SeekNet(l, deep); });
         }
 
         void SeekNet(List<Track> l, bool deep)
@@ -136,8 +136,8 @@ namespace EqGon
                     int have = Online.WideOf(thumbs.Raw(j.T)); bool want = have < (j.Deep ? 1400 : 500); h = Online.Find(j.T, albums, whole, () => seekStop); if (want && h != null && h.Art != "") art = Save(Online.NameOf(h.Art), have, () => Online.Fetch(h.Art.Replace("{0}", j.Deep ? "2000" : "1400")), () => Online.Fetch(h.Art.Replace("{0}", "1000")));
                     if (want && art == null && !test && (j.Deep || have == 0)) { var raw = Covers.Find(j.T.Song); if (raw != null) art = Save(Online.NameOf("yt " + j.T.Song), have, () => raw, null); } deaf = 0;
                 }
-                catch (WebException) { off = true; if (++deaf >= 3) why = Lang.S("Không vào được mạng, dừng tìm bìa và tag."); }
-                catch (Exception e) { why = Lang.S("Tìm bìa và tag bị lỗi: ") + e.Message; }
+                catch (WebException) { off = true; if (++deaf >= 3) why = Lang.S("Mất kết nối, đã dừng tìm bìa và tag."); }
+                catch (Exception e) { why = Lang.S("Lỗi tìm bìa và tag: ") + e.Message; }
                 if (seekStop) break; bool got = h != null || art != null; var hit = h; string file = art; w.Dispatcher.BeginInvoke((Action)delegate { if (!off) NetFound(j, hit, file); seekDone++; if (got) seekGot++; SayNet(); }); if (why != null) break;
             }
             w.Dispatcher.BeginInvoke((Action)delegate { bool cut = seekStop; lock (jobs) jobs.Clear(); seeking = false; lib.KeepNet(); ShowNet(true); note = why ?? (cut ? Lang.S("Đã dừng. ") : "") + Lang.S("Tìm được bìa hoặc tag cho ") + seekGot + "/" + seekDone + Lang.S(" bài. File nhạc giữ nguyên."); UpdateStatus(); });
@@ -156,22 +156,22 @@ namespace EqGon
             lib.SetNet(t, f); var now = NowTrack; lock (queue) foreach (var q in queue.Union(plain)) if (q.Id == t.Id && q != t) lib.Redress(q); if (now != null && now.Id == t.Id) { TellCover(); TellKeys(now); ShowModes(); }
         }
         void ShowNet(bool all) { double n = clock.Elapsed.TotalSeconds; if (!all && seekAll > 3 && n < seekShown + 10) return; seekShown = n; if (!all) lib.KeepNet(); lib.Changed(); if (view != "queue" || all) Fill(Offset()); }
-        void DropNet(List<Track> l) { foreach (var t in l.Select(x => lib.Find(x.Id)).Where(x => x != null).Distinct()) foreach (var c in CopiesOf(t).ToList()) SetNet(c, null); lib.KeepNet(); ShowNet(true); note = Lang.S("Đã bỏ bìa và tag lấy trên mạng, về như trong file."); UpdateStatus(); }
+        void DropNet(List<Track> l) { foreach (var t in l.Select(x => lib.Find(x.Id)).Where(x => x != null).Distinct()) foreach (var c in CopiesOf(t).ToList()) SetNet(c, null); lib.KeepNet(); ShowNet(true); note = Lang.S("Đã bỏ bìa và tag tải về."); UpdateStatus(); }
 
         // ---------- songs that do not belong here: out of the library, the files stay where they are ----------
         void Discard(List<Track> l)
         {
-            var all = l.Select(t => lib.Find(t.Id)).Where(t => t != null).ToList(); if (merging && !Plain(view)) all = all.SelectMany(CopiesOf).ToList(); all = all.Distinct().ToList(); if (all.Count == 0) return; lib.Discard(all); AfterDiscard(Lang.S("Đã bỏ khỏi thư viện: ") + all.Count + Lang.S(" bài. File vẫn còn nguyên, muốn lấy lại thì bấm Thư mục nhạc."));
+            var all = l.Select(t => lib.Find(t.Id)).Where(t => t != null).ToList(); if (merging && !Plain(view)) all = all.SelectMany(CopiesOf).ToList(); all = all.Distinct().ToList(); if (all.Count == 0) return; lib.Discard(all); AfterDiscard(Lang.S("Đã bỏ khỏi thư viện: ") + all.Count + Lang.S(" bài. File giữ nguyên. Khôi phục trong Thư mục nhạc."));
         }
-        void DiscardDir(string d) { if (lib.Roots.Any(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))) DropRoot(lib.Roots.First(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))); else { lib.DiscardDir(d); AfterDiscard(Lang.S("Đã bỏ thư mục này khỏi thư viện, file vẫn còn nguyên. Muốn lấy lại thì bấm Thư mục nhạc.")); } }
+        void DiscardDir(string d) { if (lib.Roots.Any(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))) DropRoot(lib.Roots.First(r => r.TrimEnd('\\').Equals(d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))); else { lib.DiscardDir(d); AfterDiscard(Lang.S("Đã bỏ thư mục khỏi thư viện. File giữ nguyên. Khôi phục trong Thư mục nhạc.")); } }
         void AfterDiscard(string said) { lib.KeepSongs(); if (scanning) ScanAgain(); ShowCount(); Fill(Offset()); note = said; UpdateStatus(); }
-        void Restore(List<Track> l) { lib.Restore(l); lib.KeepSongs(); ShowCount(); if (lib.Gone.Count == 0 && view == "gone") Show("songs", 0); else Fill(Offset()); note = Lang.S("Đã đưa ") + l.Count + Lang.S(" bài trở lại thư viện."); UpdateStatus(); }
+        void Restore(List<Track> l) { lib.Restore(l); lib.KeepSongs(); ShowCount(); if (lib.Gone.Count == 0 && view == "gone") Show("songs", 0); else Fill(Offset()); note = Lang.S("Đã khôi phục ") + l.Count + Lang.S(" bài vào thư viện."); UpdateStatus(); }
         void DropRoot(string d) { lib.Roots.Remove(d); lib.KeepRoots(); lib.Take(lib.All.Where(t => !Library.Under(t.Path, d)).ToList()); lib.KeepSongs(); ShowCount(); Show(view.StartsWith("folder") ? "folders" : view, 0); }
 
         void NetMenu(ContextMenu m, List<Track> t, bool folder, string dir)
         {
-            if (view == "gone") { Add(m, Lang.S("Đưa lại vào thư viện"), delegate { Restore(t); }, true); return; } if (!t.Any(x => lib.Find(x.Id) != null)) return;
-            Add(m, Lang.S("Lấy bìa và tag trên mạng"), delegate { AskNet(t, true); }); if (t.Any(x => x.Net != 0 || x.Art != "")) Add(m, Lang.S("Bỏ bìa và tag lấy trên mạng"), delegate { DropNet(t); });
+            if (view == "gone") { Add(m, Lang.S("Khôi phục vào thư viện"), delegate { Restore(t); }, true); return; } if (!t.Any(x => lib.Find(x.Id) != null)) return;
+            Add(m, Lang.S("Tải bìa và tag"), delegate { AskNet(t, true); }); if (t.Any(x => x.Net != 0 || x.Art != "")) Add(m, Lang.S("Bỏ bìa và tag tải về"), delegate { DropNet(t); });
             if (folder) Add(m, Lang.S("Bỏ thư mục này khỏi thư viện"), delegate { DiscardDir(dir); }); else Add(m, Lang.S("Bỏ khỏi thư viện"), delegate { Discard(t); });
         }
     }

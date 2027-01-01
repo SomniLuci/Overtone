@@ -32,7 +32,7 @@ namespace EqGon
     {
         public Preset P; public bool Pinned; public int Order;
         public string Name { get { return P.Name; } }
-        public string Tip { get { return P.Name + Lang.S("\n(giữ chuột kéo để xếp chỗ, chuột phải để đổi tên hoặc xóa)"); } }
+        public string Tip { get { return P.Name + Lang.S("\n(kéo để sắp xếp, chuột phải để đổi tên hoặc xóa)"); } }
         public string Star { get { return Pinned ? "★" : "☆"; } }
         public static readonly SolidColorBrush StarOn = new SolidColorBrush(App.Teal); public static readonly SolidColorBrush StarOut = new SolidColorBrush(Colors.Gray); public Brush StarBrush { get { return Pinned ? StarOn : StarOut; } } // StarOn changes with the accent colour, StarOut with dark and light
         public string Group { get { return Pinned ? Lang.S("Hay dùng") : Lang.S("Tất cả"); } }
@@ -199,13 +199,13 @@ namespace EqGon
             foreach (var n in new[] { "HeadButtons", "BandPanel", "NewEq", "Import", "Pre", "PreBox", "Power", "Reset", "Macros", "PullIn", "MatchNow", "Rate" }) { var u = (FrameworkElement)w.FindName(n); u.IsEnabled = !comparing; u.Opacity = comparing ? 0.4 : 1; }
             antiBox.IsEnabled = keepBox.IsEnabled = !comparing; listHost.IsEnabled = phoneBtn.IsEnabled = !blind; listHost.Opacity = blind ? 0.4 : 1;
             graph.Hidden = blind; if (!comparing) return;
-            var use = F<Button>("CompareUse"); use.Content = blind ? Lang.S("Thích bản này") : Lang.S("Dùng bản này"); use.IsEnabled = !blind || (heard1 && heard2); use.Opacity = use.IsEnabled ? 1 : 0.4; use.ToolTip = blind ? Lang.S("Nghe cả hai bản rồi mới chọn được") : Lang.S("Kết thúc và giữ bản đang nghe");
+            var use = F<Button>("CompareUse"); use.Content = blind ? Lang.S("Chọn bản này") : Lang.S("Dùng bản này"); use.IsEnabled = !blind || (heard1 && heard2); use.Opacity = use.IsEnabled ? 1 : 0.4; use.ToolTip = blind ? Lang.S("Cần nghe cả hai bản trước khi chọn") : Lang.S("Kết thúc, giữ bản đang nghe");
             F<Button>("Blind").Visibility = rival != null && !blind ? Visibility.Visible : Visibility.Collapsed; compareText.Text = "";
             if (blind) { nameA.Text = Lang.S("Bản 1"); nameB.Text = Lang.S("Bản 2"); playABtn.ToolTip = playBBtn.ToolTip = null; syncing = true; playABtn.IsChecked = playB == flip; playBBtn.IsChecked = playB != flip; syncing = false; return; }
-            nameA.Text = "A   " + (cur.Name == "" ? Lang.S("Chưa đặt tên") : cur.Name) + (Modified ? Lang.S(" (đang sửa)") : ""); nameB.Text = rival == null ? Lang.S("B   (chọn ở danh sách)") : "B   " + rival.Name;
+            nameA.Text = "A   " + (cur.Name == "" ? Lang.S("Chưa đặt tên") : cur.Name) + (Modified ? Lang.S(" (đang sửa)") : ""); nameB.Text = rival == null ? Lang.S("B   (chọn trong danh sách)") : "B   " + rival.Name;
             syncing = true; playBBtn.IsEnabled = rival != null; playABtn.IsChecked = !playB; playBBtn.IsChecked = playB; syncing = false;
             double ta = Trim(false), tb = Trim(true);
-            compareText.Text = rival == null ? Lang.S("Bấm một EQ ở danh sách bên trái để làm bản B.") : "";
+            compareText.Text = rival == null ? Lang.S("Chọn một EQ trong danh sách làm bản B.") : "";
             playABtn.ToolTip = ta < -0.04 ? Lang.S("Đã hạ ") + Num.S(-ta) + Lang.S(" dB cho bằng B") : null; playBBtn.ToolTip = tb < -0.04 ? Lang.S("Đã hạ ") + Num.S(-tb) + Lang.S(" dB cho bằng A") : null;
         }
 
@@ -266,7 +266,7 @@ namespace EqGon
             var f = OutputFormat.Read(); var t = F<Button>("Rate"); t.Visibility = f == null ? Visibility.Collapsed : Visibility.Visible; if (f == null) return;
             device = Devices.Clean(f.Device); string p, straight = Inner && player.Playing ? player.Going : null; bool tied = devices.Map.TryGetValue(device, out p);
             t.Content = (straight != null ? "Exclusive " + straight : (graph.ActualWidth < 660 ? "" : Lang.S("Đang xuất ")) + f) + "   ▾"; t.SetResourceReference(Control.ForegroundProperty, reaches ? "Quiet" : "Warn");
-            t.ToolTip = Lang.S("Windows đang xuất ra ") + f.Device + Lang.S(".\nTrùng sample rate với bài nhạc thì không bị resample.\nApp nhạc chạy Exclusive/ASIO thì số này không áp dụng.") + (tied ? Lang.S("\n\nChuyển sang thiết bị này thì tự bật: ") + p : Lang.S("\n\nBấm để đặt EQ tự bật cho thiết bị này."));
+            t.ToolTip = Lang.S("Windows đang xuất ra ") + f.Device + Lang.S(".\nTrùng sample rate của bài thì không bị resample.\nKhông áp dụng cho app phát ở chế độ Exclusive/ASIO.") + (tied ? Lang.S("\n\nEQ tự bật: ") + p : Lang.S("\n\nBấm để đặt EQ tự bật cho thiết bị này."));
             FollowDevice();
         }
 
@@ -279,7 +279,7 @@ namespace EqGon
             {
                 if (dialog.Visibility == Visibility.Visible || comparing || probing) return; // later
                 if (Modified && undo.Count > 0) drafts.Add(cur);
-                if (cur.Name != p.Name || Modified) { Use(p); note = Lang.S("Đã chuyển sang ") + device + Lang.S(", tự bật EQ này"); UpdateStatus(); }
+                if (cur.Name != p.Name || Modified) { Use(p); note = Lang.S("Đã chuyển sang ") + device + Lang.S(", đã bật EQ "); UpdateStatus(); }
             }
             devices.Last = device; devices.Save();
         }
@@ -287,8 +287,8 @@ namespace EqGon
         void RateMenu()
         {
             var m = NewMenu(F<Button>("Rate")); string tied; devices.Map.TryGetValue(device, out tied); string name = cur.Name, dev = device;
-            if (dev != "" && saved != null && tied != name) AddItem(m, Lang.S("Chuyển sang ") + dev + Lang.S(" thì tự bật \"") + name + "\"", delegate { devices.Map[dev] = name; devices.Last = dev; devices.Save(); ShowRate(); });
-            if (tied != null) AddItem(m, Lang.S("Thôi tự bật \"") + tied + "\"", delegate { devices.Map.Remove(dev); devices.Save(); ShowRate(); });
+            if (dev != "" && saved != null && tied != name) AddItem(m, Lang.S("Khi chuyển sang ") + dev + Lang.S(", bật \"") + name + "\"", delegate { devices.Map[dev] = name; devices.Last = dev; devices.Save(); ShowRate(); });
+            if (tied != null) AddItem(m, Lang.S("Bỏ tự bật \"") + tied + "\"", delegate { devices.Map.Remove(dev); devices.Save(); ShowRate(); });
             string sel = Path.Combine(Path.GetDirectoryName(apo.Dir) ?? "", "DeviceSelector.exe"); if (!reaches && File.Exists(sel)) AddItem(m, Lang.S("Gắn EQ vào ") + dev, delegate { try { Process.Start(new ProcessStartInfo(sel) { WorkingDirectory = Path.GetDirectoryName(sel), UseShellExecute = true }); /* it looks for its own Qt files in the current folder */ } catch (System.ComponentModel.Win32Exception) { } }); // cancelled at the Windows prompt
             AddItem(m, Lang.S("Mở cài đặt âm thanh của Windows"), delegate { Process.Start("ms-settings:sound"); });
             m.IsOpen = true;
@@ -304,8 +304,8 @@ namespace EqGon
             if (!heard1 || !heard2) return; if (playB) votesB++; if (round < Rounds) { NextRound(); return; }
             int b = votesB, a = Rounds - b, top = Math.Max(a, b); string na = cur.Name == "" ? Lang.S("EQ chưa đặt tên") : cur.Name + (Modified ? Lang.S(" (đang sửa)") : ""), nb = rival.Name, win = a > b ? na : nb;
             blind = flip = false; playB = b > a; ShowPlayed(); RefreshList();
-            Ask(top == a && top == b ? Lang.S("Hòa, bạn không thiên về bản nào") : top >= 7 ? Lang.S("Bạn thích \"") + win + Lang.S("\" thật") : Lang.S("Hơi nghiêng về \"") + win + "\"",
-                "A  " + na + ": " + a + Lang.S(" lượt\nB  ") + nb + ": " + b + Lang.S(" lượt") + (top < 7 ? Lang.S("\n\nChưa đủ rõ, chọn bừa cũng dễ ra như vầy.") : ""), null, new[] { Lang.S("Đóng") }, k => { });
+            Ask(top == a && top == b ? Lang.S("Hòa, không thiên về bản nào") : top >= 7 ? Lang.S("Ưu tiên rõ: \"") + win + Lang.S("\"") : Lang.S("Nghiêng về \"") + win + "\"",
+                "A  " + na + ": " + a + Lang.S(" lượt\nB  ") + nb + ": " + b + Lang.S(" lượt") + (top < 7 ? Lang.S("\n\nChênh lệch chưa đủ để kết luận.") : ""), null, new[] { Lang.S("Đóng") }, k => { });
         }
 
         // ---------- fit into the bounds ----------
@@ -315,9 +315,9 @@ namespace EqGon
 
         void PullIn()
         {
-            if (Pulled) { var o = beforePull.Clone(); Edit(delegate { cur.Bands = o.Bands; cur.Pre = o.Pre; graph.Selected = -1; }, true); Push(); note = Lang.S("Đã về EQ trước khi kéo."); UpdateStatus(); return; }
+            if (Pulled) { var o = beforePull.Clone(); Edit(delegate { cur.Bands = o.Bands; cur.Pre = o.Pre; graph.Selected = -1; }, true); Push(); note = Lang.S("Đã khôi phục EQ trước đó."); UpdateStatus(); return; }
             int was = Zone.PercentInside(cur); var n = Zone.PullIn(cur); int now = Zone.PercentInside(n);
-            if (now <= was) { note = Lang.S("Đã ") + was + Lang.S("% trong vùng, không cần kéo."); UpdateStatus(); return; }
+            if (now <= was) { note = Lang.S("Đã ") + was + Lang.S("% trong vùng, không cần chỉnh."); UpdateStatus(); return; }
             beforePull = cur.Clone(); Edit(delegate { cur.Bands = n.Bands; cur.Pre = n.Pre; graph.Selected = -1; }, true); afterPull = cur.Clone(); Push(); note = Lang.S("Trong vùng: ") + was + Lang.S("% lên ") + now + Lang.S("%, chưa lưu."); UpdateStatus();
         }
 
@@ -345,7 +345,7 @@ namespace EqGon
             var host = F<System.Windows.Controls.Primitives.UniformGrid>("Macros");
             for (int n = 0; n < 3; n++)
             {
-                int i = n; var s = new Slider { Minimum = -8, Maximum = 8, SmallChange = 0.1, LargeChange = 0.5, ToolTip = Lang.S("Kéo để tăng giảm cả vùng, nhấp đúp để về 0") }; var t = Skin.Dimmed(new TextBlock { FontSize = 12 });
+                int i = n; var s = new Slider { Minimum = -8, Maximum = 8, SmallChange = 0.1, LargeChange = 0.5, ToolTip = Lang.S("Kéo để chỉnh cả vùng, nhấp đúp để về 0") }; var t = Skin.Dimmed(new TextBlock { FontSize = 12 });
                 System.Windows.Automation.AutomationProperties.SetName(s, KnobName[i]);
                 var head = new DockPanel(); DockPanel.SetDock(t, Dock.Right); head.Children.Add(t); head.Children.Add(new TextBlock { Text = KnobName[i] });
                 var p = new StackPanel { Margin = new Thickness(8, 0, 8, 0) }; p.Children.Add(head); p.Children.Add(s); host.Children.Add(p); knobs[i] = s; knobText[i] = t;
@@ -361,15 +361,15 @@ namespace EqGon
             if (!owned) { ShowBanner(); return; }
             if (ok) return;
             if (now - repairWindow > 60) { repairWindow = now; repairs = 0; }
-            if (++repairs > 3) { owned = false; note = Lang.S("Có phần mềm khác liên tục sửa config.txt. Tắt Peace rồi bấm Dùng Overtone."); }
-            else { Push(); if (note == "") note = Lang.S("Phần mềm khác vừa chen vào config.txt, đã gỡ ra."); }
+            if (++repairs > 3) { owned = false; note = Lang.S("Phần mềm khác liên tục sửa config.txt. Tắt Peace rồi bấm Dùng Overtone."); }
+            else { Push(); if (note == "") note = Lang.S("Đã gỡ phần do phần mềm khác chèn vào config.txt."); }
             ShowBanner(); UpdateStatus();
         }
 
         void ShowBanner()
         {
             banner.Visibility = owned ? Visibility.Collapsed : Visibility.Visible;
-            bannerText.Text = Lang.S("Equalizer APO đang chạy EQ của phần mềm khác (Peace). Chỉnh ở đây chưa ra tiếng cho tới khi bạn bấm nút bên phải.");
+            bannerText.Text = Lang.S("Equalizer APO đang dùng EQ của phần mềm khác (Peace). Chỉnh ở đây chưa có tác dụng.");
         }
 
         // ---------- editing ----------
@@ -396,19 +396,19 @@ namespace EqGon
             string ph = sh == cur ? phone : phones.Of(sh.Name); var ear = EarOf(ph); UseEar(ear); bool cosmo = ear != null || Measured(ph); int pad = ear == null && cosmo ? PadOf(sh.Name, ph) : 0; // measured with every pad: only the Cosmo and the Para. Others come from the collection.
             if (Zone.Pad != pad) { Zone.Pad = pad; graph.InvalidateVisual(); }
             bool tabOn = after && cosmo, zoneOn = showZone && cosmo && Zone.Bounds;
-            status.Text = note != "" ? note : !owned ? Lang.S("Đang xem thử") : !reaches ? Lang.S("Thiết bị này chưa gắn Equalizer APO nên EQ không ăn") : (solo != 0 ? Lang.S("Chỉ nghe ") + Graph.RegionLabel(solo) : comparing ? Lang.S("Đang so, nghe bản ") + (playB ? "B" : "A") : eqOn ? Lang.S("Đang chạy") : Lang.S("EQ đang tắt")) + Lang.S(", preamp thật ") + Num.S(heardPre) + " dB" + (!comparing && Modified ? Lang.S(", có chỉnh sửa chưa lưu") : "");
+            status.Text = note != "" ? note : !owned ? Lang.S("Xem trước") : !reaches ? Lang.S("Thiết bị chưa gắn Equalizer APO, EQ không có tác dụng") : (solo != 0 ? Lang.S("Chỉ nghe ") + Graph.RegionLabel(solo) : comparing ? Lang.S("So sánh: bản ") + (playB ? "B" : "A") : eqOn ? "" : Lang.S("EQ tắt")); title.ToolTip = owned && reaches && !blind ? Lang.S("Preamp thực: ") + Num.S(heardPre) + " dB" : null;
             double low = antiClip && reaches && (eqOn || keepLevel) ? cur.Pre - own : 0;
-            status.ToolTip = note == "" ? null : note; clipText.Text = !antiClip ? Lang.S("Chống clip đang tắt") : low > 0.01 ? Lang.S("Đang hạ ") + Num.S(low) + Lang.S(" dB chống clip") : "";
+            status.ToolTip = note == "" ? null : note; clipText.Text = !antiClip ? Lang.S("Chống clip tắt") : low > 0.01 ? Lang.S("Hạ ") + Num.S(low) + Lang.S(" dB chống clip") : "";
             syncing = true; antiBox.IsChecked = antiClip; keepBox.IsChecked = keepLevel; zoneBox.IsChecked = showZone; specBox.IsChecked = showSpec; F<CheckBox>("UseAmbient").IsChecked = ambient && (picture != null || follow); F<CheckBox>("Follow").IsChecked = follow; F<CheckBox>("Sharp").IsChecked = sharp; F<CheckBox>("Lyric").IsChecked = lyric; F<CheckBox>("ShowGrid").IsChecked = graph.ShowGrid; F<CheckBox>("ShowCurve").IsChecked = graph.ShowCurve; F<CheckBox>("Sharp").IsEnabled = follow; F<CheckBox>("Sharp").Opacity = follow ? 1 : 0.45; tabAfter.IsEnabled = cosmo; zoneBox.IsEnabled = cosmo && Zone.Bounds; var zl = F<DockPanel>("ZoneLookRow"); zl.IsEnabled = zoneOn; zl.Opacity = zoneOn ? 1 : 0.45; tabAfter.IsChecked = tabOn; tabEq.IsChecked = !tabOn; syncing = false;
             if (graph.After != tabOn) { graph.After = tabOn; graph.InvalidateVisual(); }
             ShowTarget(cosmo);
             if (graph.ShowZone != zoneOn) { graph.ShowZone = zoneOn; graph.InvalidateVisual(); }
             clipText.SetResourceReference(TextBlock.ForegroundProperty, low > 0.01 ? "Warn" : "Dim");
-            power.Content = eqOn ? Lang.S("EQ đang bật") : Lang.S("EQ đang tắt");
+            power.Content = eqOn ? Lang.S("EQ bật") : Lang.S("EQ tắt");
             power.SetResourceReference(Control.ForegroundProperty, eqOn ? "Accent" : "Dim");
-            var pull = F<Button>("PullIn"); pull.IsEnabled = cosmo && Zone.Bounds && !comparing; pull.ToolTip = Pulled ? Lang.S("Về EQ trước khi kéo vào vùng") : Lang.S("Kéo vào vùng chuẩn: chỉnh EQ đang mở cho lọt vào vùng của tai đang chọn, đổi ít nhất có thể. Bấm lại để về EQ gốc."); Lit(pull, Pulled);
-            var hit = F<Button>("MatchNow"); hit.IsEnabled = cosmo && !comparing; hit.ToolTip = Matched ? Lang.S("Bỏ khớp, về EQ gốc") : target == null ? Lang.S("Khớp target: chọn một target rồi nghe thử liền. Bấm lại để về EQ gốc.") : Lang.S("Khớp target: nghe thử ") + target.Name + " (" + target.Rig + Lang.S("). Bấm lại để về EQ gốc."); Lit(hit, Matched);
-            F<Button>("SongEq").SetResourceReference(Control.ForegroundProperty, songs != null && songs.On ? "Accent" : "Dim"); F<Button>("Probe").IsEnabled = !comparing && !probing; if (blind) { title.Text = Lang.S("So mù, lượt ") + round + "/" + Rounds; status.Text = Lang.S("Bấm nghe cả Bản 1 và Bản 2, đang nghe bản hay hơn thì bấm Thích bản này."); clipText.Text = ""; }
+            var pull = F<Button>("PullIn"); pull.IsEnabled = cosmo && Zone.Bounds && !comparing; pull.ToolTip = Pulled ? Lang.S("Khôi phục EQ trước đó") : Lang.S("Đưa EQ vào vùng chuẩn với thay đổi ít nhất. Bấm lại để khôi phục."); Lit(pull, Pulled);
+            var hit = F<Button>("MatchNow"); hit.IsEnabled = cosmo && !comparing; hit.ToolTip = Matched ? Lang.S("Khôi phục EQ gốc") : target == null ? Lang.S("Khớp EQ theo target. Bấm lại để khôi phục.") : Lang.S("Khớp theo ") + target.Name + " (" + target.Rig + Lang.S("). Bấm lại để khôi phục."); Lit(hit, Matched);
+            F<Button>("SongEq").SetResourceReference(Control.ForegroundProperty, songs != null && songs.On ? "Accent" : "Dim"); F<Button>("Probe").IsEnabled = !comparing && !probing; if (blind) { title.Text = Lang.S("So mù, lượt ") + round + "/" + Rounds; status.Text = Lang.S("Nghe cả Bản 1 và Bản 2. Khi đang phát bản hay hơn, bấm Chọn bản này."); clipText.Text = ""; } status.Visibility = status.Text == "" ? Visibility.Collapsed : Visibility.Visible;
             save.IsEnabled = Modified; undoBtn.IsEnabled = undo.Count > 0;
             if (tray != null) { string t = "Overtone: " + title.Text; tray.Text = t.Length > 60 ? t.Substring(0, 60) : t; }
         }
@@ -483,7 +483,7 @@ namespace EqGon
         void NewCover(byte[] raw)
         {
             BitmapSource b = null; if (raw != null) try { b = Backdrop.Make(raw); if (soft == 0) Backdrop.Enlarge(b); } catch (Exception) { } // a cover that cannot be read counts as none
-            w.Dispatcher.BeginInvoke((Action)delegate { if (!follow && !peek) return; small = b; if (sharpFor != null && sharpFor == songNow) return; cover = b; bool open = peek && !gaze; Refresh(true); if (open) { if (b != null) SetGaze(true); else note = Lang.S("Bài này không có bìa để xem."); if (!gaze) peek = false; } UpdateStatus(); });
+            w.Dispatcher.BeginInvoke((Action)delegate { if (!follow && !peek) return; small = b; if (sharpFor != null && sharpFor == songNow) return; cover = b; bool open = peek && !gaze; Refresh(true); if (open) { if (b != null) SetGaze(true); else note = Lang.S("Bài này không có bìa."); if (!gaze) peek = false; } UpdateStatus(); });
         }
 
         // ---------- ambient colour, and hiding everything around the graph ----------
@@ -521,7 +521,7 @@ namespace EqGon
         string langNext = Lang.En ? "en" : "vi"; Action leave;
         void AskLang()
         {
-            CloseLook(); Ask(Lang.S("Đổi sang tiếng Anh?"), Lang.S("App sẽ mở lại ngay để đổi tiếng. Nhạc đang phát trong app sẽ dừng."), null, new[] { Lang.S("Hủy"), Lang.S("Đổi") }, k =>
+            CloseLook(); Ask(Lang.S("Đổi sang tiếng Anh?"), Lang.S("App sẽ khởi động lại. Nhạc đang phát sẽ dừng."), null, new[] { Lang.S("Hủy"), Lang.S("Đổi") }, k =>
             {
                 if (k == 0) return; langNext = Lang.En ? "vi" : "en"; SaveState(); if (leave == null) return;
                 Process.Start(Assembly.GetExecutingAssembly().Location, "--again " + Process.GetCurrentProcess().Id); leave();
@@ -558,15 +558,15 @@ namespace EqGon
                 F<Border>(panel).Visibility = on ? Visibility.Visible : Visibility.Collapsed; var b = F<Button>(button); b.ToolTip = (on ? Lang.S("Ẩn ") : Lang.S("Hiện ")) + what; ((UIElement)b.Content).Opacity = on ? 1 : 0.45;
             };
             part("ListPanel", "ToggleList", list, Lang.S("danh sách EQ")); part("BandPanel", "ToggleBand", band, Lang.S("bảng band")); part("LevelPanel", "ToggleLevel", level, Lang.S("thanh dưới"));
-            F<Button>("Panels").ToolTip = list || band || level ? Lang.S("Ẩn hết, chỉ để đồ thị") : Lang.S("Hiện lại tất cả"); ShowSide();
+            F<Button>("Panels").ToolTip = list || band || level ? Lang.S("Chỉ hiện đồ thị") : Lang.S("Hiện tất cả"); ShowSide();
         }
 
-        void LoadPicture() { try { if (File.Exists(PicturePath)) ShowPicture(Backdrop.Load(PicturePath)); } catch (Exception) { note = Lang.S("Ảnh nền bị hỏng, chọn lại ảnh khác nhé."); } }
+        void LoadPicture() { try { if (File.Exists(PicturePath)) ShowPicture(Backdrop.Load(PicturePath)); } catch (Exception) { note = Lang.S("Ảnh nền bị hỏng. Hãy chọn ảnh khác."); } }
 
         bool SetPicture(string file)
         {
-            try { var b = Backdrop.Make(file); Backdrop.Save(b, PicturePath); ShowPicture(b); note = follow && cover != null ? Lang.S("Đang theo bài hát, ảnh này sẽ hiện khi bài không có bìa.") : ""; UpdateStatus(); return true; }
-            catch (Exception) { note = Lang.S("Không mở được ảnh này, thử ảnh JPG hoặc PNG nhé."); UpdateStatus(); return false; } // any decoder may fail in its own way
+            try { var b = Backdrop.Make(file); Backdrop.Save(b, PicturePath); ShowPicture(b); note = follow && cover != null ? Lang.S("Đang theo bài hát. Ảnh này hiện khi bài không có bìa.") : ""; UpdateStatus(); return true; }
+            catch (Exception) { note = Lang.S("Không mở được ảnh. Hãy dùng JPG hoặc PNG."); UpdateStatus(); return false; } // any decoder may fail in its own way
         }
 
         void PickPicture()
@@ -574,7 +574,7 @@ namespace EqGon
             var d = new Microsoft.Win32.OpenFileDialog { Filter = Lang.S("Ảnh|*") + string.Join(";*", Backdrop.Types) }; if (d.ShowDialog(w) == true && SetPicture(d.FileName)) PictureMenu();
         }
 
-        void RemovePicture() { if (picturePop != null) picturePop.IsOpen = false; own = null; if (follow) SetFollow(false); ShowPicture(null); try { File.Delete(PicturePath); } catch (IOException) { note = Lang.S("Chưa xóa được ảnh nền, thử lại nhé."); } UpdateStatus(); }
+        void RemovePicture() { if (picturePop != null) picturePop.IsOpen = false; own = null; if (follow) SetFollow(false); ShowPicture(null); try { File.Delete(PicturePath); } catch (IOException) { note = Lang.S("Chưa xóa được ảnh nền. Hãy thử lại."); } UpdateStatus(); }
 
         void SetZoneLook(double v) { v = Math.Max(0, Math.Min(1, v)); var s = F<Slider>("ZoneLook"); if (s.Value != v) { s.Value = v; if (Graph.ZoneLook == v) return; } Graph.ZoneLook = v; Graph.Dress(); graph.InvalidateVisual(); }
 
@@ -586,15 +586,15 @@ namespace EqGon
                 var s = new Slider { Minimum = lo, Maximum = hi, Value = v, IsMoveToPointEnabled = true, Width = 210, Margin = new Thickness(0, 0, 0, 8), Style = (Style)w.FindResource(typeof(Slider)) }; System.Windows.Automation.AutomationProperties.SetName(s, h); s.ValueChanged += delegate { act(s.Value); };
                 p.Children.Add(Skin.Dimmed(new TextBlock { Text = h, Margin = new Thickness(0, 0, 0, 4) })); p.Children.Add(s);
             };
-            bar(Lang.S("Ảnh đậm nhạt"), 0, 0.8, backdrop.Opacity, v => { backdrop.Opacity = v; CoverGraph(); ShowAmbient(); }); bar(Lang.S("Độ mờ"), 0, 1, soft, SetSoft);
+            bar(Lang.S("Độ đậm ảnh"), 0, 0.8, backdrop.Opacity, v => { backdrop.Opacity = v; CoverGraph(); ShowAmbient(); }); bar(Lang.S("Độ mờ"), 0, 1, soft, SetSoft);
             Func<string, Action, Button> btn = (h, act) => { var b = new Button { Content = h, Foreground = w.Foreground, Style = (Style)w.FindResource(typeof(Button)) }; b.Click += delegate { act(); }; return b; };
             var row = new UniformGrid { Columns = 2, Margin = new Thickness(-3, 2, -3, 0) }; var change = btn(Lang.S("Đổi ảnh"), delegate { picturePop.IsOpen = false; PickPicture(); }); var remove = btn(Lang.S("Xóa ảnh"), RemovePicture);
             change.Margin = remove.Margin = new Thickness(3, 0, 3, 0); row.Children.Add(change); row.Children.Add(remove);
-            var mv = new CheckBox { Content = Lang.S("Ambient chuyển động theo nhạc"), IsChecked = motion, Style = (Style)w.FindResource(typeof(CheckBox)), Margin = new Thickness(0, 2, 0, 10) }; mv.Checked += delegate { SetMotion(true); }; mv.Unchecked += delegate { SetMotion(false); }; p.Children.Add(mv);
+            var mv = new CheckBox { Content = Lang.S("Ambient động"), IsChecked = motion, Style = (Style)w.FindResource(typeof(CheckBox)), Margin = new Thickness(0, 2, 0, 10) }; mv.Checked += delegate { SetMotion(true); }; mv.Unchecked += delegate { SetMotion(false); }; p.Children.Add(mv);
             p.Children.Add(row);
             var box = new Border { Child = p, Background = Skin.Brush("Sheet"), BorderBrush = Skin.Brush("SheetEdge"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 12) };
             TextElement.SetFontFamily(box, w.FontFamily); TextElement.SetFontSize(box, 13); box.Resources.MergedDictionaries.Add(look);
-            picturePop = new Popup { Child = box, PlacementTarget = LookAt, Placement = PlacementMode.Top, VerticalOffset = -6, AllowsTransparency = true, StaysOpen = false }; picturePop.Closed += delegate { SaveState(); }; picturePop.IsOpen = true;
+            Ice.Lay(box, 16); picturePop = new Popup { Child = box, PlacementTarget = LookAt, Placement = PlacementMode.Top, VerticalOffset = -6, AllowsTransparency = true, StaysOpen = false }; picturePop.Closed += delegate { SaveState(); }; picturePop.IsOpen = true;
         }
 
         // ---------- slider under a number box ----------
@@ -827,7 +827,7 @@ namespace EqGon
         }
 
         // ---------- headphones ----------
-        static string PhoneLabel(string p) { return p == "all" ? Lang.S("Tất cả") : p == Phones.None ? Lang.S("Chưa gắn tai") : p == Phones.Any ? Lang.S("Mọi tai nghe") : p; }
+        static string PhoneLabel(string p) { return p == "all" ? Lang.S("Tất cả") : p == Phones.None ? Lang.S("Chưa gán tai nghe") : p == Phones.Any ? Lang.S("Mọi tai nghe") : p; }
 
         ContextMenu NewMenu(UIElement at) { return new ContextMenu { PlacementTarget = at, Placement = PlacementMode.Bottom, Style = (Style)w.FindResource(typeof(ContextMenu)) }; }
         void AddItem(ContextMenu m, string head, Action a) { var it = new MenuItem { Header = new TextBlock { Text = head }, Style = (Style)w.FindResource(typeof(MenuItem)) }; it.Click += delegate { a(); }; m.Items.Add(it); }
@@ -842,17 +842,17 @@ namespace EqGon
             string cv = phones.View;
             if (cv != "all" && cv != Phones.None && cv != "Cosmo") AddItem(m, Lang.S("Bỏ tai nghe ") + cv, delegate
             {
-                Ask(Lang.S("Bỏ tai nghe \"") + cv + "\"?", Lang.S("EQ vẫn còn đủ, chỉ không gắn với tai này nữa."), null, new[] { Lang.S("Hủy"), Lang.S("Bỏ") }, k => { if (k == 1) { phones.Remove(cv); DropEar(cv); phones.Save(); phone = phones.Of(cur.Name); RefreshList(); UpdateStatus(); } });
+                Ask(Lang.S("Bỏ tai nghe \"") + cv + "\"?", Lang.S("Các EQ vẫn giữ nguyên, chỉ bỏ gán với tai nghe này."), null, new[] { Lang.S("Hủy"), Lang.S("Bỏ") }, k => { if (k == 1) { phones.Remove(cv); DropEar(cv); phones.Save(); phone = phones.Of(cur.Name); RefreshList(); UpdateStatus(); } });
             });
             m.IsOpen = true;
         }
 
         void AddPhone(string head, string start)
         {
-            Ask(head, Lang.S("EQ có tên tai nghe trong tên sẽ tự vào nhóm này. EQ khác thì chuột phải để gắn."), start, new[] { Lang.S("Hủy"), Lang.S("Thêm") }, k =>
+            Ask(head, Lang.S("EQ có tên tai nghe sẽ tự vào nhóm. EQ khác: nhấp phải để gán."), start, new[] { Lang.S("Hủy"), Lang.S("Thêm") }, k =>
             {
                 if (k == 0) return; string n = Regex.Replace(dlgBox.Text, @"\s+", " ").Trim();
-                if (n == "" || n == "all" || n == Phones.Any || phones.Names.Any(x => string.Equals(x, n, StringComparison.OrdinalIgnoreCase))) { AddPhone(n == "" ? Lang.S("Tên không được để trống") : Lang.S("Đã có tai nghe tên này"), n); return; }
+                if (n == "" || n == "all" || n == Phones.Any || phones.Names.Any(x => string.Equals(x, n, StringComparison.OrdinalIgnoreCase))) { AddPhone(n == "" ? Lang.S("Cần nhập tên") : Lang.S("Tên tai nghe đã tồn tại"), n); return; }
                 phones.Names.Add(n); SetView(n);
             });
         }
@@ -901,7 +901,7 @@ namespace EqGon
         void Guard(Action go)
         {
             if (!Modified || (saved == null && cur.Name == "" && undo.Count == 0)) { go(); return; }
-            Ask(Lang.S("Lưu chỉnh sửa của \"") + (cur.Name == "" ? Lang.S("EQ chưa đặt tên") : cur.Name) + "\"?", Lang.S("Bạn đã chỉnh mà chưa lưu. Bỏ thì vẫn còn trong ••• > Bản nháp."), null,
+            Ask(Lang.S("Lưu chỉnh sửa của \"") + (cur.Name == "" ? Lang.S("EQ chưa đặt tên") : cur.Name) + "\"?", Lang.S("Nếu bỏ, bản nháp vẫn nằm trong ••• > Bản nháp."), null,
                 new[] { Lang.S("Hủy"), Lang.S("Bỏ chỉnh sửa"), Lang.S("Lưu") }, k =>
                 {
                     if (k == 0) RefreshList();
@@ -915,7 +915,7 @@ namespace EqGon
         {
             if (cur.Name == "") { SaveAs(then); return; }
             if (saved == null) { SaveCurrent(); if (then != null) then(); return; }
-            Ask(head ?? Lang.S("Lưu thành bản mới?"), Lang.S("Bản gốc \"") + cur.Name + Lang.S("\" giữ nguyên. Chọn Ghi đè nếu muốn thay bản gốc."), name ?? store.FreeName(cur.Name),
+            Ask(head ?? Lang.S("Lưu thành bản mới?"), Lang.S("Bản gốc \"") + cur.Name + Lang.S("\" giữ nguyên. Chọn Ghi đè để thay bản gốc."), name ?? store.FreeName(cur.Name),
                 new[] { Lang.S("Hủy"), Lang.S("Ghi đè"), Lang.S("Lưu bản mới") }, k =>
                 {
                     if (k == 0) { RefreshList(); return; }
@@ -926,7 +926,7 @@ namespace EqGon
                     else
                     {
                         string n = Store.CleanName(dlgBox.Text);
-                        if (n == "" || store.Exists(n)) { SaveFlow(then, n == "" ? Lang.S("Tên không được để trống") : Lang.S("Đã có preset tên này, chọn tên khác"), n); return; }
+                        if (n == "" || store.Exists(n)) { SaveFlow(then, n == "" ? Lang.S("Cần nhập tên") : Lang.S("Tên preset đã tồn tại"), n); return; }
                         NextTo(n, cur.Name); cur.Name = n; saved = null;
                     }
                     SaveCurrent(); if (then != null) then();
@@ -952,7 +952,7 @@ namespace EqGon
             {
                 if (k == 0) return; string n = Store.CleanName(dlgBox.Text);
                 bool same = own != null && string.Equals(n, own, StringComparison.OrdinalIgnoreCase);
-                if (n == "" || (store.Exists(n) && !same)) { AskName(n == "" ? Lang.S("Tên không được để trống") : Lang.S("Đã có preset tên này, chọn tên khác"), n, ok, own); return; }
+                if (n == "" || (store.Exists(n) && !same)) { AskName(n == "" ? Lang.S("Cần nhập tên") : Lang.S("Tên preset đã tồn tại"), n, ok, own); return; }
                 ok(n);
             });
         }
@@ -967,10 +967,10 @@ namespace EqGon
         // Works on any preset in the list; the EQ that is playing is not touched.
         void Rename(string old, string head = null, string start = null, string pick = null)
         {
-            Ask(head ?? Lang.S("Sửa \"") + old + "\"", Lang.S("Tên, và EQ này dành cho tai nghe nào."), start ?? old, head == null ? new[] { Lang.S("Hủy"), Lang.S("Xóa"), "OK" } : new[] { Lang.S("Hủy"), "OK" }, k =>
+            Ask(head ?? Lang.S("Sửa \"") + old + "\"", Lang.S("Tên và tai nghe của EQ này."), start ?? old, head == null ? new[] { Lang.S("Hủy"), Lang.S("Xóa"), "OK" } : new[] { Lang.S("Hủy"), "OK" }, k =>
             {
                 if (k == 0) return; if (k == 1 && head == null) { Remove(old); return; } string n = Store.CleanName(dlgBox.Text), ph = PickedPhone();
-                if (n == "" || (store.Exists(n) && !string.Equals(n, old, StringComparison.OrdinalIgnoreCase))) { Rename(old, n == "" ? Lang.S("Tên không được để trống") : Lang.S("Đã có preset tên này, chọn tên khác"), n, ph); return; }
+                if (n == "" || (store.Exists(n) && !string.Equals(n, old, StringComparison.OrdinalIgnoreCase))) { Rename(old, n == "" ? Lang.S("Cần nhập tên") : Lang.S("Tên preset đã tồn tại"), n, ph); return; }
                 if (n != old)
                 {
                     try { File.Move(store.PathOf(old), store.PathOf(n)); }
@@ -997,16 +997,16 @@ namespace EqGon
         }
         void BringBack()
         {
-            if (goneFile == null || !File.Exists(goneFile)) return; string n = store.Exists(goneName) ? store.FreeName(goneName) : goneName; try { File.Move(goneFile, store.PathOf(n)); } catch (Exception e) { note = Lang.S("LỖI lấy lại: ") + e.Message; UpdateStatus(); return; }
+            if (goneFile == null || !File.Exists(goneFile)) return; string n = store.Exists(goneName) ? store.FreeName(goneName) : goneName; try { File.Move(goneFile, store.PathOf(n)); } catch (Exception e) { note = Lang.S("LỖI khôi phục: ") + e.Message; UpdateStatus(); return; }
             goneFile = null; if (gonePhone != Phones.None) { phones.Set(n, gonePhone); phones.Save(); } if (gonePlace >= 0) { var seat = gonePin ? pins : order; seat.Insert(Math.Min(gonePlace, seat.Count), n); } foreach (var k in goneDevices) devices.Map[k] = n; devices.Renamed(n, n); foreach (var a in goneSongs) { a[2] = n; songs.Rules.Add(a); } songs.Renamed(n, n); ShowGone(false); presets = store.Load(new List<string>()); stamp = store.Stamp(); var p = presets.FirstOrDefault(x => x.Name == n);
-            if (p != null && cur.Name == "" && cur.SameSound(p)) { cur.Name = n; saved = p; } else if (saved != null) saved = presets.FirstOrDefault(x => x.Name == saved.Name) ?? saved; SaveState(); RefreshList(); note = Lang.S("Đã lấy lại \"") + n + "\"."; UpdateStatus();
+            if (p != null && cur.Name == "" && cur.SameSound(p)) { cur.Name = n; saved = p; } else if (saved != null) saved = presets.FirstOrDefault(x => x.Name == saved.Name) ?? saved; SaveState(); RefreshList(); note = Lang.S("Đã khôi phục \"") + n + "\"."; UpdateStatus();
         }
 
         void ImportFiles(string[] files)
         {
             var errors = new List<string>(); int n = store.Import(files, errors);
             presets = store.Load(new List<string>()); RefreshList();
-            note = Lang.S("Đã nhập ") + n + "/" + files.Length + " preset" + (errors.Count > 0 ? Lang.S(". Lỗi: ") + errors[0] : n < files.Length ? Lang.S(" (tên trùng thì bỏ qua)") : ""); UpdateStatus();
+            note = Lang.S("Đã nhập ") + n + "/" + files.Length + " preset" + (errors.Count > 0 ? Lang.S(". Lỗi: ") + errors[0] : n < files.Length ? Lang.S(" (bỏ qua tên trùng)") : ""); UpdateStatus();
         }
 
         static Brush Red { get { return Skin.Brush("Red"); } } static readonly string[] Harm = { Lang.S("Xóa"), Lang.S("Xóa bản dư"), Lang.S("Xóa cả hai loại"), Lang.S("Chỉ xóa bản kém hơn") };
@@ -1073,7 +1073,7 @@ namespace EqGon
             tabEq.Checked += tab; tabAfter.Checked += tab;
             F<Button>("Reset").Click += delegate
             {
-                Ask(Lang.S("Đưa mọi cài đặt về mặc định?"), Lang.S("Bật lại EQ, Chống clip, Giữ âm lượng khi tắt EQ và Hiện vùng chuẩn. Tắt Nghe nhỏ, Bìa nét, Lời bài hát và Chạy cùng Windows. Màu nhấn về như cũ. Preset và các mục đã ghim giữ nguyên."), null, new[] { Lang.S("Hủy"), "Reset" }, k =>
+                Ask(Lang.S("Khôi phục cài đặt mặc định?"), Lang.S("Bật: EQ, Chống clip, Giữ âm lượng, Vùng chuẩn.\nTắt: Nghe nhỏ, Bìa nét, Lời bài hát, Chạy cùng Windows.\nMàu nhấn về mặc định. Preset và mục ghim giữ nguyên."), null, new[] { Lang.S("Hủy"), "Reset" }, k =>
                 {
                     if (k == 0) return; antiClip = keepLevel = showZone = eqOn = true; after = showSpec = false; spectrum.Look = 0; spectrum.Also = -1; spectrum.Tinted = true; quiet = 0; SyncQuiet(); accent = Teal; accentAuto = true; SetZoneLook(0.5); SetSharp(false); SetLyric(false); SetGrid(true); SetCurve(true); target = null; graph.EqOn = true; graph.InvalidateVisual();
                     if (autoRun != null && autoRun.Checked) autoRun.PerformClick(); SaveState(); UpdateStatus(); Push();
@@ -1097,10 +1097,10 @@ namespace EqGon
                 var m = new ContextMenu { PlacementTarget = more, Placement = PlacementMode.Bottom, Style = (Style)w.FindResource(typeof(ContextMenu)) };
                 Action<string, Action> add = (h, a) => { var it = new MenuItem { Header = h, Style = (Style)w.FindResource(typeof(MenuItem)) }; it.Click += delegate { a(); }; m.Items.Add(it); };
                 Action<string> group = h => { var x = new TextBlock { Text = h, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) }; x.SetResourceReference(TextBlock.ForegroundProperty, "Dim"); m.Items.Add(new MenuItem { Header = x, IsEnabled = false, Style = (Style)w.FindResource(typeof(MenuItem)) }); };
-                group(Lang.S("EQ đang mở")); int nd = drafts.List().Count; if (nd > 0) add(Lang.S("Bản nháp (") + nd + ")", DraftMenu);
-                add(Lang.S("Chép EQ thành chữ"), CopyEq); add(Lang.S("Dán EQ (Ctrl+V)"), PasteEq); add(Lang.S("Chuyển sang tai khác"), PadMenu); group(Lang.S("Ứng dụng"));
+                group(Lang.S("EQ hiện tại")); int nd = drafts.List().Count; if (nd > 0) add(Lang.S("Bản nháp (") + nd + ")", DraftMenu);
+                add(Lang.S("Sao chép EQ"), CopyEq); add(Lang.S("Dán EQ (Ctrl+V)"), PasteEq); add(Lang.S("Chuyển sang tai nghe khác"), PadMenu); group(Lang.S("Ứng dụng"));
                 add(Lang.S("Mở thư mục preset"), delegate { Process.Start("explorer.exe", "\"" + store.Dir + "\""); });
-                if (owned) add(Lang.S("Trả lại cho Peace"), delegate { apo.Restore(); owned = false; note = ""; ShowBanner(); UpdateStatus(); });
+                if (owned) add(Lang.S("Trả quyền cho Peace"), delegate { apo.Restore(); owned = false; note = ""; ShowBanner(); UpdateStatus(); });
                 m.IsOpen = true;
             };
             w.PreviewKeyDown += (s, e) =>
@@ -1162,7 +1162,7 @@ namespace EqGon
                     if (autoRun.Checked) k.DeleteValue("Overtone", false); else k.SetValue("Overtone", StartCommand);
                 autoRun.Checked = !autoRun.Checked;
             };
-            leave = delegate { quitting = true; tray.Visible = false; w.Close(); app.Shutdown(); }; m.Items.Add(autoRun); m.Items.Add(Lang.S("Thoát hẳn (EQ vẫn chạy)"), null, delegate { leave(); });
+            leave = delegate { quitting = true; tray.Visible = false; w.Close(); app.Shutdown(); }; m.Items.Add(autoRun); m.Items.Add(Lang.S("Thoát (EQ vẫn chạy)"), null, delegate { leave(); });
             tray.ContextMenuStrip = m; UpdateStatus();
         }
 
@@ -1177,7 +1177,7 @@ namespace EqGon
             string here = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location); var tunes = test ? new string[0] : args.Where(x => !x.StartsWith("--") && IsSong(x)).Select(Path.GetFullPath).ToArray(); // "Open with Overtone"
             if (!first) { if (tunes.Length > 0) LeaveFiles(Path.Combine(here, "Data"), tunes); show.Set(); return; }
             string dir = test ? args[1] : Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\EqualizerAPO", "ConfigPath", null) as string;
-            if (dir == null || !Directory.Exists(dir)) { MessageBox.Show(Lang.S("Không thấy Equalizer APO trên máy."), "Overtone"); return; }
+            if (dir == null || !Directory.Exists(dir)) { MessageBox.Show(Lang.S("Chưa cài Equalizer APO."), "Overtone"); return; }
             var app = new Application { ShutdownMode = test ? ShutdownMode.OnMainWindowClose : ShutdownMode.OnExplicitShutdown };
             var a = new App(dir, test ? args[2] : Path.Combine(here, "Data"), test);
             app.DispatcherUnhandledException += (s, e) => { a.note = Lang.S("LỖI: ") + e.Exception.Message; a.UpdateStatus(); File.AppendAllText(Path.Combine(a.data, "loi.txt"), DateTime.Now + " " + e.Exception + "\r\n"); e.Handled = true; };

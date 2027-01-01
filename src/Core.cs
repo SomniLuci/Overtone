@@ -178,7 +178,7 @@ namespace EqGon
                     throw new FormatException(Lang.S("Không hỗ trợ dòng: ") + line.Trim());
                 b.Clamp(); p.Bands.Add(b); any = true;
             }
-            if (!any) throw new FormatException(Lang.S("Không thấy EQ nào trong file."));
+            if (!any) throw new FormatException(Lang.S("File không chứa EQ."));
             return p;
         }
 
@@ -203,7 +203,7 @@ namespace EqGon
             }
             foreach (var k in v.Keys)
                 if (Regex.IsMatch(k, @"^Gains\d+/", RegexOptions.IgnoreCase))
-                    throw new FormatException(Lang.S("Preset này chỉnh riêng từng loa, chưa hỗ trợ."));
+                    throw new FormatException(Lang.S("Chưa hỗ trợ preset chỉnh riêng từng loa."));
             var p = new Preset { Name = name }; double d; string s;
             if (v.TryGetValue("General/PreAmp", out s) && Num.Try(s, out d)) p.Pre = d;
             for (int i = 1; i <= 200; i++)
@@ -213,7 +213,7 @@ namespace EqGon
                 if (v.TryGetValue("Gains/Gain" + i, out s) && Num.Try(s, out d)) b.G = d;
                 if (v.TryGetValue("Qualities/Quality" + i, out s) && Num.Try(s, out d)) b.Q = d;
                 int code = 0;
-                if (v.TryGetValue("Filters/Filter" + i, out s) && !int.TryParse(s, out code)) throw new FormatException(Lang.S("Kiểu filter lạ: ") + s);
+                if (v.TryGetValue("Filters/Filter" + i, out s) && !int.TryParse(s, out code)) throw new FormatException(Lang.S("Kiểu filter không rõ: ") + s);
                 if (!PeaceTypes.TryGetValue(code, out b.Type)) throw new FormatException(Lang.S("Chưa hỗ trợ kiểu filter số ") + code + Lang.S(" của Peace."));
                 b.Clamp(); p.Bands.Add(b);
             }
@@ -318,7 +318,7 @@ namespace EqGon
             if (LiveText != text)
             {
                 SafeFile.Write(EqPath, text); wrote = true;
-                if (LiveText != text) throw new IOException(Lang.S("Ghi EQ xong đọc lại không khớp."));
+                if (LiveText != text) throw new IOException(Lang.S("EQ đã ghi không khớp khi đọc lại."));
             }
             string cfg = SafeFile.Read(ConfigPath);
             if (cfg != ConfigText)
