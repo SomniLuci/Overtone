@@ -49,6 +49,8 @@ Giao diện có tiếng Việt và tiếng Anh, lần mở đầu tiên theo ng�
 - Nút hông chuột để lùi và tiến, như trong File Explorer.
 - Toàn màn hình bằng Alt+Enter hoặc F11.
 - Năm kiểu phổ nhạc, chế độ ngắm bìa toàn màn hình có lời chạy theo nhạc. Lời tiếng Nhật, Hàn, Trung có thể hiện thêm dòng tiếng Anh bên dưới (máy dịch).
+- Đồng hồ VU hai kim (tùy chọn), đặt dưới bìa khi ngắm bìa hoặc thay cho thanh mức phát ra. Có mặt tối và mặt cổ điển, chỉnh được mức 0 VU. Với nhạc từ app khác, kim chỉ là ước lượng vì Windows chỉ cho biết mức đỉnh.
+- Tiết kiệm điện: giới hạn chuyển động ở khoảng 60 hình mỗi giây và vẽ ít hơn. Tự bật trên máy có pin.
 
 ## Quyền riêng tư
 

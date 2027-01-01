@@ -49,6 +49,8 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 - The side buttons of the mouse go back and forward, as in File Explorer.
 - Full screen with Alt+Enter or F11.
 - Five spectrum styles, and a full-screen Now playing view with synced lyrics. Japanese, Korean and Chinese lyrics can show an English line below each line (machine translation).
+- An optional VU meter with two needles, under the cover in Now playing or in place of the output level bar. It has a dark and a classic face, and the 0 VU level can be set. For music from other apps the needles are an estimate, because Windows reports only their peak level.
+- Power saving limits motion to about 60 frames a second and draws less. It is on by default on battery-powered PCs.
 
 ## Privacy
 
