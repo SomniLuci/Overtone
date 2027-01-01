@@ -32,6 +32,7 @@ Giao diện có tiếng Việt và tiếng Anh, lần mở đầu tiên theo ng�
 
 **Nghe nhạc**
 - FLAC, MP3, M4A, WAV, AIFF, DSF, DFF và file `.cue`, nối bài không hở.
+- Chọn một thư mục nhạc hoặc cả ổ đĩa. Thư mục của Windows và phần mềm được bỏ qua. Khi chọn cả ổ, âm thanh ngắn không có tên ca sĩ hay album cũng được bỏ qua.
 - Exclusive đưa nhạc ra DAC đúng sample rate của bài, EQ vẫn chạy.
 - Playlist, yêu thích, hàng chờ, hẹn giờ tắt, nhập playlist m3u và foobar2000.
 - Trộn bài theo tâm trạng (vui, buồn, sôi động, chill) hoặc theo thể loại. App tự nghe thử nhạc trong máy để xếp, không gửi đi đâu.
@@ -40,6 +41,7 @@ Giao diện có tiếng Việt và tiếng Anh, lần mở đầu tiên theo ng�
 **Giao diện**
 - Nền tối và nền sáng, đổi bằng một nút: giao diện mới mở ra thành vòng tròn từ nút đó. Menu và bảng nhỏ là kính mờ.
 - Màu nền (tùy chọn) lấy từ ảnh bìa bài đang phát và chuyển động theo nhạc.
+- Không có thanh tiêu đề: nền phủ tới mép trên cửa sổ. Kéo cửa sổ và chia màn hình của Windows vẫn như thường.
 - Viền màu quanh đồ thị lấy theo ảnh bìa (tùy chọn).
 - Bấm vào bìa nhỏ để phóng to ngay cạnh thư viện.
 - Thanh chỉnh vùng chuẩn hiện mờ hay rõ. Chữ trên đồ thị tự đổi sáng hoặc tối theo ảnh phía sau.

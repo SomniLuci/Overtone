@@ -32,6 +32,7 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 
 **Music**
 - FLAC, MP3, M4A, WAV, AIFF, DSF, DFF and `.cue`, with gapless playback.
+- Choose a music folder or a whole drive. Folders of Windows and of programs are left out, and so are short sounds without an artist or album when a whole drive is chosen.
 - Exclusive mode sends music to the DAC at its own sample rate, with the EQ still working.
 - Playlists, favourites, queue, sleep timer, and import from m3u and foobar2000.
 - Shuffle by mood (happy, sad, energetic, chill) or by genre. The app sorts songs by listening to the files on your computer, nothing is sent anywhere.
@@ -40,6 +41,7 @@ The interface is in English and Vietnamese. It follows the language of Windows o
 **Looks**
 - Dark and light, switched with one button: the new look opens in a circle from it. Menus and small panels are frosted glass.
 - Optional background colours that follow the cover of the current song and move with the music.
+- No title bar: the background reaches the top edge of the window. Dragging and Windows snap layouts work as usual.
 - An optional colour border around the graph, taken from the cover.
 - Click the small cover to enlarge it beside the library.
 - A slider sets how clearly the preference bounds are drawn. Labels on the graph turn light or dark to suit the picture behind them.
