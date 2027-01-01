@@ -43,7 +43,7 @@ namespace EqGon
             foreach (var n in new[] { "MediaPrev", "MediaNext" }) if (big) F<Button>(n).Foreground = new SolidColorBrush(Color.FromRgb(230, 235, 242)); else F<Button>(n).ClearValue(Control.ForegroundProperty); // in the window the style decides: soft, accent under the mouse
             play.Margin = big ? new Thickness(12, 0, 12, 0) : new Thickness(5, 0, 5, 0); F<StackPanel>("MediaInfo").Margin = big ? new Thickness(0) : new Thickness(12, 0, 0, 0); F<DockPanel>("Media").Margin = big ? new Thickness(0) : new Thickness(-6, -4, 0, 10);
             Grid.SetColumn(bar, big ? 0 : 1); Grid.SetColumnSpan(bar, big ? 3 : 1); bar.Margin = big ? new Thickness(-8, 0, -8, 0) : new Thickness(0);
-            foreach (var t in new[] { at, len }) { Grid.SetRow(t, big ? 1 : 0); t.FontSize = big ? 13 : 12; t.Foreground = big ? OnColour : (Brush)w.FindResource("Dim"); }
+            foreach (var t in new[] { at, len }) { Grid.SetRow(t, big ? 1 : 0); t.FontSize = big ? 13 : 12; if (big) t.Foreground = Skin.Night("InkSoft"); else t.SetResourceReference(TextBlock.ForegroundProperty, "Dim"); }
         }
 
         // The untouched picture, not the toned down one behind the graph.
@@ -97,7 +97,7 @@ namespace EqGon
         {
             if (!gaze) return; var t = NowTrack; F<StackPanel>("GazeKeys").Visibility = t == null ? Visibility.Collapsed : Visibility.Visible; if (t == null && gazeList) { ShowGazeList(false); return; }
             bool like = t != null && Liked(t); gazeHeart.Liked = like; Action<string, bool, string> set = (n, on, tip) => { var b = F<Button>(n); b.Opacity = on ? 1 : 0.55; b.ToolTip = tip; };
-            set("GazeLike", like, like ? Lang.S("Bỏ yêu thích") : Lang.S("Yêu thích")); set("GazeShuffle", shuffle, shuffle ? Lang.S("Trộn bài: bật") : Lang.S("Trộn bài: tắt")); set("GazeRepeat", repeat > 0, RepeatTip()); set("GazeQueue", gazeList, gazeList ? Lang.S("Ẩn danh sách bài") : Lang.S("Danh sách bài")); F<TextBlock>("GazeOne").Visibility = repeat == 2 ? Visibility.Visible : Visibility.Collapsed;
+            set("GazeLike", like, like ? Lang.S("Bỏ yêu thích") : Lang.S("Yêu thích")); set("GazeShuffle", shuffle, MixTip()); set("GazeRepeat", repeat > 0, RepeatTip()); set("GazeQueue", gazeList, gazeList ? Lang.S("Ẩn danh sách bài") : Lang.S("Danh sách bài")); F<TextBlock>("GazeOne").Visibility = repeat == 2 ? Visibility.Visible : Visibility.Collapsed;
             if (!gazeList) return; var l = SongsOf(gazeFrom); if (!Plain(gazeFrom)) l = Merge(l); var list = F<ListBox>("GazeSongs");
             if (l.Count != gazeLines.Count || !l.SequenceEqual(gazeLines.Select(x => x.T)))
             {

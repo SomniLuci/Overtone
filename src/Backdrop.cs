@@ -36,7 +36,10 @@ namespace EqGon
 
         // What a toned down picture looked like before. One loaded from the app's own copy has only the toned version, so it is brightened back.
         static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BitmapSource, BitmapSource> originals = new System.Runtime.CompilerServices.ConditionalWeakTable<BitmapSource, BitmapSource>();
-        public static BitmapSource Original(BitmapSource s)
+        public static BitmapSource Original(BitmapSource s) { lock (originals) return Untoned(s); } // asked for from two threads
+        // How bright its light parts are (19 of 20 dots are darker), 0 to 255.
+        public static double Top(BitmapSource s) { double k = 200.0 / Math.Max(s.PixelWidth, s.PixelHeight); var f = new FormatConvertedBitmap(new TransformedBitmap(s, new ScaleTransform(k, k)), PixelFormats.Bgr32, null, 0); int w = f.PixelWidth, h = f.PixelHeight; var p = new byte[w * h * 4]; f.CopyPixels(p, w * 4, 0); var count = new int[256]; for (int i = 0; i < p.Length; i += 4) count[(p[i] * 11 + p[i + 1] * 59 + p[i + 2] * 30) / 100]++; int top = 255; for (long left = w * h / 20; top > 0 && (left -= count[top]) > 0; top--) { } return top; }
+        static BitmapSource Untoned(BitmapSource s)
         {
             BitmapSource o; if (originals.TryGetValue(s, out o)) return o; var f = new FormatConvertedBitmap(s, PixelFormats.Bgr32, null, 0); int w = f.PixelWidth, h = f.PixelHeight; var p = new byte[w * h * 4]; f.CopyPixels(p, w * 4, 0);
             var count = new int[256]; for (int i = 0; i < p.Length; i += 4) count[(p[i] * 11 + p[i + 1] * 59 + p[i + 2] * 30) / 100]++; int top = 255; for (long left = w * h / 20; top > 0 && (left -= count[top]) > 0; top--) { }
@@ -44,15 +47,20 @@ namespace EqGon
         }
 
         // Quite a few covers come with a dark line of a few pixels along an edge. Enlarged it became a thick bar on the sides that are not cut off
-        // (left and right for a square cover in a wide panel), so it is cut away here. Wide frames are meant to be there and stay.
+        // (left and right for a square cover in a wide panel), so it is cut away here. Scanned prints have a white one. Wide frames are meant to be there and stay.
         public static BitmapSource Trim(BitmapSource s)
         {
             int w = s.PixelWidth, h = s.PixelHeight, max = Math.Max(3, Math.Min(w, h) / 60), deep = max + 4; if (Math.Min(w, h) < 60) return s; var f = new FormatConvertedBitmap(s, PixelFormats.Bgr32, null, 0); var cut = new int[4];
             for (int side = 0; side < 4; side++) // left, right, top, bottom
             {
-                bool tall = side < 2; int W = tall ? deep : w, H = tall ? h : deep; var p = new byte[W * H * 4]; f.CopyPixels(new Int32Rect(side == 1 ? w - deep : 0, side == 3 ? h - deep : 0, W, H), p, W * 4, 0); var line = new double[deep];
-                for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { int i = (y * W + x) * 4, k = tall ? x : y; line[side % 2 == 1 ? deep - 1 - k : k] += p[i] + p[i + 1] + p[i + 2]; }
-                double inner = (line[max] + line[max + 1] + line[max + 2] + line[max + 3]) / 4; if (inner < 75.0 * (tall ? h : w) || line[0] > 0.6 * inner) continue; int n = 0; while (n < max && line[n] < 0.85 * inner) n++; if (n < max) cut[side] = n;
+                bool tall = side < 2; int W = tall ? deep : w, H = tall ? h : deep; var p = new byte[W * H * 4]; f.CopyPixels(new Int32Rect(side == 1 ? w - deep : 0, side == 3 ? h - deep : 0, W, H), p, W * 4, 0); var line = new double[deep]; int pale = 255, lit = 0; // the darkest and the lightest dot of the outermost line
+                for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { int i = (y * W + x) * 4, k = tall ? x : y; int at = side % 2 == 1 ? deep - 1 - k : k, sum = p[i] + p[i + 1] + p[i + 2]; line[at] += sum; if (at == 0) { pale = Math.Min(pale, sum / 3); lit = Math.Max(lit, sum / 3); } }
+                double inner = (line[max] + line[max + 1] + line[max + 2] + line[max + 3]) / 4;
+                if (pale > 90 && lit - pale <= 14 && inner < 0.8 * line[0]) // the white rim of a scanned print: one even light tone that ends within a few dots
+                {
+                    double end = inner + 0.15 * (line[0] - inner); int m = 0; while (m < max && line[m] > end) m++; if (m < max) cut[side] = m; continue;
+                }
+                if (inner < 75.0 * (tall ? h : w) || line[0] > 0.6 * inner) continue; int n = 0; while (n < max && line[n] < 0.85 * inner) n++; if (n < max) cut[side] = n;
             }
             if (cut[0] + cut[1] + cut[2] + cut[3] == 0) return s; var b = new CroppedBitmap(s, new Int32Rect(cut[0], cut[2], w - cut[0] - cut[1], h - cut[2] - cut[3])); b.Freeze(); return b;
         }
@@ -71,15 +79,15 @@ namespace EqGon
 
         // Song covers are often only 300 pixels wide. Stretched by the window they turn to mush, so small pictures are enlarged here
         // once with a Lanczos filter and a little sharpening. It cannot add detail that is not in the picture.
-        const int Large = 1400; static BitmapSource lastSmall, lastLarge; static readonly object gate = new object();
+        const int Large = 1400; static readonly System.Collections.Generic.List<BitmapSource[]> enlarged = new System.Collections.Generic.List<BitmapSource[]>(); static readonly object gate = new object();
         public static BitmapSource Enlarge(BitmapSource s)
         {
-            lock (gate) if (lastSmall == s) return lastLarge; var whole = s; s = Trim(s); if (s.PixelWidth >= Large * 0.8) return s;
+            lock (gate) foreach (var q in enlarged) if (q[0] == s) return q[1]; var whole = s; s = Trim(s); if (s.PixelWidth >= Large * 0.8) return s;
             var f = new FormatConvertedBitmap(s, PixelFormats.Bgr32, null, 0); int w = f.PixelWidth, h = f.PixelHeight, W = Large, H = Math.Max(1, (int)Math.Round((double)h * W / w)); if (H > 3 * W) return s; var p = new byte[w * h * 4]; f.CopyPixels(p, w * 4, 0);
             var wide = new byte[W * h * 4]; Stretch(p, wide, h, w * 4, W * 4, w, W, 4, 4); var big = new byte[W * H * 4]; Stretch(wide, big, W, 4, 4, h, H, W * 4, W * 4);
             var soft = (byte[])big.Clone(); int R = Math.Max(1, (int)Math.Round(0.45 * W / w)); Blur(soft, H, W, W * 4, 4, R); Blur(soft, W, H, 4, W * 4, R);
             for (int i = 0; i < big.Length; i++) { double v = big[i] + 0.55 * (big[i] - soft[i]); big[i] = (byte)(v < 0 ? 0 : v > 255 ? 255 : v); }
-            var b = BitmapSource.Create(W, H, 96, 96, PixelFormats.Bgr32, null, big, W * 4); b.Freeze(); lock (gate) { lastSmall = whole; lastLarge = b; } return b;
+            var b = BitmapSource.Create(W, H, 96, 96, PixelFormats.Bgr32, null, big, W * 4); b.Freeze(); lock (gate) { enlarged.Add(new[] { whole, b }); if (enlarged.Count > 3) enlarged.RemoveAt(0); } return b;
         }
 
         // Lanczos-3 along each line: `from` pixels become `to`.
@@ -107,6 +115,8 @@ namespace EqGon
             }
             var b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgr32, null, p, w * 4); b.Freeze(); return b;
         }
+
+        public static Color Mean(BitmapSource s) { var f = new FormatConvertedBitmap(s, PixelFormats.Bgr32, null, 0); int w = f.PixelWidth, h = f.PixelHeight; var p = new byte[w * h * 4]; f.CopyPixels(p, w * 4, 0); double r = 0, g = 0, b = 0; for (int i = 0; i < p.Length; i += 4) { b += p[i]; g += p[i + 1]; r += p[i + 2]; } double n = p.Length / 4; return Color.FromRgb((byte)(r / n), (byte)(g / n), (byte)(b / n)); }
 
         // Running average of 2R+1 pixels along each of `lines` lines.
         static void Blur(byte[] p, int lines, int len, int lineStep, int step, int R)

@@ -10,19 +10,28 @@ namespace EqGon
 {
     public class Track
     {
-        public string Path = "", Title = "", Artist = "", AlbumArtist = "", Album = "", Genre = "", Year = ""; public int No, Disc, Rate, Bits; public double Length, Start, End; public long Stamp, Added, Size = -1; public string Key; // Start, End: part of a file, from a cue sheet
+        public string Path = "", Title = "", Artist = "", AlbumArtist = "", Album = "", Genre = "", Year = ""; public int No, Disc, Rate, Bits; public double Length, Start, End; public long Stamp, Added, Size = -1; public string Key, Pic, Art = ""; public int Net; // Start, End: part of a file, from a cue sheet
+        // Pic: which picture the file carries, "" = none, null = not looked at yet. Art: a picture from the net used instead. Net: what came from the net, see Library.Dress.
+        public const int NetArtist = 1, NetMaker = 2, NetAlbum = 4, NetGenre = 8, NetYear = 16, NetNo = 32;
+        string Own(int what, string v) { return (Net & what) != 0 ? "" : v; }
         public string Id { get { return Start > 0 || End > 0 ? Path + "|" + Num.S(Start) : Path; } }
         public Track Copy() { return (Track)MemberwiseClone(); }
         public string By { get { return AlbumArtist != "" ? AlbumArtist : Artist; } }
         public string Folder { get { return System.IO.Path.GetDirectoryName(Path); } }
         public string Kind { get { return System.IO.Path.GetExtension(Path).TrimStart('.').ToUpperInvariant(); } }
-        public string Song { get { return "Kensi\n" + Title + "\n" + Artist + "\n" + Album; } } // the form the rest of the app knows songs in; "Kensi" is the old name, kept because saved lyric shifts carry it
+        public string Song { get { return "Kensi\n" + Title + "\n" + Own(NetArtist, Artist) + "\n" + Own(NetAlbum, Album); } } // the form the rest of the app knows songs in; "Kensi" is the old name, kept because saved lyric shifts carry it
         public string Quality { get { return Kind + (Bits > 1 ? " " + Bits + "/" : " ") + Num.S(Math.Round(Rate / 1000.0, 1)); } }
 
-        public string Row() { return string.Join("\t", new[] { Path, Title, Artist, AlbumArtist, Album, Genre, Year, No + "", Disc + "", Rate + "", Bits + "", Num.S(Length), Num.S(Start), Num.S(End), Stamp + "", Added + "" }.Select(s => s.Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '))); }
+        // Lossless: nothing thrown away. Hi-Res: lossless with 24 bits or more, above 48 kHz, or DSD.
+        public bool Whole { get { string k = Kind; return Bits > 0 || k == "FLAC" || k == "WAV" || k == "AIF" || k == "AIFF"; } } // lossy files carry no bit depth
+        public bool HiRes { get { return Whole && (Bits == 1 || Bits >= 24 || Rate > 48000); } }
+        public string Grade { get { return HiRes ? "Hi-Res" : Whole ? "Lossless" : ""; } }
+
+        // What the file itself says, never what came from the net.
+        public string Row() { return string.Join("\t", new[] { Path, Title, Own(NetArtist, Artist), Own(NetMaker, AlbumArtist), Own(NetAlbum, Album), Own(NetGenre, Genre), Own(NetYear, Year), ((Net & NetNo) != 0 ? 0 : No) + "", ((Net & NetNo) != 0 ? 0 : Disc) + "", Rate + "", Bits + "", Num.S(Length), Num.S(Start), Num.S(End), Stamp + "", Added + "", Pic ?? "?" }.Select(s => s.Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '))); }
         public static Track FromRow(string row)
         {
-            var a = row.Split('\t'); if (a.Length != 16) return null; var t = new Track { Path = a[0], Title = a[1], Artist = a[2], AlbumArtist = a[3], Album = a[4], Genre = a[5], Year = a[6] }; double l, s, e;
+            var a = row.Split('\t'); if (a.Length != 16 && a.Length != 17) return null; var t = new Track { Pic = a.Length == 17 && a[16] != "?" ? a[16] : null, Path = a[0], Title = a[1], Artist = a[2], AlbumArtist = a[3], Album = a[4], Genre = a[5], Year = a[6] }; double l, s, e;
             return int.TryParse(a[7], out t.No) && int.TryParse(a[8], out t.Disc) && int.TryParse(a[9], out t.Rate) && int.TryParse(a[10], out t.Bits) && Num.Try(a[11], out l) && Num.Try(a[12], out s) && Num.Try(a[13], out e) && long.TryParse(a[14], out t.Stamp) && long.TryParse(a[15], out t.Added) ? With(t, l, s, e) : null;
         }
         static Track With(Track t, double l, double s, double e) { t.Length = l; t.Start = s; t.End = e; return t; }
@@ -31,12 +40,16 @@ namespace EqGon
     public static class Tags
     {
         public static readonly string[] Kinds = { ".flac", ".mp3", ".m4a", ".wav", ".aif", ".aiff", ".dsf", ".dff", ".aac", ".wma", ".ogg", ".opus" };
-        class Raw { public readonly Dictionary<string, string> D = new Dictionary<string, string>(); public byte[] Cover; public string Words; public bool Pic; public void Put(string k, string v) { v = (v ?? "").Trim('\0', ' ', '\r', '\n'); if (v != "") { string o; D[k] = D.TryGetValue(k, out o) && (k == "artist") && o != v ? o + ", " + v : D.ContainsKey(k) ? D[k] : v; } } public string Of(string k) { string v; return D.TryGetValue(k, out v) ? v : ""; } }
+        class Raw { public readonly Dictionary<string, string> D = new Dictionary<string, string>(); public byte[] Cover; public string Words, Mark; public bool Pic; public Raw Old; public void Put(string k, string v) { v = (v ?? "").Trim('\0', ' ', '\r', '\n'); if (v != "") { string o; D[k] = D.TryGetValue(k, out o) && (k == "artist") && o != v ? o + ", " + v : D.ContainsKey(k) ? D[k] : v; } } public string Of(string k) { string v; return D.TryGetValue(k, out v) ? v : ""; } }
+
+        // Tells pictures apart by their size and their beginning, so that the whole picture need not be read.
+        static string MarkOf(byte[] b, int at, long size) { ulong h = 14695981039346656037; int end = (int)Math.Min(b.Length, at + Math.Min(size, 8192)); for (int i = at; i < end; i++) h = (h ^ b[i]) * 1099511628211; return size.ToString("x") + "-" + h.ToString("x16"); }
 
         public static Track Read(string path)
         {
             var t = new Track { Path = path, Stamp = File.GetLastWriteTimeUtc(path).Ticks }; var r = new Raw(); try { Look(path, t, r); } catch (IOException) { } catch (ArgumentException) { } catch (IndexOutOfRangeException) { } catch (OverflowException) { } catch (UnauthorizedAccessException) { } // a broken tag still leaves the file name
-            t.Title = r.Of("title"); t.Artist = r.Of("artist"); t.AlbumArtist = r.Of("albumartist"); t.Album = r.Of("album"); t.Genre = r.Of("genre"); t.No = First(r.Of("no")); t.Disc = First(r.Of("disc")); var y = Regex.Match(r.Of("year"), @"\d{4}"); t.Year = y.Success ? y.Value : "";
+            if (r.Old != null) foreach (var o in r.Old.D) if (Mend(r.Of(o.Key)) == "") r.D[o.Key] = o.Value; // the old kind of tag in a WAV file knows no foreign letters: it only fills gaps
+            t.Title = Mend(r.Of("title")); t.Artist = Mend(r.Of("artist")); t.AlbumArtist = Mend(r.Of("albumartist")); t.Album = Mend(r.Of("album")); t.Genre = Mend(r.Of("genre")); t.Pic = r.Mark ?? ""; t.No = First(r.Of("no")); t.Disc = First(r.Of("disc")); var y = Regex.Match(r.Of("year"), @"\d{4}"); t.Year = y.Success ? y.Value : "";
             if (t.Title == "")
             {
                 string n = Path.GetFileNameWithoutExtension(path).Replace('_', ' ').Trim(); var m = Regex.Match(n, @"^(\d{1,3})\s*[.\-)]?\s+(.+)$"); if (m.Success && n.Length > 4) { if (t.No == 0) t.No = First(m.Groups[1].Value); n = m.Groups[2].Value.TrimStart('-', ' '); }
@@ -44,6 +57,9 @@ namespace EqGon
             }
             return t;
         }
+        // Some programs write a question mark for every letter they do not know, so that a Japanese title becomes ??????. Such parts say nothing; question marks after words are left alone.
+        static readonly Regex Lost = new Regex(@"(^|[,;/(\[（])\s*\?{2,}(?=[\s,;/)\]）]|$)"), Hollow = new Regex(@"[(\[（]\s*[)\]）]");
+        public static string Mend(string s) { if (!s.Contains("??")) return s; string o = Lost.Replace(s, "$1"); if (o == s) return s; o = Hollow.Replace(o, "").Trim(' ', ',', ';', '/', '-'); var m = Regex.Match(o, @"^[(\[（]([^()\[\]（）]+)[)\]）]$"); return m.Success ? m.Groups[1].Value.Trim() : o; }
         static int First(string s) { var m = Regex.Match(s, @"\d+"); int v; return m.Success && int.TryParse(m.Value, out v) ? v : 0; }
 
         // The picture inside the file, or one lying next to it.
@@ -53,7 +69,8 @@ namespace EqGon
             try
             {
                 var all = Directory.GetFiles(t.Folder).Where(f => Regex.IsMatch(f, @"\.(jpe?g|png|webp)$", RegexOptions.IgnoreCase)).ToList(); if (all.Count == 0) return null;
-                foreach (var n in new[] { "cover", "folder", "front", "album" }) { var f = all.FirstOrDefault(x => Path.GetFileNameWithoutExtension(x).IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0); if (f != null) return File.ReadAllBytes(f); } return all.Count <= 2 ? File.ReadAllBytes(all[0]) : null;
+                string mine = Path.GetFileNameWithoutExtension(t.Path); var own = all.FirstOrDefault(x => Path.GetFileNameWithoutExtension(x).Equals(mine, StringComparison.OrdinalIgnoreCase)); if (own != null) return File.ReadAllBytes(own);
+                foreach (var n in new[] { "cover", "folder", "front", "album" }) { var f = all.FirstOrDefault(x => Path.GetFileNameWithoutExtension(x).IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0); if (f != null) return File.ReadAllBytes(f); } return all.Count <= 2 && Directory.GetFiles(t.Folder).Count(x => Kinds.Contains(Path.GetExtension(x).ToLowerInvariant())) <= 40 ? File.ReadAllBytes(all[0]) : null; // in a folder with hundreds of songs a stray picture belongs to none of them
             }
             catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; }
         }
@@ -102,7 +119,8 @@ namespace EqGon
             while (true)
             {
                 var h = Take(f, 4); int kind = h[0] & 127; long n = Big(h, 1, 3), at = f.Position; if (kind == 0) { var b = Take(f, n); long v = Big(b, 10, 8); t.Rate = (int)(v >> 44 & 0xFFFFF); t.Bits = (int)(v >> 36 & 31) + 1; t.Length = (v & 0xFFFFFFFFFL) / (double)Math.Max(1, t.Rate); } else if (kind == 4) Vorbis(Take(f, n), r);
-                else if (kind == 6 && r.Pic) { var b = Take(f, n); long type = Big(b, 0, 4); int p = 8 + (int)Big(b, 4, 4); p += 4 + (int)Big(b, p, 4) + 16; int k = (int)Big(b, p, 4); if (p + 4 + k <= b.Length && (r.Cover == null || type == 3)) r.Cover = b.Skip(p + 4).Take(k).ToArray(); }
+                else if (kind == 6 && !r.Pic) { var b = Take(f, Math.Min(n, 65536)); long type = Big(b, 0, 4); int p = 8 + (int)Big(b, 4, 4); p += 4 + (int)Big(b, p, 4) + 16; long k = Big(b, p, 4); if (k > 100 && (r.Mark == null || type == 3)) r.Mark = MarkOf(b, p + 4, k); }
+                else if (kind == 6) { var b = Take(f, n); long type = Big(b, 0, 4); int p = 8 + (int)Big(b, 4, 4); p += 4 + (int)Big(b, p, 4) + 16; int k = (int)Big(b, p, 4); if (p + 4 + k <= b.Length && (r.Cover == null || type == 3)) r.Cover = b.Skip(p + 4).Take(k).ToArray(); }
                 f.Position = at + n; if ((h[0] & 128) != 0) break;
             }
         }
@@ -120,7 +138,7 @@ namespace EqGon
                 string id = Encoding.ASCII.GetString(b, p, v == 2 ? 3 : 4); int n = v == 2 ? (int)Big(b, p + 3, 3) : v == 4 ? Safe(b, p + 4) : (int)Big(b, p + 4, 4), flag = v == 2 ? 0 : b[p + 9], q = p + head; if (n <= 0 || q + n > end) break; p = q + n; var d = b; int stop = q + n;
                 if (v == 4 && (flag & 3) != 0) { if ((flag & 1) != 0) q += 4; if ((flag & 2) != 0) { d = Undo(b.Skip(q).Take(stop - q).ToArray(), 0); q = 0; stop = d.Length; } } int enc = d[q]; string name;
                 if (Frames.TryGetValue(id, out name)) { string s = Str(d, q + 1, stop - q - 1, enc).TrimEnd('\0').Replace("\0", ", "); if (name == "genre") s = Regex.Replace(s, @"^\(\d+\)(?=.)", ""); r.Put(name, s); }
-                else if ((id == "APIC" || id == "PIC") && r.Pic) { int z = id == "PIC" ? q + 4 : Zero(d, q + 1, stop, 0), type = d[z]; z = Zero(d, z + 1, stop, enc); if (r.Cover == null || type == 3) r.Cover = d.Skip(z).Take(stop - z).ToArray(); }
+                else if (id == "APIC" || id == "PIC") { int z = id == "PIC" ? q + 4 : Zero(d, q + 1, stop, 0), type = d[z]; z = Zero(d, z + 1, stop, enc); if (!r.Pic) { if (stop - z > 100 && (r.Mark == null || type == 3)) r.Mark = MarkOf(d, z, stop - z); } else if (r.Cover == null || type == 3) r.Cover = d.Skip(z).Take(stop - z).ToArray(); }
                 else if (id == "USLT" || id == "ULT") { int z = Zero(d, q + 4, stop, enc); r.Words = Str(d, z, stop - z, enc); }
             }
         }
@@ -144,6 +162,7 @@ namespace EqGon
                 if (id == "moov" || id == "udta" || id == "ilst" || id == "trak" || id == "mdia" || id == "minf" || id == "stbl") Mp4(f, stop, t, r, id); else if (id == "meta") { f.Position += 4; Mp4(f, stop, t, r, id); }
                 else if (id == "mvhd") { var b = Take(f, Math.Min(n - head, 40)); int s = b[0] == 1 ? 20 : 12; t.Length = Big(b, s + 4, b[0] == 1 ? 8 : 4) / (double)Math.Max(1, Big(b, s, 4)); }
                 else if (id == "stsd" && t.Rate == 0) { var b = Take(f, Math.Min(n - head, 80)); if (b.Length > 44) { string c = Id(b, 12); if (c == "mp4a" || c == "alac") { t.Rate = (int)Big(b, 40, 2); if (c == "alac") { t.Bits = (int)Big(b, 34, 2); int k = 44; if (k + 36 <= b.Length && Id(b, k + 4) == "alac") { t.Bits = b[k + 17]; t.Rate = (int)Big(b, k + 32, 4); } } } } }
+                else if (within == "ilst" && id == "covr" && !r.Pic) { var b = Take(f, Math.Min(n - head, 16 + 8192)); if (b.Length > 16 && Id(b, 4) == "data" && Big(b, 0, 4) > 116) r.Mark = MarkOf(b, 16, Big(b, 0, 4) - 16); }
                 else if (within == "ilst")
                 {
                     string key = id == "\u00A9nam" ? "title" : id == "\u00A9ART" ? "artist" : id == "aART" ? "albumartist" : id == "\u00A9alb" ? "album" : id == "\u00A9gen" ? "genre" : id == "\u00A9day" ? "year" : id == "trkn" ? "no" : id == "disk" ? "disc" : id == "\u00A9lyr" ? "words" : id == "covr" && r.Pic ? "covr" : null;
@@ -161,7 +180,7 @@ namespace EqGon
                 if (id == "fmt ") { var b = Take(f, Math.Min(n, 40)); t.Rate = BitConverter.ToInt32(b, 4); per = BitConverter.ToInt32(b, 8); t.Bits = BitConverter.ToUInt16(b, 14); }
                 else if (id == "COMM") { var b = Take(f, Math.Min(n, 18)); int ch = (int)Big(b, 0, 2); t.Bits = (int)Big(b, 6, 2); t.Rate = (int)Math.Round(Big(b, 10, 4) * Math.Pow(2, ((b[8] & 127) << 8 | b[9]) - 16414)); t.Length = Big(b, 2, 4) / (double)Math.Max(1, t.Rate); }
                 else if (id == "data") bytes = n; else if (id == "id3 " || id == "ID3 ") Id3(Take(f, n), r);
-                else if (id == "LIST" && n > 4) { var b = Take(f, n); if (Id(b, 0) == "INFO") for (int p = 4; p + 8 <= b.Length;) { string k = Id(b, p); int m = BitConverter.ToInt32(b, p + 4); if (m < 0 || p + 8 + m > b.Length) break; string v = Text(b.Skip(p + 8).Take(m).ToArray()).TrimEnd('\0'); if (k == "INAM") r.Put("title", v); else if (k == "IART") r.Put("artist", v); else if (k == "IPRD") r.Put("album", v); else if (k == "ICRD") r.Put("year", v); else if (k == "ITRK") r.Put("no", v); p += 8 + m + (m & 1); } }
+                else if (id == "LIST" && n > 4) { var b = Take(f, n); var old = r.Old ?? (r.Old = new Raw()); if (Id(b, 0) == "INFO") for (int p = 4; p + 8 <= b.Length;) { string k = Id(b, p); int m = BitConverter.ToInt32(b, p + 4); if (m < 0 || p + 8 + m > b.Length) break; string v = Text(b.Skip(p + 8).Take(m).ToArray()).TrimEnd('\0'); if (k == "INAM") old.Put("title", v); else if (k == "IART") old.Put("artist", v); else if (k == "IPRD") old.Put("album", v); else if (k == "ICRD") old.Put("year", v); else if (k == "ITRK") old.Put("no", v); p += 8 + m + (m & 1); } }
                 f.Position = at + n + (n & 1);
             }
             if (bytes > 0 && per > 0) t.Length = bytes / (double)per;
@@ -184,7 +203,7 @@ namespace EqGon
             {
                 var m = Regex.Match(raw.Trim(), "^(REM DATE|FILE|TRACK|TITLE|PERFORMER|INDEX 01)\\s+(?:\"([^\"]*)\"|(.+?))(?:\\s+(?:WAVE|MP3|AIFF|BINARY|AUDIO))?$", RegexOptions.IgnoreCase); if (!m.Success) continue; string k = m.Groups[1].Value.ToUpperInvariant(), v = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
                 if (k == "FILE") { t = null; file = null; whole = null; string p; try { p = Path.Combine(dir, v); } catch (ArgumentException) { continue; } file = File.Exists(p) ? p : new[] { ".flac", ".wav", ".m4a", ".mp3", ".aiff" }.Select(e => Path.ChangeExtension(p, e)).FirstOrDefault(File.Exists); if (file != null) whole = Read(file); }
-                else if (k == "TRACK") { t = null; if (file != null) { int no; int.TryParse(Regex.Match(v, @"\d+").Value, out no); t = new Track { Path = file, No = no, Artist = by, AlbumArtist = by, Album = album, Year = year, Rate = whole.Rate, Bits = whole.Bits, Genre = whole.Genre, Stamp = stamp, Title = "Track " + no }; l.Add(t); } }
+                else if (k == "TRACK") { t = null; if (file != null) { int no; int.TryParse(Regex.Match(v, @"\d+").Value, out no); t = new Track { Path = file, No = no, Artist = by, AlbumArtist = by, Album = album, Year = year, Rate = whole.Rate, Bits = whole.Bits, Genre = whole.Genre, Pic = whole.Pic, Stamp = stamp, Title = "Track " + no }; l.Add(t); } }
                 else if (k == "INDEX 01") { var q = Regex.Match(v, @"(\d+):(\d+):(\d+)"); if (t != null && q.Success) { t.Start = int.Parse(q.Groups[1].Value) * 60 + int.Parse(q.Groups[2].Value) + int.Parse(q.Groups[3].Value) / 75.0; int i = l.IndexOf(t); if (i > 0 && l[i - 1].Path == t.Path) { l[i - 1].End = t.Start; l[i - 1].Length = t.Start - l[i - 1].Start; } t.Length = Math.Max(0, whole.Length - t.Start); } }
                 else if (k == "REM DATE") year = v; else if (k == "TITLE") { if (t != null) t.Title = v; else if (l.Count == 0) album = v; } else if (k == "PERFORMER") { if (t != null) t.Artist = v; else if (l.Count == 0) by = v; }
             }

@@ -81,14 +81,14 @@ namespace EqGon
         {
             var b = F<CheckBox>("Lyric"); b.Checked += delegate { if (!syncing) SetLyric(true); }; b.Unchecked += delegate { if (!syncing) SetLyric(false); };
             shifts = new LyricShift(Path.Combine(data, "loi-lech.txt")); F<Button>("WordSooner").Click += delegate { MoveWords(-0.5); }; F<Button>("WordLater").Click += delegate { MoveWords(0.5); };
-            F<Button>("GazeWord").Click += delegate { if (gazeList) { ShowGazeList(false); if (!lyric) SetLyric(true); } else SetLyric(!lyric); }; F<Canvas>("GazeWords").SizeChanged += delegate { LayWords(); };
+            F<Button>("GazeWord").Click += delegate { if (gazeList) { ShowGazeList(false); if (!lyric) SetLyric(true); } else SetLyric(!lyric); }; F<Canvas>("GazeWords").SizeChanged += delegate { LayWords(); }; F<Button>("GazeTrans").Click += delegate { if (trans && transBad == songNow) { transBad = null; NeedTrans(); } else SetTrans(!trans); };
         }
 
         void SetLyric(bool on) { lyric = on; if (!on) { words = null; wordsFor = null; } NeedWords(); SaveState(); UpdateStatus(); ShowWords(); }
         void MoveWords(double by) { if (words == null || songNow == null) return; shifts.Move(songNow, by); wordShift = shifts.Of(songNow); NameWords(); FollowWords(TimeNow(clock.Elapsed.TotalSeconds), true); }
         void NameWords()
         {
-            bool on = words != null && lyric && wordsFor == songNow && !gazeList; foreach (var n in new[] { "WordSooner", "WordLater" }) F<Button>(n).Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+            bool on = words != null && lyric && wordsFor == songNow && !gazeList; foreach (var n in new[] { "WordSooner", "WordLater" }) F<Button>(n).Visibility = on ? Visibility.Visible : Visibility.Collapsed; NameTrans(on);
             F<Button>("GazeWord").Content = !lyric ? Lang.S("Lời: tắt") : songNow == null ? Lang.S("Lời: chờ bài") : wordsFor != songNow ? Lang.S("Lời: đang tìm") : words == null ? Lang.S("Lời: chưa có") : wordShift == 0 ? Lang.S("Lời: bật") : Lang.S("Lời: ") + (wordShift > 0 ? Lang.S("trễ ") : Lang.S("sớm ")) + Num.S(Math.Abs(wordShift)).Replace('.', Lang.En ? '.' : ',') + Lang.S(" giây");
         }
         void NeedWords() { wordsDue = lyric && gaze && songNow != null && wordsFor != songNow; }
@@ -123,7 +123,7 @@ namespace EqGon
                 var line = x; var t = new TextBlock { Text = line.Text, FontSize = 30, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(0, 9, 0, 9), Opacity = 0.35, Cursor = Cursors.Hand };
                 t.MouseLeftButtonUp += delegate { if (timeLen > 1) SeekTo((line.At + wordShift) / timeLen); }; list.Children.Add(t);
             }
-            LayWords();
+            LayWords(); NeedTrans();
         }
 
         void LayWords() { var c = F<Canvas>("GazeWords"); if (words == null || c.ActualWidth < 1) return; F<StackPanel>("WordList").Width = c.ActualWidth; wordsTall = c.ActualHeight; wordAt = -2; F<StackPanel>("WordList").UpdateLayout(); FollowWords(TimeNow(clock.Elapsed.TotalSeconds), false); }

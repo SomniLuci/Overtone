@@ -56,7 +56,7 @@ namespace EqGon
     {
         public readonly int Rate, In, Out, Bits, Size; public readonly bool Real; // Bits: that carry sound; Size: bytes for each number. In, Out: channels
         EqChain now, old; int mix; readonly int mixAll; double level = -1; double[] x = new double[0], y = new double[0]; uint dice = 2463534242;
-        public double Peak; public bool Pure { get; private set; } // Pure: the last piece went out bit for bit
+        public double Peak, Level; public bool Pure { get; private set; } // Pure: the last piece went out bit for bit
         public Exact(int rate, int chIn, int chOut, int bits, int size, bool real) { Rate = rate; In = chIn; Out = chOut; Bits = bits; Size = size; Real = real; mixAll = Math.Max(1, rate / 50); }
         public int Frame { get { return Out * Size; } }
         public double[] Last { get { return x; } } // the last piece as numbers, In channels
@@ -78,7 +78,7 @@ namespace EqGon
                 double step = 1.0 / mixAll; if (level == volume) { if (level != 1) for (int i = 0; i < n; i++) x[i] *= level; }
                 else for (int f = 0, i = 0; f < frames; f++) { level = level < volume ? Math.Min(volume, level + step) : Math.Max(volume, level - step); for (int c = 0; c < In; c++) x[i++] *= level; }
             }
-            double top = Peak; for (int i = 0; i < n; i++) { double a = Math.Abs(x[i]); if (a > top) top = a; } Peak = top; Pack(frames, to);
+            double top = 0; for (int i = 0; i < n; i++) { double a = Math.Abs(x[i]); if (a > top) top = a; } if (top > Peak) Peak = top; if (top > Level) Level = top; Pack(frames, to); // the same peak twice, each for a reader of its own: what may clip, and the bar on screen
         }
 
         void Pack(int frames, byte[] to)

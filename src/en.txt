@@ -73,7 +73,7 @@ So mù, lượt 	Blind test, round
 Bấm nghe cả Bản 1 và Bản 2, đang nghe bản hay hơn thì bấm Thích bản này.	Listen to both Version 1 and Version 2. While the better one plays, click I like this one.
 Bài này không có bìa để xem.	This song has no cover to show.
 Thoát toàn màn hình (Esc)	Leave full screen (Esc)
-Toàn màn hình (F11)	Full screen (F11)
+Toàn màn hình (Alt+Enter hoặc F11)	Full screen (Alt+Enter or F11)
 Ẩn 	Hide the
 Hiện 	Show the
 danh sách EQ	EQ list
@@ -251,7 +251,6 @@ EQ này có sẵn rồi: \"	You already have this EQ: \"
 Đã dán thành \"	Pasted as \"
 , chọn Tai nghe: Tất cả để thấy	, choose Headphone: All to see it
 Chưa có ảnh để ngắm. Bật Theo bài hát hoặc chọn Ảnh nền trong Giao diện trước nhé.	There is no picture to show yet. Turn on Follow song or choose a Background under Look first.
-Kính cần Ambient có màu phía sau. Bật Theo bài hát hoặc chọn Ảnh nền nhé.	Glass needs Ambient colours behind it. Turn on Follow song or choose a Background.
 Đường EQ đang được giấu, cứ nghe bằng tai thôi	The EQ curve is hidden, just use your ears
  sau EQ	 with EQ
  gốc	 stock
@@ -508,10 +507,6 @@ Lặp lại	Repeat
 Đổi sang tiếng Anh?	Switch to Vietnamese?
 App sẽ mở lại ngay để đổi tiếng. Nhạc đang phát trong app sẽ dừng.	The app reopens right away to change the language. Music playing in the app stops.
 Đổi	Switch
-Khung thường	Plain
-Kính lỏng	Liquid glass
-Kiểu khung	Panel style
-Khung thường, khung kính, hoặc kính lỏng bẻ cong màu và ảnh phía sau. Hai kiểu kính cần Ambient.	Plain panels, glass, or liquid glass that bends the colours and picture behind it. Both kinds of glass need Ambient.
 Danh sách bài	Song list
 Ẩn danh sách bài	Hide the song list
 Đổi danh sách	Choose another list
@@ -535,3 +530,112 @@ Quầng sáng	Haze
 Dải lụa, sáng theo EQ, quầng sáng, neon hoặc sóng	Silk, lit EQ curve, haze, neon or wave
 Đường EQ	EQ curve
 Đường EQ, đường gốc và các chấm band. Bỏ tick để ngắm phổ nhạc và ảnh nền. EQ vẫn chạy, chỉ là không kéo band trên đồ thị được.	The EQ curve, the stock curve and the band dots. Untick to enjoy the spectrum and the background. The EQ keeps working; bands just cannot be dragged on the graph.
+Kết hợp thêm	Combine with
+Lấy lại	Take back
+Đã bỏ khỏi thư viện	Removed from the library
+Dừng tìm bìa và tag	Stop looking for covers and tags
+Tìm bìa và tag còn thiếu (	Find missing covers and tags (
+ bài)	 songs)
+Bài đã bỏ khỏi thư viện (	Songs removed from the library (
+Lấy lại thư mục 	Take back the folder 
+Tìm bìa và tag trên mạng cho 	Look online for covers and tags of 
+ bài?	 songs?
+App gửi tên bài và ca sĩ của các bài này lên Apple và Deezer để tìm, không thấy bìa thì hỏi thêm YouTube. Bìa và thông tin tìm được chỉ lưu trong app, file nhạc không bị sửa.	The titles and artists of these songs are sent to Apple and Deezer, and to YouTube when no cover turns up. What is found is kept in the app only, the music files are not changed.
+ Mất khoảng 	 It takes about 
+ phút, cứ để chạy nền.	 minutes and runs in the background.
+Tìm	Look
+Đang tìm bìa và tag: 	Looking for covers and tags: 
+, được 	, found 
+Không vào được mạng, dừng tìm bìa và tag.	No connection, stopped looking for covers and tags.
+Tìm bìa và tag bị lỗi: 	Looking for covers and tags failed: 
+Đã dừng. 	Stopped. 
+Tìm được bìa hoặc tag cho 	Found a cover or tags for 
+ bài. File nhạc giữ nguyên.	 songs. The music files are unchanged.
+Đã bỏ bìa và tag lấy trên mạng, về như trong file.	Online cover and tags removed, back to what the file says.
+ bài. File vẫn còn nguyên, muốn lấy lại thì bấm Thư mục nhạc.	 songs. The files are still there, to take them back click Music folders.
+Đã bỏ khỏi thư viện: 	Removed from the library: 
+Đã bỏ thư mục này khỏi thư viện, file vẫn còn nguyên. Muốn lấy lại thì bấm Thư mục nhạc.	Folder removed from the library, the files are still there. To take it back, click Music folders.
+Đã đưa 	Took 
+ bài trở lại thư viện.	 songs back into the library.
+Đưa lại vào thư viện	Take back into the library
+Lấy bìa và tag trên mạng	Get cover and tags online
+Bỏ bìa và tag lấy trên mạng	Remove online cover and tags
+Bỏ thư mục này khỏi thư viện	Remove this folder from the library
+Bỏ khỏi thư viện	Remove from the library
+Vui	Happy
+Buồn	Sad
+Sung	Energetic
+Tâm trạng	Moods
+Tâm trạng: 	Mood: 
+chưa xếp	none yet
+Không lời	Instrumental
+Đang nghe thử kho nhạc để chia tâm trạng: 	Listening to your library to sort moods: 
+ bài. Cứ nghe nhạc bình thường.	 songs. Keep playing music as usual.
+App tự đoán từ tiếng nhạc. Bài nào xếp sai thì nhấp phải vào bài để sửa.	Guessed from the sound. Right-click a song to correct it.
+Thể loại, 	Genre, 
+App đang nghe thử kho nhạc, đợi chút rồi chọn lại nhé.	Still listening to your library, try again in a moment.
+Chưa có bài nào thuộc loại này.	No songs of this kind yet.
+Đang trộn: 	Shuffling: 
+cả kho nhạc	the whole library
+Trộn cả kho nhạc	Shuffle the whole library
+Trộn nhạc 	Shuffle 
+Bỏ khỏi 	Remove from 
+Xếp vào 	Put in 
+Để app tự đoán lại	Let the app guess again
+. Nhấp phải để trộn theo tâm trạng, thể loại.	. Right-click to shuffle by mood or genre.
+Sắp xếp	Sort
+Sắp xếp: 	Sorted by: 
+Tên A → Z	Name A → Z
+Tên Z → A	Name Z → A
+Ca sĩ A → Z	Artist A → Z
+Ca sĩ Z → A	Artist Z → A
+Năm, mới trước	Year, newest first
+Năm, cũ trước	Year, oldest first
+Mới thêm trước	Recently added first
+Nhiều bài trước	Most songs first
+Nghe nhiều trước	Most played first
+Theo ca sĩ, album	By artist, album
+Thứ tự playlist	Playlist order
+file số đo không đọc được	the measurement file could not be read
+Diffuse Field nghiêng 	Diffuse Field, tilt 
+Số đo được tải từ kho AutoEq trên GitHub khi bạn bấm Khớp ngay. Tải một lần, sau đó không cần mạng.	The measurement is downloaded from the AutoEq collection on GitHub when you press Match now. Once only, after that no internet is needed.
+ bản đo	 measurements
+ mẫu	 models
+Đang tải	Downloading
+Khớp ngay	Match now
+Đang tải số đo của 	Downloading the measurement by 
+không vào được mạng	no internet connection
+Chưa tải được: 	Could not download: 
+. Thử lại, chọn bản đo khác, hoặc nhập file số đo.	. Try again, pick another measurement, or import a measurement file.
+LỖI lưu số đo: 	ERROR saving the measurement: 
+ đã theo 	 now follows 
+ dB. Số đo: 	 dB. Measured by 
+Số đo	Measurement
+File này không phải bảng tần số và dB từ 20 Hz tới trên 9 kHz.	This file is not a table of frequencies and dB from 20 Hz to above 9 kHz.
+Tai của tôi	My headphone
+Số đo này đo trên máy nào?	Which rig was this measured on?
+Chọn đúng thì target mới khớp. Trang squig.link thường ghi ở phần giới thiệu: IEM hầu hết là 711, headphone hầu hết là GRAS hoặc KB.	The target only fits if this is right. squig.link sites usually say it in their introduction: most IEMs are on a 711, most headphones on GRAS or KB ears.
+file của bạn	your file
+Đã đọc 	Read 
+. Chọn target rồi bấm Khớp ngay.	. Pick a target, then press Match now.
+Chọn từ kho tai nghe...	Pick from the collection...
+Chọn tai nghe của bạn	Choose your headphone
+Đóng (Esc)	Close (Esc)
+Nhập file số đo	Import a measurement
+File txt hoặc csv tải từ squig.link, REW... Chọn cả L và R thì app lấy trung bình.	A txt or csv file from squig.link, REW... Choose both L and R and the app takes their mean.
+ Tai này hụt tiếng quá nhiều nên chỉ nâng tối đa 12 dB.	 This one lacks so much that it is raised by 12 dB at most.
+Chuyển sang nền tối	Switch to dark
+Chuyển sang nền sáng	Switch to light
+Phóng to bìa	Enlarge the cover
+Thu nhỏ bìa	Make the cover small
+Ngắm bìa toàn màn hình	Full screen cover view
+Dịch: tắt	English: off
+Dịch: bật	English: on
+Dịch: đang dịch	English: translating
+Dịch: lỗi, thử lại	English: failed, try again
+Hiện thêm dòng tiếng Anh nhỏ dưới lời Nhật, Hàn, Trung. Khi bật, app gửi lời bài đang nghe tới Google Dịch. Tắt thì không gửi gì.	Shows a small English line under Japanese, Korean and Chinese lyrics. While it is on, the lyrics of the song playing are sent to Google Translate. While it is off, nothing is sent.
+ bài. Bài chưa nghe tới tạm xếp theo thể loại, tên bài và ca sĩ.	 songs. Until then, songs are placed by genre, title and artist.
+Mờ	Faint
+Rõ	Clear
+Vùng chuẩn hiện mờ hay rõ. Ở giữa là mức mặc định. Chỉ đổi cách vẽ, không đụng tới EQ.	How clearly the bounds are drawn. The middle is the default. Only the drawing changes, never the EQ.
+Độ rõ của vùng chuẩn	How clear the bounds are

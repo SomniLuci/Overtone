@@ -7,10 +7,11 @@ namespace EqGon
 {
     public class Target
     {
-        public string Key, Name, Rig; double[] need; Func<double, double> shape; // shape: over Diffuse Field on the B&K 5128, where the Cosmo comes from Zone
+        public string Key, Name, Rig; double[] need, curve; Func<double, double> shape; // shape: over Diffuse Field on the B&K 5128, where the Cosmo comes from Zone
 
         static Target On(string key, string name, string rig, string data) { return new Target { Key = key, Name = name, Rig = rig, need = data.Split(',').Select(x => double.Parse(x, Num.Inv)).ToArray() }; }
         static Target Hats(string key, string name, Func<double, double> shape) { return new Target { Key = key, Name = name, Rig = BK, shape = shape }; }
+        public static Target Of(string key, string name, string rig, double[] curve) { return new Target { Key = key, Name = name, Rig = rig, curve = curve }; } // for the headphones of Bank.cs: the target itself, on the rig they were measured on
         static Func<double, double> Tilt(double db) { return f => -db * Math.Log10(f / 1000) / 3; } // db over the whole 20 Hz - 20 kHz
 
         const string BK = "B&K 5128", KB5 = "GRAS KB50xx", KB0 = "711 + KB006x"; static readonly string V = Lang.S("máy của VSG");
@@ -32,12 +33,13 @@ namespace EqGon
             Hats("df10-bk", Lang.S("Diffuse Field nghiêng 10 dB"), Tilt(10)),
             Hats("mid-bk", Lang.S("Giữa vùng chuẩn"), f => (Zone.At(Zone.Hi, f) + Zone.At(Zone.Lo, f)) / 2),
         };
-        public static Target Find(string key) { return All.FirstOrDefault(t => t.Key == key); }
+        public static Target[] List { get { return Zone.Own == null ? All : Bank.Targets(Zone.Own); } } // what can be chosen for the headphone that is on
+        public static Target Find(string key) { return All.FirstOrDefault(t => t.Key == key) ?? (key.StartsWith("tai-") ? Bank.Find(key) : null); }
 
         // The EQ this target asks for on the chosen headphone and pads, at the level the bounds use.
         public double[] Need()
         {
-            var e = Zone.F.Select((f, i) => shape != null ? shape(f) - Zone.Phone(i) : need[i] + Pads.Delta[Zone.Pad][i]).ToArray();
+            var e = Zone.F.Select((f, i) => curve != null ? (Zone.Own == null ? 0 : curve[i] - Zone.Own.Raw[i]) : shape != null ? shape(f) - Zone.Phone(i) : need[i] + Pads.Delta[Zone.Pad][i]).ToArray();
             double m = Zone.F.Select((f, i) => i).Where(i => Zone.F[i] >= 157.5 && Zone.F[i] <= 2520).Average(i => e[i]); return e.Select(v => v - m).ToArray();
         }
         public double[] ForEq(Preset p) { double m = Zone.Level(p); return Need().Select(v => v + m).ToArray(); }

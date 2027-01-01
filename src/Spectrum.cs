@@ -34,6 +34,8 @@ namespace EqGon
         IAudioClient client; IAudioCaptureClient cap; float[] tmp = new float[0]; DateTime retry, check; string id = "";
         public double Rate = 48000;
 
+        // A session of its own in Windows, hidden from the volume list: in the one shared with the player, a paused or quiet song would turn this down too, and it would hear nothing of other apps.
+        static Guid session = Guid.NewGuid(); const int Flags = 0x20000 | 0x80000 | 0x20000000; // loopback, volume not remembered, not listed
         public static bool Barred; // tests: never listens to the device, whatever happens
         bool Open()
         {
@@ -42,7 +44,7 @@ namespace EqGon
             if (((IMMDeviceEnumerator)(object)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d) != 0 || d.Activate(ref iid, 23, IntPtr.Zero, out o) != 0) return false;
             if (d.GetId(out id) != 0) id = ""; var c = (IAudioClient)o; if (c.GetMixFormat(out f) != 0) return false;
             int rate = Marshal.ReadInt32(f, 4), bits = Marshal.ReadInt16(f, 14); channels = Marshal.ReadInt16(f, 2);
-            int hr = bits == 32 ? c.Initialize(0, 0x20000, 5000000, 0, f, IntPtr.Zero) : -1; Marshal.FreeCoTaskMem(f); if (hr != 0) return false;
+            int hr = -1; if (bits == 32) { var s = Marshal.AllocHGlobal(16); try { Marshal.StructureToPtr(session, s, false); hr = c.Initialize(0, Flags, 5000000, 0, f, s); } finally { Marshal.FreeHGlobal(s); } } Marshal.FreeCoTaskMem(f); if (hr != 0) { Marshal.ReleaseComObject(c); return false; }
             iid = typeof(IAudioCaptureClient).GUID; if (c.GetService(ref iid, out o) != 0 || c.Start() != 0) return false;
             client = c; cap = (IAudioCaptureClient)o; step = Math.Max(1, (int)Math.Round(rate / 48000.0)); Rate = (double)rate / step; have = 0; sum = 0; return true;
         }
@@ -67,7 +69,7 @@ namespace EqGon
                     cap.ReleaseBuffer(n); any = true;
                     for (int i = 0; i < n; i++)
                     {
-                        if (!silent) { double v = 0; for (int k = 0; k < channels; k++) v += tmp[i * channels + k]; sum += v / Math.Min(2, channels); }
+                        if (!silent) { double v = 0; for (int k = 0; k < channels; k++) v += tmp[i * channels + k]; if (v > -64 && v < 64) sum += v / Math.Min(2, channels); } // anything else is no sound, and one such value would spoil all that follows
                         if (++have >= step) { ring[at] = (float)(sum / step); at = (at + 1) % N; have = 0; sum = 0; }
                     }
                 }
@@ -88,7 +90,8 @@ namespace EqGon
 
         public Spectrum() { IsHitTestVisible = false; ClipToBounds = true; RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.Linear); Stop(); }
 
-        public void Stop() { src.Close(); Move(false); for (int i = 0; i < level.Length; i++) level[i] = shown[i] = -120; if (!blank) { blank = true; InvalidateVisual(); } }
+        public Action<string> Trouble; int again; bool wasOwn; // Trouble: told once when listening stays mute although there is sound
+        public void Stop() { src.Close(); again = 0; top = -50; Move(false); for (int i = 0; i < level.Length; i++) level[i] = shown[i] = -120; if (!blank) { blank = true; InvalidateVisual(); } }
 
         // While it is on show the sound is measured 60 times a second and the curve glides on every frame of the screen, whatever its rate.
         void Move(bool on) { if (on == moving) return; moving = on; last = TimeSpan.Zero; if (on) CompositionTarget.Rendering += Glide; else CompositionTarget.Rendering -= Glide; }
@@ -106,7 +109,7 @@ namespace EqGon
         {
             double up = 1 - Math.Exp(-dt / 0.045), down = 1 - Math.Exp(-dt / 0.18);
             for (int i = 0; i < t.Length; i++) shown[i] += (t[i] - shown[i]) * (t[i] > shown[i] ? up : down);
-            if (look == 0) Calm(dt); InvalidateVisual();
+            if (look == 0 || also == 0) Calm(dt); InvalidateVisual();
         }
 
         public Func<double[], double> Own; public double[] Tilt; // Own: the sound of the player and its rate, no capturing needed; 0 = another app plays, listen to Windows. Tilt: what the EQ still does to it afterwards, dB
@@ -116,9 +119,9 @@ namespace EqGon
         public void Update(double loud = 0) { heard = loud; if (!moving || clock.Elapsed.TotalSeconds - glided > 0.1) { Measure(0.05, loud); goal = null; } } // 20 times a second from the app; while the curve moves, its frames do the measuring
         void Measure(double dt, double loud)
         {
-            double[] now = null; double own = Own == null ? 0 : Own(x); if (own > 0) { src.Close(); deaf = 0; now = Analyse(x, y, own); if (Tilt != null) for (int i = 0; i < now.Length; i++) now[i] += Tilt[i]; } else if (!draws) { } else if (src.Read()) { src.Copy(x); now = Analyse(x, y, src.Rate); }
-            double max = -120; if (now != null) max = Loudest(now); if (own <= 0 && draws && loud > 0.02 && max < -100) { deaf += dt; if (deaf > 3) { deaf = 0; src.Close(); } } else deaf = 0; max = -120; // three seconds of nothing while the output is loud: that capture is stuck, open it again
-            for (int i = 0; i < level.Length; i++) { level[i] = Math.Max(now == null ? -120 : now[i], level[i] - 36 * dt); max = Math.Max(max, level[i]); }
+            double[] now = null; double own = Own == null ? 0 : Own(x); if (own != 0 != wasOwn) { wasOwn = own != 0; top = Math.Min(top, -35); } if (own < 0) { src.Close(); deaf = 0; } else if (own > 0) { src.Close(); deaf = 0; now = Analyse(x, y, own); if (Tilt != null) for (int i = 0; i < now.Length; i++) now[i] += Tilt[i]; } else if (!draws) { } else if (src.Read()) { src.Copy(x); now = Analyse(x, y, src.Rate); }
+            double max = -120; if (now != null) max = Loudest(now); if (own == 0 && draws && loud > 0.02 && max < -100) { deaf += dt; if (deaf > 3) { deaf = 0; src.Close(); if (++again == 3 && Trouble != null) Trouble("pho: mo lai 3 lan van im, muc ra " + Num.S(loud)); } } else { deaf = 0; if (max > -100) again = 0; } max = -120; // three seconds of nothing while the output is loud: that capture is stuck, open it again
+            for (int i = 0; i < level.Length; i++) { double v = now == null || double.IsNaN(now[i]) ? -120 : Math.Min(40, now[i]); level[i] = Math.Max(v, level[i] - 36 * dt); max = Math.Max(max, level[i]); }
             top = Math.Max(-55, Math.Max(max, top - 2 * dt)); bool dead = max < -100; if (dead && blank) return; if (dead != blank) InvalidateVisual(); blank = dead; Move(!dead && draws);
         }
 
@@ -158,7 +161,7 @@ namespace EqGon
         }
         static double Pow(double[] x, double[] y, int k) { return k < x.Length / 2 ? x[k] * x[k] + y[k] * y[k] : 0; }
 
-        static void Fft(double[] re, double[] im)
+        internal static void Fft(double[] re, double[] im)
         {
             int n = re.Length;
             for (int i = 1, j = 0; i < n; i++) { int b = n >> 1; for (; (j & b) != 0; b >>= 1) j ^= b; j ^= b; if (i < j) { double t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
@@ -179,12 +182,15 @@ namespace EqGon
 
         // ---------- how it looks ----------
         public static readonly string[] Looks = { Lang.S("Dải lụa"), Lang.S("Sáng theo EQ"), Lang.S("Quầng sáng"), "Neon", Lang.S("Sóng") };
-        int look; bool tinted = true; Color accent = App.Teal; double flow; // flow: how far the silk has drifted, faster in loud music
+        int look, also = -1, layer; bool tinted = true, low; Color accent = App.Teal; double flow; // flow: how far the silk has drifted, faster in loud music
         public Func<double[]> Rope; // where the EQ curve runs
-        public int Look { get { return look; } set { look = Math.Max(0, Math.Min(Looks.Length - 1, value)); fill = null; InvalidateVisual(); } }
+        public int Look { get { return look; } set { look = Math.Max(0, Math.Min(Looks.Length - 1, value)); if (also == look) also = -1; fill = null; InvalidateVisual(); } }
+        public int Also { get { return also; } set { also = value >= 0 && value < Looks.Length && value != look ? value : -1; fill = null; InvalidateVisual(); } } // a second look together with the first, -1 = none
+        public bool Low { get { return low; } set { if (low == value) return; low = value; fill = null; InvalidateVisual(); } } // no numbers below the graph: everything stands on the lower edge of the panel
         public bool Tinted { get { return tinted; } set { tinted = value; fill = null; InvalidateVisual(); } } // in the colour of the app instead of blue
+        public void Fresh() { fill = null; InvalidateVisual(); } // the window went from dark to light or back
         public Color Accent { set { if (accent == value) return; accent = value; if (tinted) { fill = null; InvalidateVisual(); } } }
-        Color Tone(byte a, double light = 0) { var c = tinted ? accent : Color.FromRgb(124, 160, 236); Func<byte, byte> up = v => (byte)(v + (255 - v) * light); return Color.FromArgb(a, up(c.R), up(c.G), up(c.B)); }
+        Color Tone(byte a, double light = 0) { bool day = Skin.Day; var c = tinted ? accent : day ? Color.FromRgb(58, 104, 200) : Color.FromRgb(124, 160, 236); Func<byte, byte> up = v => (byte)(day ? v * (1 - 0.3 * light) : v + (255 - v) * light); /* on white a highlight is a deeper colour, not a paler one */ return Color.FromArgb(a, up(c.R), up(c.G), up(c.B)); }
         static Brush Flat(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
         static Pen Stroke(Color c, double w) { var p = new Pen(Flat(c), w) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }; p.Freeze(); return p; }
 
@@ -221,17 +227,25 @@ namespace EqGon
 
         protected override void OnRender(DrawingContext d)
         {
-            if (blank) return; var r = Graph.Frame(RenderSize); if (r.Width < 20 || r.Height < 20) return;
+            if (blank) return; var r = Graph.Frame(RenderSize); if (r.Width < 20 || r.Height < 20) return; if (low) r.Height = Math.Max(20, RenderSize.Height - r.Top);
             if (fill == null || fillFor != r || all.Width != RenderSize.Width)
             {
-                fillFor = r; all = new Rect(0, r.Top, RenderSize.Width, r.Height); Weave(); fill = look == 3 ? Fade(46, 0) : look == 4 ? Fade((byte)(tinted ? 105 : 125), (byte)(tinted ? 6 : 10)) : Brushes.Transparent;
-                tube = look == 3 ? new[] { Ends(Tone(18), 15), Ends(Tone(30), 9), Ends(Tone(70), 5), Ends(Tone(235, 0.55), 1.7) } : new[] { Ends(tinted ? Tone(150, 0.25) : ((SolidColorBrush)Line.Brush).Color, tinted ? 1.3 : Line.Thickness) };
+                fillFor = r; all = new Rect(0, r.Top, RenderSize.Width, r.Height); Weave(); fill = Brushes.Transparent; for (layer = 0; layer < 2; layer++)
+                {
+                    int k = layer == 0 ? look : also; fills[layer] = k == 3 ? Fade(46, 0) : k == 4 ? Fade((byte)(tinted ? 105 : 125), (byte)(tinted ? 6 : 10)) : Brushes.Transparent;
+                    tubes[layer] = k == 3 ? new[] { Ends(Tone(18), 15), Ends(Tone(30), 9), Ends(Tone(70), 5), Ends(Tone(235, 0.55), 1.7) } : new[] { Ends(tinted ? Tone(150, 0.25) : (Skin.Day ? Color.FromArgb(150, 58, 104, 200) : ((SolidColorBrush)Line.Brush).Color), tinted ? 1.3 : Line.Thickness) };
+                }
             }
-            if (look == 0) { Silk(d, r); return; } if (look == 1) { Along(d, r); return; } if (look == 2) { Haze(d, r); return; }
-            var p = Points(shown, r); var at = Spread(p.Select(q => q.Y).ToArray()); double much = look == 3 ? 0.5 : 0.28; p = Reach(p); var line = Curve(p, r, false); d.DrawGeometry(fill, null, Curve(p, r, true));
+            // Two together: mist at the back, then cloth and waves, thin lines in front.
+            bool swap = also >= 0 && Depth[also] < Depth[look]; layer = swap ? 1 : 0; One(d, r, swap ? also : look); if (also >= 0) { layer = 1 - layer; One(d, r, swap ? look : also); } layer = 0;
+        }
+        static readonly int[] Depth = { 1, 3, 0, 4, 2 }; readonly Brush[] fills = new Brush[2]; readonly Pen[][] tubes = new Pen[2][];
+        void One(DrawingContext d, Rect r, int what)
+        {
+            if (what == 0) { Silk(d, r); return; } if (what == 1) { Along(d, r); return; } if (what == 2) { Haze(d, r); return; } bool neon = what == 3; var tube = tubes[layer];
+            var p = Points(shown, r); var at = Spread(p.Select(q => q.Y).ToArray()); double much = neon ? 0.5 : 0.28; p = Reach(p); var line = Curve(p, r, false); d.DrawGeometry(fills[layer], null, Curve(p, r, true));
             Glow(d, 100, (x, v) => { double q = 1 - Crisp(x / 120.0); if (q <= 0) return 0; double off = (all.Top + v * all.Height - at[x]) / (9 + 16 * q); return off * off > 6 ? 0 : much * q * Math.Exp(-off * off); }, 0); foreach (var s in tube) d.DrawGeometry(null, s, line); // neon is a light tube: wide and faint below, thin and nearly white on top
         }
-        Pen[] tube = new Pen[0];
 
         // ---------- silk: three translucent ribbons that turn over as they drift. No lines inside: the cloth gets denser towards one edge, and that edge catches the light ----------
         const int Ribbons = 3; readonly Pen[] hem = new Pen[Ribbons]; readonly double[] calm = new double[121];
@@ -275,7 +289,7 @@ namespace EqGon
                 for (int x = 0; x < 121; x++) { double a = 9, z = -9; for (int q = Math.Max(0, x - 1); q <= Math.Min(120, x + 1); q++) { a = Math.Min(a, mm[q] - Math.Abs(ww[q])); z = Math.Max(z, mm[q] + Math.Abs(ww[q])); } lo[x] = a - 0.035; hi[x] = z + 0.035; } // nothing to work out further away
                 // the shadow this ribbon throws on what lies behind it: a thin one close by and a wide faint one, both without edges and in a dark shade of the cloth
                 Func<int, double, double, double, double> veil = (x, y, soft, drop) => { double v = y - drop, w = Math.Abs(ww[x]), a = (v - mm[x] + w) / soft + 0.5, z = (mm[x] + w - v) / soft + 0.5; if (a <= 0 || z <= 0) return 0; a = a > 1 ? 1 : a * a * (3 - 2 * a); z = z > 1 ? 1 : z * z * (3 - 2 * z); double s = ((v - mm[x]) / ww[x] + 1) / 2; s = s < 0 ? 0 : s > 1 ? 1 : s * s * (3 - 2 * s); return a * z * s; };
-                Color dusk = Turn(Tone(255), (k - 1) * 17); dusk = Color.FromRgb((byte)(dusk.R * 0.1), (byte)(dusk.G * 0.1), (byte)(dusk.B * 0.13));
+                Color dusk = Turn(Tone(255), (k - 1) * 17); double low = Skin.Day ? 0.5 : 0.1; dusk = Color.FromRgb((byte)(dusk.R * low), (byte)(dusk.G * low), (byte)(dusk.B * low * 1.3));
                 var shade = Paint(Ribbons + 1 + k, 48, (x, y) => (0.13 * veil(x, y, 0.045, 0.008) + 0.2 * veil(x, y, 0.12, 0.02)) * Math.Min(1, Math.Abs(ww[x]) / 0.02 + 0.2), dusk, dusk);
                 double sw = r.Width / 120; d.DrawImage(shade, new Rect(r.Left - sw / 2, r.Top, r.Width + sw, r.Height));
                 d.DrawImage(Paint(2 * Ribbons + 1 + k, 48, (x, y) => { double q = 1 - Crisp(x / 120.0); return q <= 0 ? 0 : 0.36 * q * veil(x, y, 0.05 + 0.13 * q, 0); }, Turn(Tone(255, 0.2), (k - 1) * 17 - 10), Turn(Tone(255, 0.2), (k - 1) * 17 + 15)), new Rect(r.Left - sw / 2, r.Top, r.Width + sw, r.Height)); // towards the sides the cloth blurs into light
@@ -291,15 +305,15 @@ namespace EqGon
         internal static void Run(StreamGeometryContext c, Point[] p, bool stroke) { int n = p.Length; for (int i = 0; i < n - 1; i++) { Point a = p[Math.Max(0, i - 1)], z = p[Math.Min(n - 1, i + 2)]; c.BezierTo(p[i] + (p[i + 1] - a) / 6, p[i + 1] - (z - p[i]) / 6, p[i + 1], stroke, true); } }
 
         // ---------- soft light: painted into a small picture that the graphics card stretches, so there are no edges and it costs next to nothing ----------
-        readonly System.Windows.Media.Imaging.WriteableBitmap[] light = new System.Windows.Media.Imaging.WriteableBitmap[3 * Ribbons + 1]; byte[] dots = new byte[0];
+        readonly System.Windows.Media.Imaging.WriteableBitmap[] light = new System.Windows.Media.Imaging.WriteableBitmap[2 * (3 * Ribbons + 1)]; byte[] dots = new byte[0];
         void Glow(DrawingContext d, int rows, Func<int, double, double> strength, double turn)
         {
             var r = all;
             var img = Paint(0, rows, strength, Turn(Tone(255, 0.1), -turn), Turn(Tone(255, 0.1), turn)); double cw = r.Width / (shown.Length - 1); d.PushClip(new RectangleGeometry(r)); d.DrawImage(img, new Rect(r.Left - cw / 2, r.Top, r.Width + cw, r.Height)); d.Pop();
         }
-        ImageSource Paint(int slot, int rows, Func<int, double, double> strength, Color a, Color b)
+        ImageSource Paint(int slot, int rows, Func<int, double, double> strength, Color a, Color b) // each of two looks paints into pictures of its own
         {
-            int w = shown.Length; var pic = light[slot]; if (pic == null || pic.PixelHeight != rows) pic = light[slot] = new System.Windows.Media.Imaging.WriteableBitmap(w, rows, 96, 96, PixelFormats.Pbgra32, null); if (dots.Length < w * rows * 4) dots = new byte[w * rows * 4];
+            slot += layer * (3 * Ribbons + 1); int w = shown.Length; var pic = light[slot]; if (pic == null || pic.PixelHeight != rows) pic = light[slot] = new System.Windows.Media.Imaging.WriteableBitmap(w, rows, 96, 96, PixelFormats.Pbgra32, null); if (dots.Length < w * rows * 4) dots = new byte[w * rows * 4];
             for (int x = 0; x < w; x++) // thinner towards the sides, so the light is not cut off there
             {
                 double t = x / (w - 1.0), thin = Side(t), R = a.R + (b.R - a.R) * t, G = a.G + (b.G - a.G) * t, B = a.B + (b.B - a.B) * t;
@@ -312,10 +326,17 @@ namespace EqGon
             pic.WritePixels(new Int32Rect(0, 0, w, rows), dots, w * 4, 0); return pic;
         }
 
-        // Light rising from below, higher and brighter where the music is.
+        // Mist rising from below, higher and brighter where the music is. Under the graph it does not end at a line: it sinks on to the edge of the panel and thins out there.
         void Haze(DrawingContext d, Rect r)
         {
-            var h = Spread(Heights(2.6)); Glow(d, 72, (x, y) => { double p = h[x], top = 0.12 + p * 0.95, t = (1 - y) / top; if (t >= 1) return 0; t = 1 - t; return p * (0.72 * t * t + 0.1 * t) * Math.Min(1, 0.25 + (1 - y) / 0.05); }, 30);
+            var h = Spread(Heights(2.6)); var was = all; all = new Rect(was.Left, was.Top, was.Width, Math.Max(was.Height, RenderSize.Height - was.Top)); double foot = was.Height / all.Height; int rows = (int)Math.Round(72 / foot); double much = Skin.Cover ? 1.45 : 1;
+            Glow(d, rows, (x, y) => { double p = h[x], u = (foot - y) / foot; if (u < 0) { double s = 1 + u * foot / (1 - foot); return Math.Min(0.9, much * p * 0.82) * s * s * (0.35 + 0.65 * s); } double top = 0.12 + p * 0.95, t = u / top; if (t >= 1) return 0; t = 1 - t; return much == 1 ? p * (0.72 * t * t + 0.1 * t) : Math.Min(0.9, much * p * (0.25 * t * t + 0.5 * t * (2 - t) * 0.85)); }, 30);
+            if (Skin.Cover) // colour alone gets lost among the light and dark patches of a picture: the top of the mist catches the light there
+            {
+                var pale = Color.FromRgb(255, 254, 250); double cw = all.Width / (shown.Length - 1); d.PushClip(new RectangleGeometry(all));
+                d.DrawImage(Paint(1, rows * 2, (x, y) => { double p = h[x], lean = (h[Math.Min(120, x + 1)] - h[Math.Max(0, x - 1)]) * 0.5 * 0.8 * 120 * r.Height / all.Width, off = ((foot - y) / foot - (0.12 + p * 0.95) * 0.84) / (0.055 * Math.Sqrt(1 + lean * lean)), glow = off < 0 ? off / 2.2 : off; return glow * glow > 6 ? 0 : Math.Min(1, p * 1.6) * 0.5 * Math.Exp(-glow * glow); /* as thick on a slope as on a level */ }, pale, pale), new Rect(all.Left - cw / 2, all.Top, all.Width + cw, all.Height)); d.Pop();
+            }
+            all = was;
         }
 
         // The EQ curve itself lights up and swells where there is sound.

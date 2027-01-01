@@ -29,7 +29,7 @@ namespace EqGon
         }
 
         public static long Bytes(Track t) { if (t.Size < 0) try { t.Size = new FileInfo(t.Path).Length; } catch (IOException) { t.Size = 0; } return t.Size; }
-        static bool Whole(Track t) { return t.Bits > 0 || t.Kind == "FLAC" || t.Kind == "WAV" || t.Kind == "AIF" || t.Kind == "AIFF"; } // nothing thrown away: lossy files carry no bit depth
+        static bool Whole(Track t) { return t.Whole; }
         // Lossless above lossy; then bits, then rate. DSD counts like 24/96. Lossy files by how many bits per second they use.
         public static double Score(Track t) { return Whole(t) ? 1e6 + (t.Bits == 1 ? 24096 : Math.Min(24, Math.Max(16, t.Bits)) * 1000 + t.Rate / 1000.0) : t.Length > 1 ? Math.Round(Bytes(t) * 8 / t.Length / 1000 / 16) * 16 : 0; }
         public static List<Track> Ranked(IEnumerable<Track> l) { return l.OrderByDescending(Score).ThenBy(t => t.Album == "" ? 1 : 0).ThenBy(t => t.Kind == "WAV" ? 1 : 0).ThenBy(t => t.Path.Length).ThenBy(t => t.Path, StringComparer.OrdinalIgnoreCase).ToList(); }
@@ -71,7 +71,7 @@ namespace EqGon
             }
             return o;
         }
-        static bool Plain(string v) { return v == "queue" || v.StartsWith("list:") || v.StartsWith("same:"); } // shown exactly as they are
+        static bool Plain(string v) { return v == "queue" || v == "gone" || v.StartsWith("list:") || v.StartsWith("same:"); } // shown exactly as they are
         void SetMerging(bool on) { merging = on; KeepMusic(); back.Clear(); ShowModes(); Show(view.StartsWith("album:") ? "albums" : view, 0); }
 
         List<Track> Doubles() { Sort(); return copies.Values.Where(c => c.Count > 1).Distinct().Select(c => c[0]).OrderBy(t => t.Artist, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase).ToList(); }

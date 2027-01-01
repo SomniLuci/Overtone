@@ -10,13 +10,13 @@ namespace EqGon
     // The picture as seen through the bounds: clear glass, so it only turns a touch softer. Drawn only when the shape or the picture changes.
     public class ZonePane : FrameworkElement
     {
-        Geometry shape; System.Windows.Media.Imaging.BitmapSource of; ImageSource soft;
+        Geometry shape; System.Windows.Media.Imaging.BitmapSource of; ImageSource soft; double softness;
         public ZonePane() { IsHitTestVisible = false; ClipToBounds = true; }
         public void Shape(Geometry g) { if (g == shape) return; shape = g; InvalidateVisual(); }
-        public void Show(System.Windows.Media.Imaging.BitmapSource b)
+        public void Show(System.Windows.Media.Imaging.BitmapSource b, double amount) // amount: as soft as the picture around it, at the least a little
         {
-            if (b == of) return; of = b; if (b == null) { soft = null; InvalidateVisual(); return; }
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate { ImageSource s = null; try { s = Backdrop.Soften(b, 0.05); } catch (Exception) { } Dispatcher.BeginInvoke((Action)delegate { if (of == b) { soft = s; InvalidateVisual(); } }); });
+            amount = Math.Max(0.05, amount); if (b == of && amount == softness) return; of = b; softness = amount; if (b == null) { soft = null; InvalidateVisual(); return; }
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate { ImageSource s = null; try { s = Backdrop.Soften(b, amount); } catch (Exception) { } Dispatcher.BeginInvoke((Action)delegate { if (of == b && softness == amount) { soft = s; InvalidateVisual(); } }); });
         }
         Brush Seen()
         {
@@ -25,7 +25,7 @@ namespace EqGon
         protected override void OnRender(DrawingContext d)
         {
             if (shape == null || soft == null || ActualWidth < 10 || ActualHeight < 10) return; var f = Graph.Frame(RenderSize); d.PushClip(new RectangleGeometry(new Rect(0, f.Y - 10, ActualWidth, f.Height + 20)));
-            d.DrawGeometry(Seen(), null, shape); d.Pop();
+            d.PushOpacity(0.35); d.DrawGeometry(Seen(), null, shape); d.Pop(); d.Pop(); // the picture a second time makes the bounds lighter than what is around them: only a hint of that
         }
     }
 
@@ -42,31 +42,40 @@ namespace EqGon
 
         const double L = 46, R = 16, T = 46, B = 56;
         int drag = -1; bool moved; DateTime lastWheel;
-        static readonly Color[] Palette = { C("#6EE7B7"), C("#FDBA74"), C("#C4B5FD"), C("#67E8F9"), C("#FCA5A5"), C("#93C5FD"), C("#F9A8D4"), C("#FDE68A") };
+        static readonly Color[] PaletteDark = { C("#6EE7B7"), C("#FDBA74"), C("#C4B5FD"), C("#67E8F9"), C("#FCA5A5"), C("#93C5FD"), C("#F9A8D4"), C("#FDE68A") }, PaletteDay = { C("#0A7A54"), C("#A95708"), C("#6B46CE"), C("#087289"), C("#BF3535"), C("#255FB2"), C("#AC2F77"), C("#7C5E00") }; static Color[] Palette;
         static Color C(string s) { return (Color)ColorConverter.ConvertFromString(s); }
-        public static Brush BandBrush(int i) { return Fr(new SolidColorBrush(Palette[i % Palette.Length])); }
+        public static Brush BandBrush(int i) { var p = Skin.Light ? PaletteDay : PaletteDark; return Fr(new SolidColorBrush(p[i % p.Length])); } // for the rows beside the graph
         static Brush Fr(Brush b) { b.Freeze(); return b; }
-        static readonly Brush DimPlain = Fr(new SolidColorBrush(C("#7D8A99"))), DimLight = Fr(new SolidColorBrush(C("#C3CCD8"))), Dark = Fr(new SolidColorBrush(C("#0A0D11")));
+        static Brush DimPlain, DimLight, Dark, Ink, Strip, StripClear, Notch, Shade, ZoneFill; static Pen GridPlain, GridLight, ZeroPlain, ZeroLight, TargetPen, ProbePen, MainA, MainB, ThinA, ThinB, Plain, ZoneEdge; static Pen[] ZoneGlow, ZoneDrop; static Color ColA, ColB; static Graph() { Dress(); }
+        public static double ZoneLook = 0.5; // how clearly the bounds are drawn, 0 to 1
+        // Everything with a colour of its own, for the dark window or the light one.
+        public static void Dress()
+        {
+            bool day = Skin.Day; Func<string, string, string> c = (dark, light) => day ? light : dark; Func<string, string, Brush> b = (x, y) => Fr(new SolidColorBrush(C(c(x, y)))); Func<string, string, double, Pen> p = (x, y, w) => P(c(x, y), w); Palette = day ? PaletteDay : PaletteDark;
+            DimPlain = b("#7D8A99", "#66645D"); DimLight = b(Skin.Light ? "#F4F6F9" : "#C3CCD8", "#3D3B36"); Dark = b("#0A0D11", "#FFFFFF"); Ink = b("#FFFFFF", "#141413"); Strip = b("#141A21", "#F0EEE6"); StripClear = b("#22EAF4FF", "#B4F8F7F2"); Notch = b("#26EAF4FF", "#2A1F1E1A"); Shade = b("#960A0D11", "#A8F8F7F2");
+            GridPlain = p("#171D25", "#EDEBE3", 1); GridLight = p(Skin.Light ? "#2AFFFFFF" : "#1CFFFFFF", "#1A1F1E1A", 1); ZeroPlain = p("#36414E", "#B9B6AA", 1); ZeroLight = p("#60FFFFFF", "#661F1E1A", 1); TargetPen = Dashes(c("#F0ABFC", "#A92FB8")); ProbePen = p("#FB923C", "#D9660B", 1.8);
+            string one = c("#5EEAD4", "#0B8C7C"), two = c("#FB923C", "#D9660B"); ColA = C(one); ColB = C(two); MainA = MakeMain(one); MainB = MakeMain(two); ThinA = P(one, 1.6); ThinB = P(two, 1.6); Plain = p("#8792A0", "#8E8C83", 1.4);
+            byte tone = (byte)(day ? 20 : 255); double v = ZoneLook, k = v <= 0.5 ? 0.15 + 1.7 * v : 1 + 4.8 * (v - 0.5); Func<int, byte> a = x => (byte)Math.Min(255, Math.Round(x * k));
+            ZoneFill = day ? Sheen(tone, a(13), a(8), a(11)) : Sheen(tone, a(15), a(7), a(10)); ZoneEdge = Rim(day ? Sheen(tone, a(60), a(34), a(46)) : Sheen(tone, a(74), a(38), a(54)), v > 0.5 ? 1 + 1.2 * (v - 0.5) : 1); ZoneGlow = Fading(255, a(1), 14); ZoneDrop = Fading(0, a(day ? 1 : 3), 12); ZoneLight = P("#" + a(48).ToString("X2") + "FFFFFF", 2.4); // quiet on purpose: a guide behind the curve, not a thing to look at
+        }
         static Pen P(string c, double w) { var p = new Pen(new SolidColorBrush(C(c)), w); p.Freeze(); return p; }
-        static readonly Pen GridPlain = P("#171D25", 1), GridLight = P("#1CFFFFFF", 1), ZeroPlain = P("#36414E", 1), ZeroLight = P("#60FFFFFF", 1);
         public bool ShowCurve = true; bool Bare { get { return !ShowCurve && Other == null; } } // off: no curves and no band dots, to look at the spectrum and the picture; nothing can be dragged then. Comparing needs them, so there they stay
         public bool OnPicture; // lighter text and lines over a picture
         Brush Dim { get { return OnPicture ? DimLight : DimPlain; } }
         Pen Grid { get { return OnPicture ? GridLight : GridPlain; } }
         Pen Zero { get { return OnPicture ? ZeroLight : ZeroPlain; } }
 
-        public Graph() { ClipToBounds = true; Focusable = true; Cursor = Cursors.Cross; }
+        public Graph() { ClipToBounds = true; Focusable = true; FocusVisualStyle = null; Cursor = Cursors.Cross; } // the dotted frame of Windows is black: never seen in the dark, ugly by day
 
         public static Rect Frame(Size s) { return new Rect(L, T, Math.Max(10, s.Width - L - R), Math.Max(10, s.Height - T - B)); }
         public bool ShowGrid = true; // off: no lines, numbers or region names, just the curve on the picture
-        public Target Target; static readonly Pen TargetPen = Dashes(); // the curve to aim for, null = none
-        static Pen Dashes() { var p = new Pen(new SolidColorBrush(C("#F0ABFC")), 1.8) { DashStyle = new DashStyle(new double[] { 4, 2.5 }, 0), DashCap = PenLineCap.Flat }; p.Freeze(); return p; }
+        public Target Target; // the curve to aim for, null = none
+        static Pen Dashes(string c) { var p = new Pen(new SolidColorBrush(C(c)), 1.8) { DashStyle = new DashStyle(new double[] { 4, 2.5 }, 0), DashCap = PenLineCap.Flat }; p.Freeze(); return p; }
         void DrawTarget(DrawingContext d, double[] t)
         {
             d.PushClip(new RectangleGeometry(new Rect(L, 0, X(Zone.Top) - L, ActualHeight))); d.DrawGeometry(null, TargetPen, Curve(f => Zone.At(t, f), false)); d.Pop(); // rigs do not agree above that
         }
         public double Probe; // pitch of the test tone, 0 = none
-        static readonly Pen ProbePen = P("#FB923C", 1.8);
         public bool Hidden; // blind test: nothing that tells the two EQs apart
         double W { get { return Math.Max(10, ActualWidth - L - R); } }
         double H { get { return Math.Max(10, ActualHeight - T - B); } }
@@ -123,27 +132,21 @@ namespace EqGon
         public int RegionHit(Point m) { return ShowGrid && m.Y >= T + H + 26 && m.Y <= T + H + 50 && m.X >= L && m.X <= L + W ? RegionOf(FreqAt(m.X)) : -1; }
         public Point RegionPoint(int i) { return new Point((X(RegionEdge[i]) + X(RegionEdge[i + 1])) / 2, T + H + 38); }
 
-        static readonly Brush Strip = Fr(new SolidColorBrush(C("#141A21")));
 
         void DrawRegions(DrawingContext d)
         {
-            int on = Selected >= 0 && Selected < Preset.Bands.Count ? RegionOf(Preset.Bands[Selected].F) : -1;
+            // One strip in the manner of the switches above the graph; the region in use is a lit piece of it.
+            int on = Selected >= 0 && Selected < Preset.Bands.Count ? RegionOf(Preset.Bands[Selected].F) : -1; double y = T + H + 27, tall = 22; d.DrawRoundedRectangle(OnPicture ? StripClear : Strip, null, new Rect(L, y, W, tall), 8, 8);
             for (int i = 0; i < RegionName.Length; i++)
             {
-                double x = X(RegionEdge[i]) + 1, w = X(RegionEdge[i + 1]) - 1 - x, y = T + H + 28;
-                var back = Strip; if (i == on) back = new SolidColorBrush(Palette[Selected % Palette.Length]) { Opacity = 0.25 };
-                bool solo = (Solo >> i & 1) != 0; if (solo) back = Main.Brush; Brush ink = solo ? Dark : i == on ? Brushes.White : Dim;
-                d.DrawRoundedRectangle(back, null, new Rect(x, y, w, 20), 4, 4);
-                var t = Txt(RegionName[i], 11, ink, i == on || solo);
-                if (t.Width > w - 2) t = Txt(RegionName[i], 9, ink);
-                if (t.Width <= w) d.DrawText(t, new Point(x + (w - t.Width) / 2, y + 10 - t.Height / 2));
+                double x = X(RegionEdge[i]), w = X(RegionEdge[i + 1]) - x; bool solo = (Solo >> i & 1) != 0; if (i > 0 && !solo && i != on && i - 1 != on && (Solo >> i - 1 & 1) == 0) d.DrawRectangle(Notch, null, new Rect(Math.Round(x) - 0.5, y + 6, 1, tall - 12));
+                Brush ink = solo ? Dark : i == on ? Ink : Dim; if (solo || i == on) d.DrawRoundedRectangle(solo ? Main.Brush : new SolidColorBrush(Palette[Selected % Palette.Length]) { Opacity = 0.3 }, null, new Rect(x + 2, y + 2, Math.Max(1, w - 4), tall - 4), 6, 6);
+                var t = Txt(RegionName[i], 11, ink, i == on || solo); if (t.Width > w - 6) t = Txt(RegionName[i], 9, ink); if (t.Width <= w) d.DrawText(t, new Point(x + (w - t.Width) / 2, y + tall / 2 - t.Height / 2));
             }
         }
-
         // The region being listened to: two lines up from its button, a light tint between them, the rest dimmed.
-        static readonly Brush Shade = Fr(new SolidColorBrush(Color.FromArgb(150, 10, 13, 17)));
         // Everything in the accent colour. While two EQs are compared, A stays teal, so it never looks like the orange B.
-        static Color accent; static Brush Tint; static Pen Edge, Main; static readonly Pen MainA = MakeMain("#5EEAD4");
+        static Color accent; static Brush Tint; static Pen Edge, Main;
         public static void SetAccent(Color c) { accent = c; Tint = Fr(new SolidColorBrush(Color.FromArgb(20, c.R, c.G, c.B))); string s = c.ToString(); Edge = P(s, 1.5); Main = MakeMain(s); }
         void DrawSolo(DrawingContext d)
         {
@@ -171,6 +174,8 @@ namespace EqGon
             return new Point(X(f), Y(b.HasGain ? b.G : 0));
         }
 
+        // On a bright picture the text is dark, and a picture that is bright as a whole may still be dark right there: a soft light edge keeps it readable.
+        static Pen ZoneLight; static readonly Pen Halo = P("#80FAF9F5", 3.4); void Say(DrawingContext d, FormattedText t, Point at) { if (Skin.Day && OnPicture) d.DrawGeometry(null, Halo, t.BuildGeometry(at)); d.DrawText(t, at); }
         static FormattedText Txt(string s, double size, Brush b, bool bold = false)
         {
             return new FormattedText(s, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
@@ -214,13 +219,13 @@ namespace EqGon
             {
                 d.DrawLine(Grid, new Point(X(f), T), new Point(X(f), T + H));
                 var t = Txt(f >= 1000 ? f / 1000 + "k" : f.ToString(), 11, Dim);
-                d.DrawText(t, new Point(X(f) - t.Width / 2, T + H + 8));
+                Say(d, t, new Point(X(f) - t.Width / 2, T + H + 8));
             }
             double step = range <= 12 ? 3 : range <= 20 ? 5 : 8;
             for (double v = -range; v <= range + 0.01; v += step)
             {
                 double y = Y(v); d.DrawLine(Math.Abs(v) < 0.01 ? Zero : Grid, new Point(L, y), new Point(L + W, y));
-                var t = Txt((v > 0 ? "+" : "") + v, 11, Dim); d.DrawText(t, new Point(L - 10 - t.Width, y - t.Height / 2));
+                var t = Txt((v > 0 ? "+" : "") + v, 11, Dim); Say(d, t, new Point(L - 10 - t.Width, y - t.Height / 2));
             }
             DrawRegions(d);
         }
@@ -228,7 +233,7 @@ namespace EqGon
         void DrawEq(DrawingContext d)
         {
             if (ShowZone) DrawZone(d); if (Target != null) DrawTarget(d, Target.ForEq(Preset)); if (Bare) return;
-            if (!EqOn) d.PushOpacity(0.3);
+            if (!EqOn) d.PushOpacity(Skin.Light ? 0.55 : 0.3);
             for (int i = 0; i < Preset.Bands.Count; i++)
             {
                 var b = Preset.Bands[i]; if (!b.Active) continue;
@@ -237,14 +242,13 @@ namespace EqGon
                 d.DrawGeometry(fill, new Pen(new SolidColorBrush(col) { Opacity = s ? 0.8 : 0.25 }, 1), Curve(f => b.Db(f, 48000), true));
             }
             if (Other != null) { d.DrawGeometry(null, Rival, Curve(Other.Db, false)); Tails(d, Rival, Other.Db); }
-            var grad = ShowsB ? new LinearGradientBrush(Color.FromArgb(60, 251, 146, 60), Color.FromArgb(0, 251, 146, 60), 90) : Under(Locked ? C("#5EEAD4") : accent);
+            var grad = Under(ShowsB ? ColB : Locked ? ColA : accent);
             d.DrawGeometry(grad, null, Curve(Preset.Db, true));
-            d.DrawGeometry(null, Curr, Curve(Preset.Db, false)); Tails(d, Curr, Preset.Db);
+            var main = Curve(Preset.Db, false); Shadow(d, main); d.DrawGeometry(null, Curr, main); Tails(d, Curr, Preset.Db);
             if (!EqOn) d.Pop();
         }
 
         // A is always teal and B always orange; the one being played is the thick curve.
-        static readonly Pen ThinA = P("#5EEAD4", 1.6), ThinB = P("#FB923C", 1.6), MainB = MakeMain("#FB923C");
         Pen Curr { get { return ShowsB ? MainB : Locked ? MainA : Main; } }
         Pen Rival { get { return ShowsB ? ThinA : ThinB; } }
 
@@ -262,8 +266,10 @@ namespace EqGon
                 foreach (double s in new[] { 0, 0.25, 0.5, 0.75, 1 }) b.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(c.A * (way > 0 ? right : 1) * (1 - s) * (1 - s)), c.R, c.G, c.B), s)); var o = new Pen(b, pen.Thickness) { LineJoin = PenLineJoin.Round }; o.Freeze(); d.DrawGeometry(null, o, g);
             }
         }
+        // By day the picture is brighter than at night, so the curve gets a thin dark edge there.
+        static readonly Pen Edge1 = P("#38000000", 7), Edge2 = P("#50000000", 4.6), Halo1 = P("#48FFFFFF", 7), Halo2 = P("#70FFFFFF", 4.6); // a light edge where the curve is dark, on a bright picture
+        void Shadow(DrawingContext d, Geometry g) { if (!Skin.Light || Skin.Day && !OnPicture) return; d.DrawGeometry(null, Skin.Day ? Halo1 : Edge1, g); d.DrawGeometry(null, Skin.Day ? Halo2 : Edge2, g); }
         static Brush Under(Color c) { return new LinearGradientBrush(Color.FromArgb(60, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B), 90); }
-        static readonly Pen Plain = P("#8792A0", 1.4);
         static Pen MakeMain(string c) { var p = new Pen(new SolidColorBrush(C(c)), 2.8) { LineJoin = PenLineJoin.Round }; p.Freeze(); return p; }
 
         void DrawAfter(DrawingContext d)
@@ -273,7 +279,7 @@ namespace EqGon
             d.DrawGeometry(null, Plain, Curve(f => Zone.At(raw, f), false)); Tails(d, Plain, f => Zone.At(raw, f));
             if (Other != null) { var o = Zone.Total(Other); d.DrawGeometry(null, Rival, Curve(f => Zone.At(o, f), false)); Tails(d, Rival, f => Zone.At(o, f)); }
             // Above 10 kHz the measurement depends on seating, so that part is drawn faint.
-            double x = X(Zone.Top); var g = Curve(f => Zone.At(now, f), false);
+            double x = X(Zone.Top); var g = Curve(f => Zone.At(now, f), false); Shadow(d, g);
             d.PushClip(new RectangleGeometry(new Rect(L, 0, x - L, ActualHeight))); d.DrawGeometry(null, Curr, g); d.Pop();
             d.PushClip(new RectangleGeometry(new Rect(x, 0, Math.Max(0, L + W - x), ActualHeight))); d.PushOpacity(0.35); d.DrawGeometry(null, Curr, g); d.Pop(); d.Pop(); Tails(d, Curr, f => Zone.At(now, f), 0.35);
         }
@@ -281,20 +287,20 @@ namespace EqGon
         // Names what is drawn and the rig it was measured on. With a target there are two lines.
         void DrawLegend(DrawingContext d)
         {
-            double x = L, y = Target != null ? 15 : 21, end = L + W - (Selected >= 0 && Selected < Preset.Bands.Count ? 235 : 0); Action<string> say = s => { var t = Txt(s, 12, Dim); d.DrawText(t, new Point(x, y - t.Height / 2)); x += t.Width + 18; };
+            double x = L, y = Target != null ? 15 : 21, end = L + W - (Selected >= 0 && Selected < Preset.Bands.Count ? 235 : 0); Action<string> say = s => { var t = Txt(s, 12, Dim); Say(d, t, new Point(x, y - t.Height / 2)); x += t.Width + 18; };
             var p = After && !EqOn ? new Preset() : Preset;
             if (After && !Bare)
             {
-                d.DrawLine(Curr, new Point(x, y), new Point(x + 16, y)); x += 23; say(Pads.Phone[Zone.Pad] + Lang.S(" sau EQ"));
-                d.DrawLine(Plain, new Point(x, y), new Point(x + 16, y)); x += 23; say(Pads.Phone[Zone.Pad] + Lang.S(" gốc"));
+                d.DrawLine(Curr, new Point(x, y), new Point(x + 16, y)); x += 23; say(Zone.Title + Lang.S(" sau EQ"));
+                d.DrawLine(Plain, new Point(x, y), new Point(x + 16, y)); x += 23; say(Zone.Title + Lang.S(" gốc"));
             }
             if (ShowZone)
             {
                 d.DrawRoundedRectangle(ZoneFill, ZoneEdge, new Rect(x, y - 6, 16, 12), 3, 3); x += 23; int n = Zone.PercentInside(p);
-                var s = Lang.S("Vùng chuẩn (B&K 5128)") + (After ? "" : Lang.S(" cho ") + Pads.Label[Zone.Pad]) + ": " + n + Lang.S("% nằm trong"); if (x + Txt(s, 12, Dim).Width > end) s = Lang.S("Vùng chuẩn (B&K 5128): ") + n + "%"; say(s);
+                var s = Lang.S("Vùng chuẩn (B&K 5128)") + (After ? "" : Lang.S(" cho ") + Zone.Label) + ": " + n + Lang.S("% nằm trong"); if (x + Txt(s, 12, Dim).Width > end) s = Lang.S("Vùng chuẩn (B&K 5128): ") + n + "%"; say(s);
             }
             if (Target == null) return; x = L; y = 34; d.DrawLine(TargetPen, new Point(x, y), new Point(x + 16, y)); x += 23;
-            say(Target.Name + Lang.S(", đo trên ") + Target.Rig + Lang.S(", lệch trung bình ") + Num.S(Math.Round(Target.Off(p), 1)) + " dB");
+            say(Target.Name + Lang.S(", đo trên ") + Target.Rig + (Zone.Own != null ? " (" + Zone.Own.By + ")" : "") + Lang.S(", lệch trung bình ") + Num.S(Math.Round(Target.Off(p), 1)) + " dB");
         }
         void DrawReadout(DrawingContext d)
         {
@@ -312,9 +318,8 @@ namespace EqGon
         // The bounds are a pane of clear glass: a faint sheen from above, one fine bright rim, light fading inwards from it and a soft shadow that stays outside.
         public double[] Rope; // height of the thick curve at each point of Zone.F, for the spectrum that lights it up; null = not shown
         public Action<Geometry> ZoneShape; Geometry zone;
-        static Brush Sheen(byte a, byte b, byte c) { return Fr(new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(a, 255, 255, 255), 0), new GradientStop(Color.FromArgb(b, 255, 255, 255), 0.5), new GradientStop(Color.FromArgb(c, 255, 255, 255), 1) }, new Point(0.1, 0), new Point(0.5, 1))); }
+        static Brush Sheen(byte t, byte a, byte b, byte c) { return Fr(new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(a, t, t, t), 0), new GradientStop(Color.FromArgb(b, t, t, t), 0.5), new GradientStop(Color.FromArgb(c, t, t, t), 1) }, new Point(0.1, 0), new Point(0.5, 1))); }
         static Pen Rim(Brush b, double w) { var p = new Pen(b, w) { LineJoin = PenLineJoin.Round }; p.Freeze(); return p; }
-        static readonly Brush ZoneFill = Sheen(34, 14, 20); static readonly Pen ZoneEdge = Rim(Sheen(150, 70, 105), 1); static readonly Pen[] ZoneGlow = Fading(255, 3, 16), ZoneDrop = Fading(0, 5, 14);
         static Pen[] Fading(byte tone, byte alpha, double wide) { var p = new Pen[7]; for (int i = 0; i < p.Length; i++) p[i] = Rim(Fr(new SolidColorBrush(Color.FromArgb(alpha, tone, tone, tone))), wide * (p.Length - i) / p.Length); return p; } // laid over each other: strongest at the line, nothing at its reach
 
         void DrawZone(DrawingContext d)
@@ -327,13 +332,13 @@ namespace EqGon
             Func<double[], Point[]> line = v => { v = Spectrum.Blur(v, 0.7); int m = v.Length; var q = new Point[m + 2]; for (int i = 0; i < m; i++) q[i + 1] = new Point(X(Zone.F[i]), Y(v[i])); double dx = q[2].X - q[1].X; q[0] = new Point(-2, q[1].Y + (q[2].Y - q[5].Y) / 3 * (L + 2) / dx); q[m + 1] = new Point(L + W + R + 2, q[m].Y + (q[m - 1].Y - q[m - 4].Y) / 3 * (R + 2) / dx); return q; }; // runs on to the edges of the panel, so the pane is not cut off beside the plot; // rounded for the eye; what counts as inside is still worked out from the exact values
             Point[] top = line(hi), low = line(lo); Array.Reverse(low); var g = new StreamGeometry(); using (var c = g.Open()) { c.BeginFigure(top[0], true, true); Spectrum.Run(c, top, true); c.LineTo(low[0], false, true); Spectrum.Run(c, low, true); }
             g.Freeze(); zone = g; var outside = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight)), g); outside.Freeze();
-            d.PushClip(outside); foreach (var p in ZoneDrop) d.DrawGeometry(null, p, g); d.Pop(); d.PushClip(g); d.DrawGeometry(ZoneFill, null, g); foreach (var p in ZoneGlow) d.DrawGeometry(null, p, g); d.Pop(); d.DrawGeometry(null, ZoneEdge, g);
+            d.PushClip(outside); foreach (var p in ZoneDrop) d.DrawGeometry(null, p, g); d.Pop(); d.PushClip(g); d.DrawGeometry(ZoneFill, null, g); foreach (var p in ZoneGlow) d.DrawGeometry(null, p, g); d.Pop(); if (Skin.Day && OnPicture) d.DrawGeometry(null, ZoneLight, g); d.DrawGeometry(null, ZoneEdge, g);
         }
 
         void DrawNode(DrawingContext d, int i)
         {
-            var b = Preset.Bands[i]; var p = Node(b); bool s = i == Selected; var br = BandBrush(i);
-            if (!b.On || !EqOn) d.PushOpacity(0.4);
+            var b = Preset.Bands[i]; var p = Node(b); bool s = i == Selected; var br = Fr(new SolidColorBrush(Palette[i % Palette.Length]));
+            if (!b.On || !EqOn) d.PushOpacity(Skin.Light ? 0.65 : 0.4);
             d.DrawEllipse(s ? br : Dark, new Pen(br, 2), p, s ? 13 : 10.5, s ? 13 : 10.5);
             var t = Txt((i + 1).ToString(), s ? 12 : 11, s ? Dark : br, true);
             d.DrawText(t, new Point(p.X - t.Width / 2, p.Y - t.Height / 2));

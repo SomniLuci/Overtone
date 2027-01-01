@@ -93,7 +93,7 @@ namespace EqGon
         {
             var m = NewMenu(F<Button>("Aim")); m.Placement = PlacementMode.Top; string rig = "";
             AddItem(m, (target == null ? "✓  " : "     ") + Lang.S("Không dùng target"), () => SetTarget(null));
-            foreach (var x in Target.All)
+            foreach (var x in Target.List)
             {
                 var t = x; if (t.Rig != rig) { rig = t.Rig; var h = new TextBlock { Text = Lang.S("Đo trên ") + rig, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) }; h.SetResourceReference(TextBlock.ForegroundProperty, "Dim"); m.Items.Add(new MenuItem { Header = h, IsEnabled = false, Style = (Style)w.FindResource(typeof(MenuItem)) }); }
                 AddItem(m, (target == t ? "✓  " : "     ") + t.Name, () => SetTarget(t));
@@ -110,22 +110,26 @@ namespace EqGon
 
         ContextMenu SpecMenu()
         {
-            var m = MenuAt(LookAt, PlacementMode.Top); for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; Add(m, Spectrum.Looks[i], delegate { spectrum.Look = k; SpecPicked(); }, i == spectrum.Look); } Add(m, spectrum.Tinted ? Lang.S("Về màu xanh dịu") : Lang.S("Dùng màu của app"), delegate { spectrum.Tinted = !spectrum.Tinted; SpecPicked(); }); return m;
+            var m = MenuAt(LookAt, PlacementMode.Top); for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; Add(m, Spectrum.Looks[i], delegate { spectrum.Look = k; SpecPicked(); }, i == spectrum.Look); } Add(m, spectrum.Tinted ? Lang.S("Về màu xanh dịu") : Lang.S("Dùng màu của app"), delegate { spectrum.Tinted = !spectrum.Tinted; SpecPicked(); });
+            m.Items.Add(new MenuItem { Header = Lang.S("Kết hợp thêm"), IsEnabled = false, Style = (Style)w.FindResource(typeof(MenuItem)) }); for (int i = 0; i < Spectrum.Looks.Length; i++) { int k = i; if (k != spectrum.Look) Add(m, "+ " + Spectrum.Looks[i], delegate { spectrum.Also = spectrum.Also == k ? -1 : k; SpecPicked(); }, k == spectrum.Also); } return m;
         }
         void SpecPicked() { SaveState(); if (!showSpec) { note = Lang.S("Đã chọn kiểu phổ. Tick Phổ nhạc trong Giao diện để hiện nó lên."); UpdateStatus(); } }
 
+        // Only the graph speaks in the full colour. In the dark the sliders, stars and ticks around it are a soft cloud white with a hint of it. A colour the user picked is used as it is.
+        bool calmNow; Color Calm(Color c) { if (!accentAuto) return c; Func<double, double, byte> mix = (a, b) => (byte)Math.Round((a + (b - a) * 0.18) * 0.92); return Color.FromRgb(mix(240, c.R), mix(238, c.G), mix(233, c.B)); }
+
         void PaintAccent(Color c)
-        { spectrum.Accent = Veiled(c);
-            accentNow = c; var b = new SolidColorBrush(c); b.Freeze(); var s = new SolidColorBrush(Color.FromArgb(40, c.R, c.G, c.B)); s.Freeze(); look["Accent"] = b; if (frame != 2) look["Grip"] = b; look["AccentSoft"] = s; Item.StarOn.Color = c; Graph.SetAccent(c); graph.InvalidateVisual();
+        {
+            accentNow = c; calmNow = accentAuto; var q = Calm(c); var n = new SolidColorBrush(q); n.Freeze(); var n2 = new SolidColorBrush(Color.FromArgb(40, q.R, q.G, q.B)); n2.Freeze(); night["Accent"] = n; night["AccentSoft"] = n2; spectrum.Accent = Veiled(Lit(c)); var g = Worn(c); c = Skin.Light ? g : q; var b = new SolidColorBrush(c); b.Freeze(); var s = new SolidColorBrush(Color.FromArgb(40, c.R, c.G, c.B)); s.Freeze(); look["Accent"] = b; look["AccentSoft"] = s; Item.StarOn.Color = c; Graph.SetAccent(Skin.Day ? g : accentNow); graph.InvalidateVisual();
         }
 
         // The spectrum covers a large part of the picture, so over a muted one it turns pale instead of shouting in the full accent colour.
         double veil; System.Windows.Media.Imaging.BitmapSource veilOf; double veilGoal;
-        Color Veiled(Color c) { Func<byte, byte, byte> mix = (a, b) => (byte)Math.Round(a + (b - a) * veil); return Color.FromRgb(mix(c.R, 226), mix(c.G, 229), mix(c.B, 233)); }
+        Color Veiled(Color c) { Func<byte, byte, byte> mix = (a, b) => (byte)Math.Round(a + (b - a) * veil); return Skin.Day ? Color.FromRgb(mix(c.R, 104), mix(c.G, 103), mix(c.B, 97)) : Color.FromRgb(mix(c.R, 226), mix(c.G, 229), mix(c.B, 233)); }
         void TickVeil()
         {
             if (veilOf != picture) { veilOf = picture; veilGoal = picture == null ? 0 : Math.Max(0, Math.Min(0.8, 1 - 2.2 * Aurora.Vivid(picture))); }
-            if (veil == veilGoal) return; veil = Math.Abs(veilGoal - veil) < 0.03 || !w.IsVisible ? veilGoal : veil + (veilGoal - veil) * 0.16; spectrum.Accent = Veiled(accentNow);
+            if (veil == veilGoal) return; veil = Math.Abs(veilGoal - veil) < 0.03 || !w.IsVisible ? veilGoal : veil + (veilGoal - veil) * 0.16; spectrum.Accent = Veiled(Lit(accentNow));
         }
 
         Color AccentGoal()
@@ -135,7 +139,7 @@ namespace EqGon
 
         void TickAccent()
         {
-            TickVeil(); var g = AccentGoal(); if (g == accentNow) return; Func<byte, byte, byte> go = (a, b) => (byte)(Math.Abs(b - a) < 8 || !w.IsVisible ? b : a + (b - a) * 0.16);
+            TickVeil(); var g = AccentGoal(); if (g == accentNow && calmNow == accentAuto) return; Func<byte, byte, byte> go = (a, b) => (byte)(Math.Abs(b - a) < 8 || !w.IsVisible ? b : a + (b - a) * 0.16);
             PaintAccent(Color.FromRgb(go(accentNow.R, g.R), go(accentNow.G, g.G), go(accentNow.B, g.B)));
         }
 
@@ -153,7 +157,7 @@ namespace EqGon
             }
             p.Children.Add(grid); p.Children.Add(new TextBlock { Text = Lang.S("Kéo để chọn màu khác"), Foreground = dim, Margin = new Thickness(0, 8, 0, 4) });
             var hue = new Slider { Minimum = 0, Maximum = 360, Value = 170, IsMoveToPointEnabled = true, Style = (Style)w.FindResource(typeof(Slider)) }; System.Windows.Automation.AutomationProperties.SetName(hue, Lang.S("Màu nhấn")); hue.ValueChanged += delegate { auto.IsChecked = false; accent = Aurora.Light(hue.Value); accentAuto = false; }; p.Children.Add(hue);
-            var box = new Border { Child = p, Background = new SolidColorBrush(Color.FromRgb(26, 32, 41)), BorderBrush = new SolidColorBrush(Color.FromRgb(54, 65, 78)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 12) };
+            var box = new Border { Child = p, Background = Skin.Brush("Sheet"), BorderBrush = Skin.Brush("SheetEdge"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 12) };
             System.Windows.Documents.TextElement.SetFontFamily(box, w.FontFamily); System.Windows.Documents.TextElement.SetFontSize(box, 13); System.Windows.Documents.TextElement.SetForeground(box, w.Foreground); box.Resources.MergedDictionaries.Add(look);
             colourPop = new Popup { Child = box, PlacementTarget = LookAt, Placement = PlacementMode.Top, VerticalOffset = -6, AllowsTransparency = true, StaysOpen = false }; colourPop.Closed += delegate { SaveState(); }; colourPop.IsOpen = true;
         }
@@ -166,7 +170,7 @@ namespace EqGon
         void MakeQuiet()
         {
             var host = F<UniformGrid>("Macros"); host.Columns = 4; quietBar = new Slider { Minimum = 0, Maximum = LowLevel.Max, SmallChange = 1, LargeChange = 2, ToolTip = Lang.S("Vặn amp nhỏ thì tai nghe thiếu bass. Kéo theo mức bạn nghe nhỏ hơn bình thường, app bù bass và chút treble cho mọi EQ, không sửa preset. Nhấp đúp để tắt.") };
-            System.Windows.Automation.AutomationProperties.SetName(quietBar, Lang.S("Nghe nhỏ")); quietText = new TextBlock { Foreground = (Brush)w.FindResource("Dim"), FontSize = 12 };
+            System.Windows.Automation.AutomationProperties.SetName(quietBar, Lang.S("Nghe nhỏ")); quietText = new TextBlock { FontSize = 12 }; quietText.SetResourceReference(TextBlock.ForegroundProperty, "Dim");
             var head = new DockPanel(); DockPanel.SetDock(quietText, Dock.Right); head.Children.Add(quietText); head.Children.Add(new TextBlock { Text = Lang.S("Nghe nhỏ"), TextTrimming = TextTrimming.CharacterEllipsis });
             var p = new StackPanel { Margin = new Thickness(8, 0, 8, 0) }; p.Children.Add(head); p.Children.Add(quietBar); host.Children.Add(p);
             quietBar.ValueChanged += delegate { if (!syncing) SetQuiet(quietBar.Value); }; quietBar.MouseDoubleClick += delegate { SetQuiet(0); }; SyncQuiet();

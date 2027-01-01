@@ -215,13 +215,14 @@ namespace EqGon
         public string Going { get { return going; } } // what the DAC gets
         public bool Pure { get { var l = line; return l != null && l.Pure; } }
         public double TakePeak() { var l = line; if (l == null) return 0; double p = l.Peak; l.Peak = 0; return p; }
+        public double TakeLevel() { var l = line; if (l == null) return 0; double p = l.Level; l.Level = 0; return p; }
         public Action<byte[], int> Tee; public Func<int, string> Refuse; public int[] Shape = { 32, 4 }; // tests: what would go out, which rates the pretend DAC does not take, bits and bytes
 
         // What was sent lately, one channel at about 48 kHz, so the spectrum can show what is heard now.
         readonly float[] tap = new float[65536]; double tapSum; int tapStep = 1; long heardAt; double heardWhen; readonly System.Diagnostics.Stopwatch tapClock = System.Diagnostics.Stopwatch.StartNew();
         public double Tap(double[] to)
         {
-            if (!running) return 0; long end; lock (tap) end = Math.Min(written, heardAt + (long)((tapClock.Elapsed.TotalSeconds - heardWhen) * rate)) / tapStep; for (int i = 0; i < to.Length; i++) { long k = end - to.Length + i; to[i] = k < 0 ? 0 : tap[k & 65535]; } return (double)rate / tapStep;
+            if (!running) return -1; long end; lock (tap) end = Math.Min(written, heardAt + (long)((tapClock.Elapsed.TotalSeconds - heardWhen) * rate)) / tapStep; for (int i = 0; i < to.Length; i++) { long k = end - to.Length + i; to[i] = k < 0 ? 0 : tap[k & 65535]; } return (double)rate / tapStep;
         }
         IClient client; IRender render; IVolume vol; string device; int size; bool running; long written; float heardVol = -1; readonly System.Diagnostics.Stopwatch fake = new System.Diagnostics.Stopwatch(); long fakeFrom;
         readonly List<KeyValuePair<long, KeyValuePair<Track, double>>> marks = new List<KeyValuePair<long, KeyValuePair<Track, double>>>(); // from this frame on, this track from this second on is heard
@@ -302,7 +303,7 @@ namespace EqGon
         void Run(bool on)
         {
             if (on == running) return; if (line != null) { if (on) { if (silent) fake.Start(); else if (client.Start() < 0) throw new InvalidOperationException(); running = true; } else { LeadOut(); if (silent) fake.Stop(); else client.Stop(); running = false; } return; }
-            if (on) { if (silent) fake.Start(); else { Loud(0); if (client.Start() < 0) throw new InvalidOperationException(); } running = true; Fade(true); } else { Fade(false); if (silent) fake.Stop(); else client.Stop(); running = false; }
+            if (on) { if (silent) fake.Start(); else { Loud(0); if (client.Start() < 0) throw new InvalidOperationException(); } running = true; Fade(true); } else { Fade(false); if (silent) fake.Stop(); else client.Stop(); running = false; double v; lock (gate) v = volume; Loud(v * v); } // the volume belongs to the whole app in Windows: left at zero, everything else here would be mute as well
         }
         void Empty() { marks.Clear(); if (!open) return; Run(false); if (silent) { fakeFrom = written; fake.Reset(); } else client.Reset(); if (!silent) written = 0; }
 

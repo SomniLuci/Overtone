@@ -31,7 +31,7 @@ namespace EqGon
         {
             var a = song.Split('\n'); string s = a[1] + a[2]; var l = new List<string> { Lang.En ? "en" : "vi" }; if (Kana.IsMatch(s)) l.Add("ja"); if (Hangul.IsMatch(s)) l.Add("ko"); if (Han.IsMatch(s) && l.Count == 1) l.AddRange(new[] { "zh-TW", "zh-CN", "ja" }); l.Add("en"); return l.Distinct().ToArray();
         }
-        static string[] Shops(string song) { return Tongues(song).SelectMany(x => x == "ja" ? new[] { "JP" } : x == "ko" ? new[] { "KR" } : x == "zh-TW" ? new[] { "TW", "HK" } : x == "zh-CN" ? new[] { "CN" } : new string[0]).Concat(new[] { "VN", "US" }).ToArray(); }
+        internal static string[] Shops(string song) { return Tongues(song).SelectMany(x => x == "ja" ? new[] { "JP" } : x == "ko" ? new[] { "KR" } : x == "zh-TW" ? new[] { "TW", "HK" } : x == "zh-CN" ? new[] { "CN" } : new string[0]).Concat(new[] { "VN", "US" }).ToArray(); }
 
         // Letters and digits only, no accents, so that small differences in spelling do not matter.
         public static string Plain(string s)
@@ -172,10 +172,10 @@ namespace EqGon
         }
         static byte[] Music(string term, string song) { foreach (var tongue in Tongues(song)) { string url = PickMusic(Ask("music.youtube.com", "WEB_REMIX", "1.20241201.01.00", tongue, term, ",\"params\":\"EgWKAQIIAWoKEAkQBRAKEAMQBA==\""), song); if (url != null) return Get(url, 15000000); } return null; }
 
-        internal static byte[] Get(string url, int most, string post = null)
+        internal static byte[] Get(string url, int most, string post = null, string kind = "application/json")
         {
             var q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = q.ReadWriteTimeout = 8000; q.AutomaticDecompression = DecompressionMethods.GZip;
-            if (post != null) { var p = Encoding.UTF8.GetBytes(post); q.Method = "POST"; q.ContentType = "application/json"; q.ContentLength = p.Length; using (var o = q.GetRequestStream()) o.Write(p, 0, p.Length); }
+            if (post != null) { var p = Encoding.UTF8.GetBytes(post); q.Method = "POST"; q.ContentType = kind; q.ContentLength = p.Length; using (var o = q.GetRequestStream()) o.Write(p, 0, p.Length); }
             using (var a = q.GetResponse()) using (var s = a.GetResponseStream()) using (var m = new MemoryStream())
             {
                 var b = new byte[32768]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { m.Write(b, 0, n); if (m.Length > most) throw new IOException(); } return m.ToArray();

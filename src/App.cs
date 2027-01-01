@@ -34,7 +34,7 @@ namespace EqGon
         public string Name { get { return P.Name; } }
         public string Tip { get { return P.Name + Lang.S("\n(giữ chuột kéo để xếp chỗ, chuột phải để đổi tên hoặc xóa)"); } }
         public string Star { get { return Pinned ? "★" : "☆"; } }
-        public static readonly SolidColorBrush StarOn = new SolidColorBrush(App.Teal); static readonly Brush starOff = new SolidColorBrush(Color.FromRgb(90, 102, 116)); public Brush StarBrush { get { return Pinned ? StarOn : starOff; } } // StarOn changes with the accent colour
+        public static readonly SolidColorBrush StarOn = new SolidColorBrush(App.Teal); public static readonly SolidColorBrush StarOut = new SolidColorBrush(Colors.Gray); public Brush StarBrush { get { return Pinned ? StarOn : StarOut; } } // StarOn changes with the accent colour, StarOut with dark and light
         public string Group { get { return Pinned ? Lang.S("Hay dùng") : Lang.S("Tất cả"); } }
         public Geometry Thumb
         {
@@ -64,7 +64,7 @@ namespace EqGon
         readonly List<Preset> undo = new List<Preset>();
         List<Preset> presets = new List<Preset>(); List<string> pins = new List<string>();
         Preset cur = new Preset(), saved; bool eqOn = true, owned, syncing, quitting, dirtyLive, antiClip = true, keepLevel = true, showZone = true, after;
-        double shown; int repairs; double repairWindow, nextCheck; string note = "", stamp = "";
+        int repairs; double repairWindow, nextCheck; string note = "", stamp = "";
         Forms.NotifyIcon tray; Forms.ToolStripMenuItem autoRun;
 
         readonly TextBox search, preBox, dlgBox; readonly ListBox list; readonly Slider pre; readonly StackPanel bands, dlgButtons;
@@ -86,17 +86,17 @@ namespace EqGon
             data = dataDir; test = testMode; Directory.CreateDirectory(data);
             apo = new ApoConfig(apoDir, Path.Combine(data, "config-goc.txt"));
             store = new Store(Path.Combine(data, "Presets"));
-            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) w = (Window)XamlReader.Parse(Lang.Window(new StreamReader(s, System.Text.Encoding.UTF8).ReadToEnd())); PaintAccent(Teal); GlassStyle(false); w.Resources.MergedDictionaries.Add(look); if (Application.Current != null) Application.Current.Resources.MergedDictionaries.Add(look); // menus look there
+            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) w = (Window)XamlReader.Parse(Lang.Window(new StreamReader(s, System.Text.Encoding.UTF8).ReadToEnd())); FillSkin(); PaintAccent(Teal); w.Resources.MergedDictionaries.Add(look); if (Application.Current != null) Application.Current.Resources.MergedDictionaries.Add(look); // menus look there
             search = F<TextBox>("Search"); preBox = F<TextBox>("PreBox"); dlgBox = F<TextBox>("DlgBox"); list = F<ListBox>("List"); pre = F<Slider>("Pre");
             bands = F<StackPanel>("Bands"); dlgButtons = F<StackPanel>("DlgButtons"); title = F<TextBlock>("Title"); status = F<TextBlock>("Status");
             bandTitle = F<TextBlock>("BandTitle"); clipText = F<TextBlock>("ClipText"); dlgTitle = F<TextBlock>("DlgTitle"); dlgText = F<TextBlock>("DlgText");
             bannerText = F<TextBlock>("BannerText"); searchHint = F<TextBlock>("SearchHint"); power = F<Button>("Power"); save = F<Button>("Save"); undoBtn = F<Button>("Undo");
             banner = F<Border>("Banner"); meterBar = F<Border>("Meter"); dialog = F<Grid>("Dialog"); meterHost = F<Grid>("MeterHost"); antiBox = F<CheckBox>("AntiClip"); keepBox = F<CheckBox>("KeepLevel"); zoneBox = F<CheckBox>("ShowZone"); tabEq = F<RadioButton>("TabEq"); tabAfter = F<RadioButton>("TabAfter");
-            var layers = new Grid(); layers.Children.Add(backdrop); layers.Children.Add(pane); layers.Children.Add(spectrum); pane.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding("Opacity") { Source = backdrop }); graph.ZoneShape = pane.Shape; spectrum.Rope = () => graph.Rope; layers.Children.Add(graph); F<Border>("GraphHost").Child = layers; specBox = F<CheckBox>("ShowSpec"); devices = new Devices(Path.Combine(data, "thiet-bi.txt")); phoneBtn = F<Button>("Phone"); compareBar = F<Border>("CompareBar"); playABtn = F<RadioButton>("PlayA"); playBBtn = F<RadioButton>("PlayB");
+            var layers = new Grid(); layers.Children.Add(backdrop); layers.Children.Add(pane); layers.Children.Add(lift); layers.Children.Add(spectrum); pane.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding("Opacity") { Source = backdrop }); graph.ZoneShape = pane.Shape; spectrum.Rope = () => graph.Rope; spectrum.Trouble = s => { try { File.AppendAllText(Path.Combine(this.data, "loi.txt"), DateTime.Now + " " + s + "\r\n"); } catch (IOException) { } }; layers.Children.Add(graph); F<Border>("GraphHost").Child = layers; specBox = F<CheckBox>("ShowSpec"); devices = new Devices(Path.Combine(data, "thiet-bi.txt")); phoneBtn = F<Button>("Phone"); compareBar = F<Border>("CompareBar"); playABtn = F<RadioButton>("PlayA"); playBBtn = F<RadioButton>("PlayB");
             nameA = F<TextBlock>("NameA"); nameB = F<TextBlock>("NameB"); compareText = F<TextBlock>("CompareText"); dlgPhones = F<WrapPanel>("DlgPhones"); listHost = F<Grid>("ListHost"); dropLine = F<Border>("DropLine");
             phones = new Phones(Path.Combine(data, "tai-nghe.txt")); drafts = new Drafts(Path.Combine(data, "Ban nhap"));
 
-            LoadState(); Wire(); RefreshList(true); ShowPreset();
+            Skin.Light = Skin.Day = false; ReadEars(); LoadState(); Wire(); WireBank(); WireSkin(); RefreshList(true); ShowPreset(); if (Skin.Light) { Dress(); sky.Turn(true, false); SkyTip(); }
             if (owned) Push(); // the file already says this unless the app died while comparing or soloing
             var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(50) };
             timer.Tick += delegate { try { Tick(); } catch (Exception e) { TickBroke(e); } }; timer.Start(); // an exception that gets out of here stops a WPF timer for good, and with it the EQ, the search and the spectrum
@@ -117,7 +117,7 @@ namespace EqGon
             else foreach (var l in st.Split('\n'))
             {
                 int i = l.IndexOf('='); if (i < 0) continue; string k = l.Substring(0, i), v = l.Substring(i + 1).Trim(); double d;
-                if (k == "pin") pins.Add(v); else if (k == "order") order.Add(v); else if (k == "preset") name = v; else if (k == "on") eqOn = v != "0"; else if (k == "anticlip") antiClip = v != "0"; else if (k == "keeplevel") keepLevel = v != "0"; else if (k == "zone") showZone = v != "0"; else if (k == "after") after = v == "1"; else if (k == "clipdevice") clipDevice = v; else if (k == "sharp") sharp = v == "1"; else if (k == "lyric") lyric = v == "1"; else if (k == "grid") graph.ShowGrid = v != "0"; else if (k == "curve") graph.ShowCurve = v != "0"; else if (k == "speclook") spectrum.Look = v == "0" ? 4 : v == "2" ? 3 : 0; else if (k == "specstyle") { int n; if (int.TryParse(v, out n)) spectrum.Look = n; } else if (k == "specblue") spectrum.Tinted = v != "1"; else if (k == "target") target = Target.Find(v); else if (k == "accentauto") accentAuto = v != "0"; else if (k == "accent") { try { accent = (Color)ColorConverter.ConvertFromString(v); accent.A = 255; } catch (FormatException) { } } else if (k == "quiet") { double qv; if (Num.Try(v, out qv)) quiet = Math.Max(0, Math.Min(LowLevel.Max, qv)); } else if (k == "ambient") ambient = v == "1"; else if (k == "glass") frame = v == "0" ? 0 : 2; else if (k == "frame") { int n; if (int.TryParse(v, out n)) frame = n > 0 ? 2 : 0; } else if (k == "follow") follow = v == "1"; else if (k == "motion") motion = v != "0"; else if (k == "list") listOn = v != "0"; else if (k == "band") bandOn = v != "0"; else if (k == "level") levelOn = v != "0"; else if (k == "spec") showSpec = v == "1"; else if (k == "picture") { double pv; if (Num.Try(v, out pv)) backdrop.Opacity = Math.Max(0, Math.Min(0.8, pv)); } else if (k == "blur") { double bv; if (Num.Try(v, out bv)) soft = Math.Max(0, Math.Min(1, bv)); }
+                if (k == "pin") pins.Add(v); else if (k == "order") order.Add(v); else if (k == "preset") name = v; else if (k == "on") eqOn = v != "0"; else if (k == "anticlip") antiClip = v != "0"; else if (k == "keeplevel") keepLevel = v != "0"; else if (k == "zone") showZone = v != "0"; else if (k == "after") after = v == "1"; else if (k == "clipdevice") clipDevice = v; else if (k == "sharp") sharp = v == "1"; else if (k == "lyric") lyric = v == "1"; else if (k == "grid") graph.ShowGrid = v != "0"; else if (k == "curve") graph.ShowCurve = v != "0"; else if (k == "speclook") spectrum.Look = v == "0" ? 4 : v == "2" ? 3 : 0; else if (k == "specstyle") { int n; if (int.TryParse(v, out n)) spectrum.Look = n; } else if (k == "specalso") { int n; if (int.TryParse(v, out n)) spectrum.Also = n; } else if (k == "specblue") spectrum.Tinted = v != "1"; else if (k == "light") Skin.Light = v == "1"; else if (k == "bigcover") big = v == "1"; else if (k == "trans") trans = v == "1"; else if (k == "zonelook") { double z; if (Num.Try(v, out z)) SetZoneLook(z); } else if (k == "target") target = Target.Find(v); else if (k == "targethome") { targetHome = Target.Find(v); homeRead = true; } else if (k == "accentauto") accentAuto = v != "0"; else if (k == "accent") { try { accent = (Color)ColorConverter.ConvertFromString(v); accent.A = 255; } catch (FormatException) { } } else if (k == "quiet") { double qv; if (Num.Try(v, out qv)) quiet = Math.Max(0, Math.Min(LowLevel.Max, qv)); } else if (k == "ambient") ambient = v == "1"; else if (k == "follow") follow = v == "1"; else if (k == "motion") motion = v != "0"; else if (k == "list") listOn = v != "0"; else if (k == "band") bandOn = v != "0"; else if (k == "level") levelOn = v != "0"; else if (k == "spec") showSpec = v == "1"; else if (k == "picture") { double pv; if (Num.Try(v, out pv)) backdrop.Opacity = Math.Max(0, Math.Min(0.8, pv)); } else if (k == "blur") { double bv; if (Num.Try(v, out bv)) soft = Math.Max(0, Math.Min(1, bv)); }
                 else if (k == "reduction" && Num.Try(v, out d)) clip.Reduction = Math.Max(0, Math.Min(AntiClip.Max, d));
             }
             presets = store.Load(errors); stamp = store.Stamp(); owned = apo.Owned;
@@ -138,7 +138,7 @@ namespace EqGon
 
         void SaveState()
         {
-            var s = "preset=" + cur.Name + "\r\non=" + (eqOn ? "1" : "0") + "\r\nanticlip=" + (antiClip ? "1" : "0") + "\r\nkeeplevel=" + (keepLevel ? "1" : "0") + "\r\nzone=" + (showZone ? "1" : "0") + "\r\nafter=" + (after ? "1" : "0") + "\r\nreduction=" + Num.S(clip.Reduction) + "\r\nambient=" + (ambient ? "1" : "0") + "\r\nfollow=" + (follow ? "1" : "0") + "\r\nmotion=" + (motion ? "1" : "0") + "\r\nlist=" + (listOn ? "1" : "0") + "\r\nband=" + (bandOn ? "1" : "0") + "\r\nlevel=" + (levelOn ? "1" : "0") + "\r\ngrid=" + (graph.ShowGrid ? "1" : "0") + "\r\ncurve=" + (graph.ShowCurve ? "1" : "0") + "\r\nlang=" + langNext + "\r\nframe=" + frame + "\r\nspecstyle=" + spectrum.Look + "\r\nspecblue=" + (spectrum.Tinted ? "0" : "1") + "\r\ntarget=" + (target == null ? "" : target.Key) + "\r\nlyric=" + (lyric ? "1" : "0") + "\r\nsharp=" + (sharp ? "1" : "0") + "\r\naccent=" + accent + "\r\naccentauto=" + (accentAuto ? "1" : "0") + "\r\nquiet=" + Num.S(quiet) + "\r\nclipdevice=" + clipDevice + "\r\nspec=" + (showSpec ? "1" : "0") + "\r\npicture=" + Num.S(Math.Round(backdrop.Opacity, 2)) + "\r\nblur=" + Num.S(soft) + "\r\n" + string.Concat(pins.Select(p => "pin=" + p + "\r\n")) + string.Concat(order.Select(p => "order=" + p + "\r\n"));
+            var s = "preset=" + cur.Name + "\r\non=" + (eqOn ? "1" : "0") + "\r\nanticlip=" + (antiClip ? "1" : "0") + "\r\nkeeplevel=" + (keepLevel ? "1" : "0") + "\r\nzone=" + (showZone ? "1" : "0") + "\r\nafter=" + (after ? "1" : "0") + "\r\nreduction=" + Num.S(clip.Reduction) + "\r\nambient=" + (ambient ? "1" : "0") + "\r\nfollow=" + (follow ? "1" : "0") + "\r\nmotion=" + (motion ? "1" : "0") + "\r\nlist=" + (listOn ? "1" : "0") + "\r\nband=" + (bandOn ? "1" : "0") + "\r\nlevel=" + (levelOn ? "1" : "0") + "\r\ngrid=" + (graph.ShowGrid ? "1" : "0") + "\r\ncurve=" + (graph.ShowCurve ? "1" : "0") + "\r\nlang=" + langNext + "\r\nspecstyle=" + spectrum.Look + "\r\nspecalso=" + spectrum.Also + "\r\nspecblue=" + (spectrum.Tinted ? "0" : "1") + "\r\nlight=" + (Skin.Light ? "1" : "0") + "\r\nbigcover=" + (big ? "1" : "0") + "\r\ntrans=" + (trans ? "1" : "0") + "\r\nzonelook=" + Num.S(Math.Round(Graph.ZoneLook, 2)) + "\r\ntarget=" + (target == null ? "" : target.Key) + (Zone.Own == null ? "" : "\r\ntargethome=" + (targetHome == null ? "" : targetHome.Key)) + "\r\nlyric=" + (lyric ? "1" : "0") + "\r\nsharp=" + (sharp ? "1" : "0") + "\r\naccent=" + accent + "\r\naccentauto=" + (accentAuto ? "1" : "0") + "\r\nquiet=" + Num.S(quiet) + "\r\nclipdevice=" + clipDevice + "\r\nspec=" + (showSpec ? "1" : "0") + "\r\npicture=" + Num.S(Math.Round(backdrop.Opacity, 2)) + "\r\nblur=" + Num.S(soft) + "\r\n" + string.Concat(pins.Select(p => "pin=" + p + "\r\n")) + string.Concat(order.Select(p => "order=" + p + "\r\n"));
             SafeFile.Write(LivePath, cur.ToText()); SafeFile.Write(StatePath, s);
         }
 
@@ -225,21 +225,28 @@ namespace EqGon
 
         // ---------- timer ----------
         readonly HashSet<string> broke = new HashSet<string>();
+        // The output level glides on every frame of the screen, like the spectrum: up at once, down slowly. Only moved, never laid out anew, and at rest when nothing sounds or nobody can see it.
+        readonly TranslateTransform barAt = new TranslateTransform(); Func<double> barFrom = null; double barNow = -48, barTop = -48, barWait; TimeSpan barLast; bool barRuns;
+        bool BarSeen { get { return meterHost.IsVisible && w.WindowState != WindowState.Minimized; } }
+        void RunBar(bool on) { if (on == barRuns || on && !BarSeen) return; barRuns = on; barLast = TimeSpan.Zero; if (on) { meterBar.RenderTransform = barAt; CompositionTarget.Rendering += BarFrame; } else { CompositionTarget.Rendering -= BarFrame; barNow = barTop = -48; ShowBar(); } }
+        void BarFrame(object o, EventArgs a) { var now = ((RenderingEventArgs)a).RenderingTime; double dt = (now - barLast).TotalSeconds; if (dt <= 0) return; bool first = barLast == TimeSpan.Zero; barLast = now; StepBar(first ? 0.016 : Math.Min(dt, 0.1)); if (!BarSeen || barNow < -47.8 && barTop <= -48) RunBar(false); }
+        void StepBar(double dt)
+        {
+            barWait += dt; if (barWait >= 0.0155) { double p = 0; try { p = barFrom != null ? barFrom() : Inner && player.Playing ? player.TakeLevel() : meter.Level(); } catch (COMException) { } barTop = Math.Max(-48, Math.Max(p > 0.001 ? 20 * Math.Log10(Math.Min(1, p)) : -60, barTop - 24 * barWait)); barWait = 0; } // the peaks sink by 24 dB a second
+            barNow += (barTop - barNow) * (1 - Math.Exp(-dt / (barTop > barNow ? 0.04 : 0.09))); ShowBar();
+        }
+        void ShowBar() { double wide = meterHost.ActualWidth; barAt.X = -wide * Math.Min(1, -barNow / 48); var v = barNow > -47.8 ? Visibility.Visible : Visibility.Hidden; if (meterBar.Visibility != v) meterBar.Visibility = v; var c = meterHost.Clip as RectangleGeometry; if (c == null || c.Rect.Width != wide) { c = new RectangleGeometry(new Rect(0, 0, wide, meterHost.ActualHeight), 3, 3); c.Freeze(); meterHost.Clip = c; } }
+
         void TickBroke(Exception e) { note = Lang.S("LỖI: ") + e.Message; UpdateStatus(); if (broke.Add(e.GetType() + e.Message)) try { File.AppendAllText(Path.Combine(data, "loi.txt"), DateTime.Now + " " + e + "\r\n"); } catch (IOException) { } } // each kind is written down once, not 20 times a second
         void Tick()
         {
-            if (dirtyLive) Push();
+            if (dirtyLive) Push(); LiftPicture();
             double now = clock.Elapsed.TotalSeconds, p = meter.Read(); if (Inner && player.Playing) p = Math.Min(1, player.TakePeak());
-            shown = Math.Max(p, shown * 0.88);
-            if (w.IsVisible)
-            {
-                double db = shown > 0.001 ? 20 * Math.Log10(shown) : -60;
-                meterBar.Width = Math.Max(0, meterHost.ActualWidth * Math.Max(0, 1 + db / 48));
-            }
-            graph.Melt = showSpec; bool mine = ours && player.Playing; if ((showSpec || mine && moving) && !blind && w.IsVisible && w.WindowState != WindowState.Minimized) { spectrum.Draws = showSpec; spectrum.Update(p); } else spectrum.Stop();
+            if ((barFrom != null ? barFrom() : p) > 0.0045) RunBar(true); // above the lower end of the bar, or it would start and stop all the time
+            graph.Melt = showSpec; spectrum.Low = !graph.ShowGrid; bool mine = ours && player.Playing; if ((showSpec || mine && moving) && !blind && w.IsVisible && w.WindowState != WindowState.Minimized) { spectrum.Draws = showSpec; spectrum.Update(p); } else spectrum.Stop();
             Animate(); FeedAurora(p); if (playing != null) playing.Active = songs.On || (w.IsVisible && w.WindowState != WindowState.Minimized); NewOutput(meter.Id, meter.HasApo || Inner);
             if ((owned || Inner) && antiClip && reaches && !test && (eqOn || keepLevel) && now >= settle && clip.Update(p, now)) { lowering = true; Push(); lowering = false; } // where the EQ does not reach, turning it down changes nothing
-            TickProbe(now); TickSong(now); TickAccent(); TickSharp(now); TickMusic(now); TickMedia(now); TickNote(now); TickGaze(now); TickLyric(now); if (now >= nextCheck) { nextCheck = now + 1; CheckOwner(now); ShowRate(); }
+            TickProbe(now); TickSong(now); TickAccent(); TickSharp(now); TickMusic(now); TickBig(); TickMedia(now); TickNote(now); TickGaze(now); TickLyric(now); if (now >= nextCheck) { nextCheck = now + 1; CheckOwner(now); ShowRate(); }
         }
 
         // Turning the preamp down by hand does the job of the automatic lowering, so that gives way by the same amount instead of being added on top.
@@ -258,7 +265,7 @@ namespace EqGon
         {
             var f = OutputFormat.Read(); var t = F<Button>("Rate"); t.Visibility = f == null ? Visibility.Collapsed : Visibility.Visible; if (f == null) return;
             device = Devices.Clean(f.Device); string p, straight = Inner && player.Playing ? player.Going : null; bool tied = devices.Map.TryGetValue(device, out p);
-            t.Content = (straight != null ? "Exclusive " + straight : (graph.ActualWidth < 660 ? "" : Lang.S("Đang xuất ")) + f) + "   ▾"; t.Foreground = reaches ? Quiet : new SolidColorBrush(Color.FromRgb(253, 186, 116));
+            t.Content = (straight != null ? "Exclusive " + straight : (graph.ActualWidth < 660 ? "" : Lang.S("Đang xuất ")) + f) + "   ▾"; t.SetResourceReference(Control.ForegroundProperty, reaches ? "Quiet" : "Warn");
             t.ToolTip = Lang.S("Windows đang xuất ra ") + f.Device + Lang.S(".\nTrùng sample rate với bài nhạc thì không bị resample.\nApp nhạc chạy Exclusive/ASIO thì số này không áp dụng.") + (tied ? Lang.S("\n\nChuyển sang thiết bị này thì tự bật: ") + p : Lang.S("\n\nBấm để đặt EQ tự bật cho thiết bị này."));
             FollowDevice();
         }
@@ -338,7 +345,7 @@ namespace EqGon
             var host = F<System.Windows.Controls.Primitives.UniformGrid>("Macros");
             for (int n = 0; n < 3; n++)
             {
-                int i = n; var s = new Slider { Minimum = -8, Maximum = 8, SmallChange = 0.1, LargeChange = 0.5, ToolTip = Lang.S("Kéo để tăng giảm cả vùng, nhấp đúp để về 0") }; var t = new TextBlock { Foreground = (Brush)w.FindResource("Dim"), FontSize = 12 };
+                int i = n; var s = new Slider { Minimum = -8, Maximum = 8, SmallChange = 0.1, LargeChange = 0.5, ToolTip = Lang.S("Kéo để tăng giảm cả vùng, nhấp đúp để về 0") }; var t = Skin.Dimmed(new TextBlock { FontSize = 12 });
                 System.Windows.Automation.AutomationProperties.SetName(s, KnobName[i]);
                 var head = new DockPanel(); DockPanel.SetDock(t, Dock.Right); head.Children.Add(t); head.Children.Add(new TextBlock { Text = KnobName[i] });
                 var p = new StackPanel { Margin = new Thickness(8, 0, 8, 0) }; p.Children.Add(head); p.Children.Add(s); host.Children.Add(p); knobs[i] = s; knobText[i] = t;
@@ -386,20 +393,20 @@ namespace EqGon
         {
             var sh = Shown; bool on; title.Text = (sh.Name == "" ? Lang.S("Chưa đặt tên") : sh.Name) + (sh == cur && Modified ? Lang.S(" (chưa lưu)") : "");
             double own = ApoConfig.RealPre(cur, eqOn, clip.Reduction, antiClip, keepLevel), real = eqOn ? ApoConfig.RealPre(Loud(cur), true, clip.Reduction, antiClip, keepLevel) : own, heardPre = comparing ? ApoConfig.RealPre(Audible(out on), true, clip.Reduction, antiClip, keepLevel) : real;
-            string ph = sh == cur ? phone : phones.Of(sh.Name); bool cosmo = Measured(ph); int pad = cosmo ? PadOf(sh.Name, ph) : 0; // only the Cosmo and the Para have been measured
+            string ph = sh == cur ? phone : phones.Of(sh.Name); var ear = EarOf(ph); UseEar(ear); bool cosmo = ear != null || Measured(ph); int pad = ear == null && cosmo ? PadOf(sh.Name, ph) : 0; // measured with every pad: only the Cosmo and the Para. Others come from the collection.
             if (Zone.Pad != pad) { Zone.Pad = pad; graph.InvalidateVisual(); }
-            bool tabOn = after && cosmo, zoneOn = showZone && cosmo;
+            bool tabOn = after && cosmo, zoneOn = showZone && cosmo && Zone.Bounds;
             status.Text = note != "" ? note : !owned ? Lang.S("Đang xem thử") : !reaches ? Lang.S("Thiết bị này chưa gắn Equalizer APO nên EQ không ăn") : (solo != 0 ? Lang.S("Chỉ nghe ") + Graph.RegionLabel(solo) : comparing ? Lang.S("Đang so, nghe bản ") + (playB ? "B" : "A") : eqOn ? Lang.S("Đang chạy") : Lang.S("EQ đang tắt")) + Lang.S(", preamp thật ") + Num.S(heardPre) + " dB" + (!comparing && Modified ? Lang.S(", có chỉnh sửa chưa lưu") : "");
             double low = antiClip && reaches && (eqOn || keepLevel) ? cur.Pre - own : 0;
-            clipText.Text = !antiClip ? Lang.S("Chống clip đang tắt") : low > 0.01 ? Lang.S("Đang hạ ") + Num.S(low) + Lang.S(" dB chống clip") : "";
-            syncing = true; antiBox.IsChecked = antiClip; keepBox.IsChecked = keepLevel; zoneBox.IsChecked = showZone; specBox.IsChecked = showSpec; F<CheckBox>("UseAmbient").IsChecked = ambient && (picture != null || follow); F<CheckBox>("Follow").IsChecked = follow; F<CheckBox>("Sharp").IsChecked = sharp; F<CheckBox>("Lyric").IsChecked = lyric; F<CheckBox>("ShowGrid").IsChecked = graph.ShowGrid; F<CheckBox>("ShowCurve").IsChecked = graph.ShowCurve; F<CheckBox>("Sharp").IsEnabled = follow; F<CheckBox>("Sharp").Opacity = follow ? 1 : 0.45; tabAfter.IsEnabled = zoneBox.IsEnabled = cosmo; tabAfter.IsChecked = tabOn; tabEq.IsChecked = !tabOn; syncing = false;
+            status.ToolTip = note == "" ? null : note; clipText.Text = !antiClip ? Lang.S("Chống clip đang tắt") : low > 0.01 ? Lang.S("Đang hạ ") + Num.S(low) + Lang.S(" dB chống clip") : "";
+            syncing = true; antiBox.IsChecked = antiClip; keepBox.IsChecked = keepLevel; zoneBox.IsChecked = showZone; specBox.IsChecked = showSpec; F<CheckBox>("UseAmbient").IsChecked = ambient && (picture != null || follow); F<CheckBox>("Follow").IsChecked = follow; F<CheckBox>("Sharp").IsChecked = sharp; F<CheckBox>("Lyric").IsChecked = lyric; F<CheckBox>("ShowGrid").IsChecked = graph.ShowGrid; F<CheckBox>("ShowCurve").IsChecked = graph.ShowCurve; F<CheckBox>("Sharp").IsEnabled = follow; F<CheckBox>("Sharp").Opacity = follow ? 1 : 0.45; tabAfter.IsEnabled = cosmo; zoneBox.IsEnabled = cosmo && Zone.Bounds; var zl = F<DockPanel>("ZoneLookRow"); zl.IsEnabled = zoneOn; zl.Opacity = zoneOn ? 1 : 0.45; tabAfter.IsChecked = tabOn; tabEq.IsChecked = !tabOn; syncing = false;
             if (graph.After != tabOn) { graph.After = tabOn; graph.InvalidateVisual(); }
             ShowTarget(cosmo);
             if (graph.ShowZone != zoneOn) { graph.ShowZone = zoneOn; graph.InvalidateVisual(); }
-            clipText.Foreground = low > 0.01 ? new SolidColorBrush(Color.FromRgb(253, 186, 116)) : (Brush)w.FindResource("Dim");
+            clipText.SetResourceReference(TextBlock.ForegroundProperty, low > 0.01 ? "Warn" : "Dim");
             power.Content = eqOn ? Lang.S("EQ đang bật") : Lang.S("EQ đang tắt");
             power.SetResourceReference(Control.ForegroundProperty, eqOn ? "Accent" : "Dim");
-            var pull = F<Button>("PullIn"); pull.IsEnabled = cosmo && !comparing; pull.ToolTip = Pulled ? Lang.S("Về EQ trước khi kéo vào vùng") : Lang.S("Kéo vào vùng chuẩn: chỉnh EQ đang mở cho lọt vào vùng của tai đang chọn, đổi ít nhất có thể. Bấm lại để về EQ gốc."); Lit(pull, Pulled);
+            var pull = F<Button>("PullIn"); pull.IsEnabled = cosmo && Zone.Bounds && !comparing; pull.ToolTip = Pulled ? Lang.S("Về EQ trước khi kéo vào vùng") : Lang.S("Kéo vào vùng chuẩn: chỉnh EQ đang mở cho lọt vào vùng của tai đang chọn, đổi ít nhất có thể. Bấm lại để về EQ gốc."); Lit(pull, Pulled);
             var hit = F<Button>("MatchNow"); hit.IsEnabled = cosmo && !comparing; hit.ToolTip = Matched ? Lang.S("Bỏ khớp, về EQ gốc") : target == null ? Lang.S("Khớp target: chọn một target rồi nghe thử liền. Bấm lại để về EQ gốc.") : Lang.S("Khớp target: nghe thử ") + target.Name + " (" + target.Rig + Lang.S("). Bấm lại để về EQ gốc."); Lit(hit, Matched);
             F<Button>("SongEq").SetResourceReference(Control.ForegroundProperty, songs != null && songs.On ? "Accent" : "Dim"); F<Button>("Probe").IsEnabled = !comparing && !probing; if (blind) { title.Text = Lang.S("So mù, lượt ") + round + "/" + Rounds; status.Text = Lang.S("Bấm nghe cả Bản 1 và Bản 2, đang nghe bản hay hơn thì bấm Thích bản này."); clipText.Text = ""; }
             save.IsEnabled = Modified; undoBtn.IsEnabled = undo.Count > 0;
@@ -453,7 +460,7 @@ namespace EqGon
         void Refresh(bool fade)
         {
             var b = (follow || peek) && cover != null ? cover : own; picture = b; var br = b == null ? null : Backdrop.Fill(Backdrop.Soften(b, soft));
-            Swap(backdrop, br, fade); graph.OnPicture = br != null; pane.Show(b); graph.InvalidateVisual(); ShowAmbient(fade); ShowGaze(fade);
+            Swap(backdrop, br, fade); graph.OnPicture = br != null; pane.Show(b, soft); CoverGraph(); graph.InvalidateVisual(); ShowAmbient(fade); ShowGaze(fade);
         }
 
         // Puts a new picture on a layer, melting from the old one when asked.
@@ -480,12 +487,10 @@ namespace EqGon
         }
 
         // ---------- ambient colour, and hiding everything around the graph ----------
-        bool ambient; BitmapSource ambientOf; double grainDpi;
-        Brush Quiet { get { return ambient && picture != null ? OnColour : (Brush)w.FindResource("Dim"); } } // small text that sits straight on the window
-        static readonly Brush OnColour = new SolidColorBrush(Color.FromRgb(205, 214, 226));
+        bool ambient, ambientDay; BitmapSource ambientOf, ambientSoft; Color[] ambientTones; Color ambientMean;
 
         // Runs only while it can be seen. Parts that rarely change are kept as ready pictures meanwhile, so each frame is cheap.
-        readonly Aurora aurora = new Aurora(); bool motion = true, moving; double loud = -120;
+        readonly Aurora aurora = new Aurora(); readonly StillColours still = new StillColours(); bool motion = true, moving; double loud = -120;
         void Animate()
         {
             bool go = motion && (ambient || gaze) && picture != null && w.IsVisible && w.WindowState != WindowState.Minimized; if (go == moving) return;
@@ -503,12 +508,13 @@ namespace EqGon
 
         // ---------- full screen ----------
         bool full; WindowState before;
+        static bool FullKey(Key k, Key withAlt) { return k == Key.F11 || k == Key.System && withAlt == Key.Enter; } // Alt+Enter as in games; held down it counts once
         void SetFull(bool on)
         {
             if (on == full) return; full = on; CloseSlider(); if (picturePop != null) picturePop.IsOpen = false;
             if (on) { before = w.WindowState; w.WindowState = WindowState.Normal; w.WindowStyle = WindowStyle.None; w.ResizeMode = ResizeMode.NoResize; w.WindowState = WindowState.Maximized; } // from normal, or the taskbar stays on top
             else { w.WindowStyle = WindowStyle.SingleBorderWindow; w.ResizeMode = ResizeMode.CanResize; w.WindowState = before == WindowState.Minimized ? WindowState.Normal : before; }
-            F<Button>("Full").ToolTip = on ? Lang.S("Thoát toàn màn hình (Esc)") : Lang.S("Toàn màn hình (F11)");
+            F<Button>("Full").ToolTip = on ? Lang.S("Thoát toàn màn hình (Esc)") : Lang.S("Toàn màn hình (Alt+Enter hoặc F11)");
         }
 
         // The language is read when the app starts, so changing it opens the app again.
@@ -526,12 +532,14 @@ namespace EqGon
         void ShowAmbient(bool fade)
         {
             bool on = (ambient || gaze) && picture != null; var layer = F<Border>("Ambient"); layer.Visibility = on ? Visibility.Visible : Visibility.Collapsed; F<Border>("Ambient2").Visibility = on && motion ? Visibility.Visible : Visibility.Collapsed;
-            var grain = F<Border>("Grain"); grain.Visibility = layer.Visibility; if (on) { var src = PresentationSource.FromVisual(w); double dpi = src == null ? 1 : src.CompositionTarget.TransformToDevice.M11; if (grainDpi != dpi) { grainDpi = dpi; grain.Background = Aurora.Grain(dpi); } }
-            if (on && ambientOf != picture) { var img = Backdrop.Ambient(picture); var br = new ImageBrush(img) { Stretch = Stretch.Fill }; br.Freeze(); Swap(layer, br, fade); aurora.Paint(Aurora.Palette(picture), fade); ambientOf = picture; }
-            F<Border>("GraphHost").Background = new SolidColorBrush(Color.FromArgb((byte)(on ? Liquid ? 140 : Bends ? 64 : 120 : 255), 10, 13, 17)); // the colour shows through behind the graph too
-            status.Foreground = Quiet; if (reaches) F<Button>("Rate").Foreground = Quiet;
-            Brush dark = new SolidColorBrush(Color.FromArgb(135, 14, 17, 23)); dark.Freeze(); if (Bends) dark = Brushes.Transparent; // then the glass itself darkens what is behind
-            foreach (var n in new[] { "ListPanel", "BandPanel", "LevelPanel", "TabPanel", "CompareBar", "MusicNav", "MusicBar" }) F<Border>(n).Background = on ? dark : (Brush)w.FindResource("Panel"); GlassLook();
+            bool day = Skin.Light && !gaze; var under = F<Grid>("AmbientBox"); if (gaze) under.Resources["Back"] = Skin.Night("Back"); else under.Resources.Remove("Back"); // the cover is looked at in the dark
+            if (on && (ambientOf != picture || ambientDay != day)) { if (ambientOf != picture) { ambientSoft = Backdrop.Ambient(picture); ambientTones = Aurora.Palette(picture).ToArray(); ambientMean = Backdrop.Mean(ambientSoft); } var soft = ambientSoft; var some = ambientTones; if (day) { soft = Skin.Pastel(soft); some = some.Select(c => Skin.Pastel(c)).ToArray(); } still.Show(soft, day ? Color.FromRgb(247, 245, 240) : Color.FromRgb(13, 16, 21), 0.8, fade); aurora.Day = day; aurora.Paint(some, fade); ambientOf = picture; ambientDay = day; }
+            OverColours(on && day); Put("Quiet", Skin.Brush(ambient && picture != null ? "InkSoft" : "Dim")); // small text that sits straight on the window
+            Func<byte, byte, byte> mix = (c, back) => (byte)(c * 0.53 + back * 0.47); var sheet = Skin.Day ? Color.FromArgb((byte)(on ? 120 : 255), 255, 255, 255) : on && day ? Color.FromRgb(mix(ambientMean.R, 10), mix(ambientMean.G, 13), mix(ambientMean.B, 17)) : Color.FromArgb((byte)(on ? 120 : 255), 10, 13, 17);
+            F<Border>("GraphHost").Background = new SolidColorBrush(sheet); // the colour shows through behind the graph too; by day a picture gets the same dark ground as at night
+            status.SetResourceReference(TextBlock.ForegroundProperty, "Quiet"); if (reaches) F<Button>("Rate").SetResourceReference(Control.ForegroundProperty, "Quiet");
+            Brush dark = new SolidColorBrush(on && day ? PanelTint() : Color.FromArgb(135, 14, 17, 23)); dark.Freeze();
+            foreach (var n in new[] { "ListPanel", "BandPanel", "LevelPanel", "TabPanel", "CompareBar", "MusicNav", "MusicBar" }) F<Border>(n).Background = on ? dark : (Brush)w.FindResource("Panel");
         }
 
         void SetAmbient(bool on)
@@ -544,7 +552,7 @@ namespace EqGon
         bool listOn = true, bandOn = true, levelOn = true;
         void SetPanels(bool list, bool band, bool level)
         {
-            listOn = list; bandOn = band; levelOn = level; CloseSlider(); if (picturePop != null) picturePop.IsOpen = false; var c = F<Grid>("Body").ColumnDefinitions; double side = Glassy ? 14 : 0; c[0].Width = new GridLength(list ? 326 + side : 0); c[2].Width = new GridLength(band ? 338 + side : 0); w.MinWidth = 590 + (list ? 326 + side : 0) + (band ? 338 + side : 0); // the middle keeps room for its buttons
+            listOn = list; bandOn = band; levelOn = level; CloseSlider(); if (picturePop != null) picturePop.IsOpen = false; var c = F<Grid>("Body").ColumnDefinitions; c[0].Width = new GridLength(list ? 326 : 0); c[2].Width = new GridLength(band ? 338 : 0); w.MinWidth = 590 + (list ? 326 : 0) + (band ? 338 : 0); // the middle keeps room for its buttons
             Action<string, string, bool, string> part = (panel, button, on, what) =>
             {
                 F<Border>(panel).Visibility = on ? Visibility.Visible : Visibility.Collapsed; var b = F<Button>(button); b.ToolTip = (on ? Lang.S("Ẩn ") : Lang.S("Hiện ")) + what; ((UIElement)b.Content).Opacity = on ? 1 : 0.45;
@@ -568,21 +576,23 @@ namespace EqGon
 
         void RemovePicture() { if (picturePop != null) picturePop.IsOpen = false; own = null; if (follow) SetFollow(false); ShowPicture(null); try { File.Delete(PicturePath); } catch (IOException) { note = Lang.S("Chưa xóa được ảnh nền, thử lại nhé."); } UpdateStatus(); }
 
+        void SetZoneLook(double v) { v = Math.Max(0, Math.Min(1, v)); var s = F<Slider>("ZoneLook"); if (s.Value != v) { s.Value = v; if (Graph.ZoneLook == v) return; } Graph.ZoneLook = v; Graph.Dress(); graph.InvalidateVisual(); }
+
         void PictureMenu()
         {
             if (backdrop.Background == null) { PickPicture(); return; }
             var p = new StackPanel(); Action<string, double, double, double, Action<double>> bar = (h, lo, hi, v, act) =>
             {
                 var s = new Slider { Minimum = lo, Maximum = hi, Value = v, IsMoveToPointEnabled = true, Width = 210, Margin = new Thickness(0, 0, 0, 8), Style = (Style)w.FindResource(typeof(Slider)) }; System.Windows.Automation.AutomationProperties.SetName(s, h); s.ValueChanged += delegate { act(s.Value); };
-                p.Children.Add(new TextBlock { Text = h, Foreground = (Brush)w.FindResource("Dim"), Margin = new Thickness(0, 0, 0, 4) }); p.Children.Add(s);
+                p.Children.Add(Skin.Dimmed(new TextBlock { Text = h, Margin = new Thickness(0, 0, 0, 4) })); p.Children.Add(s);
             };
-            bar(Lang.S("Ảnh đậm nhạt"), 0, 0.8, backdrop.Opacity, v => { backdrop.Opacity = v; GlassSoon(); }); bar(Lang.S("Độ mờ"), 0, 1, soft, SetSoft);
+            bar(Lang.S("Ảnh đậm nhạt"), 0, 0.8, backdrop.Opacity, v => { backdrop.Opacity = v; CoverGraph(); ShowAmbient(); }); bar(Lang.S("Độ mờ"), 0, 1, soft, SetSoft);
             Func<string, Action, Button> btn = (h, act) => { var b = new Button { Content = h, Foreground = w.Foreground, Style = (Style)w.FindResource(typeof(Button)) }; b.Click += delegate { act(); }; return b; };
             var row = new UniformGrid { Columns = 2, Margin = new Thickness(-3, 2, -3, 0) }; var change = btn(Lang.S("Đổi ảnh"), delegate { picturePop.IsOpen = false; PickPicture(); }); var remove = btn(Lang.S("Xóa ảnh"), RemovePicture);
             change.Margin = remove.Margin = new Thickness(3, 0, 3, 0); row.Children.Add(change); row.Children.Add(remove);
             var mv = new CheckBox { Content = Lang.S("Ambient chuyển động theo nhạc"), IsChecked = motion, Style = (Style)w.FindResource(typeof(CheckBox)), Margin = new Thickness(0, 2, 0, 10) }; mv.Checked += delegate { SetMotion(true); }; mv.Unchecked += delegate { SetMotion(false); }; p.Children.Add(mv);
             p.Children.Add(row);
-            var box = new Border { Child = p, Background = new SolidColorBrush(Color.FromRgb(26, 32, 41)), BorderBrush = new SolidColorBrush(Color.FromRgb(54, 65, 78)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 12) };
+            var box = new Border { Child = p, Background = Skin.Brush("Sheet"), BorderBrush = Skin.Brush("SheetEdge"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 12) };
             TextElement.SetFontFamily(box, w.FontFamily); TextElement.SetFontSize(box, 13); box.Resources.MergedDictionaries.Add(look);
             picturePop = new Popup { Child = box, PlacementTarget = LookAt, Placement = PlacementMode.Top, VerticalOffset = -6, AllowsTransparency = true, StaysOpen = false }; picturePop.Closed += delegate { SaveState(); }; picturePop.IsOpen = true;
         }
@@ -598,9 +608,9 @@ namespace EqGon
             if (slideFor == t) return; CloseSlider(); if (index >= cur.Bands.Count) return;
             double top = Math.Max(12, Math.Ceiling(Math.Abs(cur.Bands[index].G))), lo = col == 2 ? 20 : col == 3 ? -top : 0.1, hi = col == 2 ? 20000 : col == 3 ? top : 10; bool log = col != 3;
             var row = (Border)bands.Children[index]; var s = new Slider { Minimum = 0, Maximum = 1, Focusable = false, Cursor = Cursors.Hand };
-            Func<string, int, TextBlock> tag = (x, c) => { var b = new TextBlock { Text = x, FontSize = 11, Foreground = (Brush)w.FindResource("Dim"), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(b, c == 0 ? Dock.Left : Dock.Right); b.Margin = c == 0 ? new Thickness(0, 0, 8, 0) : new Thickness(8, 0, 0, 0); return b; };
+            Func<string, int, TextBlock> tag = (x, c) => { var b = Skin.Dimmed(new TextBlock { Text = x, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }); DockPanel.SetDock(b, c == 0 ? Dock.Left : Dock.Right); b.Margin = c == 0 ? new Thickness(0, 0, 8, 0) : new Thickness(8, 0, 0, 0); return b; };
             var p = new DockPanel(); p.Children.Add(tag(col == 2 ? "20 Hz" : Num.S(lo) + (col == 3 ? " dB" : ""), 0)); p.Children.Add(tag(col == 2 ? "20 kHz" : (col == 3 ? "+" : "") + Num.S(hi) + (col == 3 ? " dB" : ""), 1)); p.Children.Add(s);
-            var box = new Border { Child = p, Background = new SolidColorBrush(Color.FromRgb(10, 13, 17)), BorderBrush = Graph.BandBrush(index), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 5, 12, 5), Width = row.ActualWidth };
+            var box = new Border { Child = p, Background = Skin.Brush("Deep"), BorderBrush = Graph.BandBrush(index), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 5, 12, 5), Width = row.ActualWidth };
             box.Resources.MergedDictionaries.Add(look); slidePop = new Popup { Child = box, PlacementTarget = row, Placement = PlacementMode.Bottom, VerticalOffset = 1, AllowsTransparency = true, StaysOpen = true }; slideFor = t;
             slideSync = delegate { if (index < cur.Bands.Count) { double v = Math.Max(lo, Math.Min(hi, get(cur.Bands[index]))); s.Value = log ? Math.Log(v / lo) / Math.Log(hi / lo) : (v - lo) / (hi - lo); } };
             slideTo = x =>
@@ -678,7 +688,7 @@ namespace EqGon
             for (int i = 0; i < bands.Children.Count && i < cur.Bands.Count; i++)
             {
                 var r = (Border)bands.Children[i]; bool s = i == graph.Selected;
-                r.Background = s ? new SolidColorBrush(Color.FromRgb(31, 40, 50)) : Brushes.Transparent;
+                r.Background = s ? Skin.Brush("RowOn") : Brushes.Transparent;
                 r.BorderBrush = s ? Graph.BandBrush(i) : Brushes.Transparent; r.Opacity = cur.Bands[i].On ? 1 : 0.45;
                 var b = cur.Bands[i]; ((System.Windows.Shapes.Path)((Button)((Grid)r.Child).Children[1]).Content).Data = Shape(b.Type, b.HasGain && b.G < 0);
                 foreach (var t in ((Grid)r.Child).Children.OfType<TextBox>())
@@ -822,17 +832,17 @@ namespace EqGon
         ContextMenu NewMenu(UIElement at) { return new ContextMenu { PlacementTarget = at, Placement = PlacementMode.Bottom, Style = (Style)w.FindResource(typeof(ContextMenu)) }; }
         void AddItem(ContextMenu m, string head, Action a) { var it = new MenuItem { Header = new TextBlock { Text = head }, Style = (Style)w.FindResource(typeof(MenuItem)) }; it.Click += delegate { a(); }; m.Items.Add(it); }
 
-        void SetView(string v) { phones.View = v; phones.Save(); RefreshList(); }
+        void SetView(string v) { phones.View = v; phones.Save(); RefreshList(); UpdateStatus(); }
 
         void PhoneMenu()
         {
             var m = NewMenu(phoneBtn); AddItem(m, Lang.S("Tất cả  (") + presets.Count + ")", delegate { SetView("all"); });
             foreach (var n in phones.Names.Concat(new[] { Phones.None })) { string v = n; AddItem(m, PhoneLabel(v) + "  (" + presets.Count(p => phones.Of(p.Name) == v) + ")", delegate { SetView(v); }); }
-            AddItem(m, Lang.S("Thêm tai nghe..."), delegate { AddPhone(Lang.S("Thêm tai nghe"), ""); });
+            AddItem(m, Lang.S("Chọn từ kho tai nghe..."), OpenBank); AddItem(m, Lang.S("Thêm tai nghe..."), delegate { AddPhone(Lang.S("Thêm tai nghe"), ""); });
             string cv = phones.View;
             if (cv != "all" && cv != Phones.None && cv != "Cosmo") AddItem(m, Lang.S("Bỏ tai nghe ") + cv, delegate
             {
-                Ask(Lang.S("Bỏ tai nghe \"") + cv + "\"?", Lang.S("EQ vẫn còn đủ, chỉ không gắn với tai này nữa."), null, new[] { Lang.S("Hủy"), Lang.S("Bỏ") }, k => { if (k == 1) { phones.Remove(cv); phones.Save(); phone = phones.Of(cur.Name); RefreshList(); UpdateStatus(); } });
+                Ask(Lang.S("Bỏ tai nghe \"") + cv + "\"?", Lang.S("EQ vẫn còn đủ, chỉ không gắn với tai này nữa."), null, new[] { Lang.S("Hủy"), Lang.S("Bỏ") }, k => { if (k == 1) { phones.Remove(cv); DropEar(cv); phones.Save(); phone = phones.Of(cur.Name); RefreshList(); UpdateStatus(); } });
             });
             m.IsOpen = true;
         }
@@ -999,7 +1009,7 @@ namespace EqGon
             note = Lang.S("Đã nhập ") + n + "/" + files.Length + " preset" + (errors.Count > 0 ? Lang.S(". Lỗi: ") + errors[0] : n < files.Length ? Lang.S(" (tên trùng thì bỏ qua)") : ""); UpdateStatus();
         }
 
-        static readonly Brush Red = new SolidColorBrush(Color.FromRgb(255, 105, 97)); static readonly string[] Harm = { Lang.S("Xóa"), Lang.S("Xóa bản dư"), Lang.S("Xóa cả hai loại"), Lang.S("Chỉ xóa bản kém hơn") };
+        static Brush Red { get { return Skin.Brush("Red"); } } static readonly string[] Harm = { Lang.S("Xóa"), Lang.S("Xóa bản dư"), Lang.S("Xóa cả hai loại"), Lang.S("Chỉ xóa bản kém hơn") };
         bool askHere; // a question that may be asked over the cover
         void Ask(string head, string text, string input, string[] buttons, Action<int> done)
         {
@@ -1065,7 +1075,7 @@ namespace EqGon
             {
                 Ask(Lang.S("Đưa mọi cài đặt về mặc định?"), Lang.S("Bật lại EQ, Chống clip, Giữ âm lượng khi tắt EQ và Hiện vùng chuẩn. Tắt Nghe nhỏ, Bìa nét, Lời bài hát và Chạy cùng Windows. Màu nhấn về như cũ. Preset và các mục đã ghim giữ nguyên."), null, new[] { Lang.S("Hủy"), "Reset" }, k =>
                 {
-                    if (k == 0) return; antiClip = keepLevel = showZone = eqOn = true; after = showSpec = false; spectrum.Look = 0; spectrum.Tinted = true; quiet = 0; SyncQuiet(); accent = Teal; accentAuto = true; SetSharp(false); SetLyric(false); SetGrid(true); SetCurve(true); target = null; graph.EqOn = true; graph.InvalidateVisual();
+                    if (k == 0) return; antiClip = keepLevel = showZone = eqOn = true; after = showSpec = false; spectrum.Look = 0; spectrum.Also = -1; spectrum.Tinted = true; quiet = 0; SyncQuiet(); accent = Teal; accentAuto = true; SetZoneLook(0.5); SetSharp(false); SetLyric(false); SetGrid(true); SetCurve(true); target = null; graph.EqOn = true; graph.InvalidateVisual();
                     if (autoRun != null && autoRun.Checked) autoRun.PerformClick(); SaveState(); UpdateStatus(); Push();
                 });
             };
@@ -1076,11 +1086,11 @@ namespace EqGon
                 var d = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Filter = "EQ (*.peace;*.txt)|*.peace;*.txt" }; if (d.ShowDialog(w) == true) ImportFiles(d.FileNames);
             };
             w.Drop += (s, e) => { var f = e.Data.GetData(DataFormats.FileDrop) as string[]; if (f == null) return; var lists = f.Where(q => System.Text.RegularExpressions.Regex.IsMatch(q, @"\.(m3u8?|fplite)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray(); if (lists.Length > 0) { TakeLists(lists); return; } var tunes = f.Where(IsSong).ToArray(); if (tunes.Length > 0) { OpenFiles(tunes); return; } string pic = f.FirstOrDefault(Backdrop.IsPicture); if (pic != null) SetPicture(pic); f = f.Where(q => !Backdrop.IsPicture(q)).ToArray(); if (f.Length > 0 && !comparing) ImportFiles(f); };
-            RenderOptions.SetBitmapScalingMode(backdrop, BitmapScalingMode.HighQuality); LoadPicture(); RenderOptions.SetBitmapScalingMode(F<Border>("Ambient"), BitmapScalingMode.HighQuality); F<Border>("Ambient2").Child = aurora; WireGlass(); var fullBtn = F<Button>("Full"); fullBtn.ToolTip = Lang.S("Toàn màn hình (F11)"); fullBtn.Click += delegate { SetFull(!full); graph.Focus(); }; SetPanels(listOn, bandOn, levelOn); F<Button>("ToggleList").Click += delegate { SetPanels(!listOn, bandOn, levelOn); SaveState(); }; F<Button>("ToggleBand").Click += delegate { SetPanels(listOn, !bandOn, levelOn); SaveState(); }; F<Button>("ToggleLevel").Click += delegate { SetPanels(listOn, bandOn, !levelOn); SaveState(); };
+            RenderOptions.SetBitmapScalingMode(backdrop, BitmapScalingMode.HighQuality); LoadPicture(); F<Border>("Ambient").Child = still; F<Border>("Ambient2").Child = aurora; var fullBtn = F<Button>("Full"); fullBtn.ToolTip = Lang.S("Toàn màn hình (Alt+Enter hoặc F11)"); fullBtn.Click += delegate { SetFull(!full); graph.Focus(); }; SetPanels(listOn, bandOn, levelOn); F<Button>("ToggleList").Click += delegate { SetPanels(!listOn, bandOn, levelOn); SaveState(); }; F<Button>("ToggleBand").Click += delegate { SetPanels(listOn, !bandOn, levelOn); SaveState(); }; F<Button>("ToggleLevel").Click += delegate { SetPanels(listOn, bandOn, !levelOn); SaveState(); };
             F<Button>("Panels").Click += delegate { bool on = !(listOn || bandOn || levelOn); SetPanels(on, on, on); SaveState(); }; F<Button>("Compare").Click += delegate { if (!listOn) { SetPanels(true, bandOn, levelOn); SaveState(); } }; // the other EQ is picked from the list
             var ambBox = F<CheckBox>("UseAmbient"); RoutedEventHandler amb = delegate { if (!syncing) SetAmbient(ambBox.IsChecked == true); }; ambBox.Checked += amb; ambBox.Unchecked += amb;
             var folBox = F<CheckBox>("Follow"); RoutedEventHandler fol = delegate { if (!syncing) SetFollow(folBox.IsChecked == true); }; folBox.Checked += fol; folBox.Unchecked += fol; if (follow) { bool amb0 = ambient; SetFollow(true); ambient = amb0; ShowAmbient(); }
-            F<Button>("Language").Content = Lang.En ? "Tiếng Việt" : "English"; F<Button>("Language").Click += delegate { AskLang(); }; F<Button>("SpecLook").Click += delegate { CloseLook(); SpecMenu().IsOpen = true; }; F<Button>("Picture").Click += delegate { CloseLook(); PictureMenu(); };
+            F<Button>("Language").Content = Lang.En ? "Tiếng Việt" : "English"; F<Button>("Language").Click += delegate { AskLang(); }; F<Slider>("ZoneLook").ValueChanged += delegate { SetZoneLook(F<Slider>("ZoneLook").Value); }; F<Slider>("ZoneLook").LostMouseCapture += delegate { SaveState(); }; F<Slider>("ZoneLook").LostKeyboardFocus += delegate { SaveState(); }; F<Button>("SpecLook").Click += delegate { CloseLook(); SpecMenu().IsOpen = true; }; F<Button>("Picture").Click += delegate { CloseLook(); PictureMenu(); };
             var more = F<Button>("More");
             more.Click += delegate
             {
@@ -1101,8 +1111,8 @@ namespace EqGon
                     else if (e.Key == Key.Enter && dlgBox.IsKeyboardFocused) { dialogDefault(); e.Handled = true; }
                     return;
                 }
-                if (gaze) { if (e.Key == Key.Escape && gazeList) ShowGazeList(false); else if (e.Key == Key.Escape || e.Key == Key.F11) SetGaze(false); else if (e.Key == Key.Space) PressMedia(0); e.Handled = true; return; }
-                if (e.Key == Key.F11 || (e.Key == Key.Escape && full && !(Keyboard.FocusedElement is TextBox))) { SetFull(!full); e.Handled = true; return; }
+                if (gaze) { if (e.Key == Key.Escape && gazeList) ShowGazeList(false); else if (e.Key == Key.Escape || FullKey(e.Key, e.SystemKey)) { if (!e.IsRepeat) SetGaze(false); } else if (e.Key == Key.Space) PressMedia(0); e.Handled = true; return; }
+                if (FullKey(e.Key, e.SystemKey) || (e.Key == Key.Escape && full && !(Keyboard.FocusedElement is TextBox))) { if (!e.IsRepeat) SetFull(!full); e.Handled = true; return; }
                 if (music) { if (MusicKey(e)) e.Handled = true; return; }
                 if (comparing) return;
                 if (probing && e.Key == Key.Space && !(Keyboard.FocusedElement is TextBox)) { if (!e.IsRepeat) MarkHarsh(); e.Handled = true; return; }
@@ -1119,7 +1129,7 @@ namespace EqGon
                 if (!owned && Modified && undo.Count > 0) drafts.Add(cur); if (!quitting && !test) { e.Cancel = true; w.Hide(); } spectrum.Stop();
             };
             WireMusic();
-            w.SourceInitialized += delegate { int on = 1; DwmSetWindowAttribute(new WindowInteropHelper(w).Handle, 20, ref on, 4); };
+            w.SourceInitialized += delegate { TitleBar(); };
         }
 
         void Undo()

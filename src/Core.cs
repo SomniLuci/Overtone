@@ -491,7 +491,7 @@ namespace EqGon
             foreach (var n in Names)
                 foreach (var key in new[] { n })
                 {
-                    int i = preset.IndexOf(key, StringComparison.OrdinalIgnoreCase); if (i >= 0 && i < at) { at = i; best = n; }
+                    int i = preset.IndexOf(key, StringComparison.OrdinalIgnoreCase); if (i >= 0 && (i < at || (i == at && n.Length > best.Length))) { at = i; best = n; } // "HD 600 SE" rather than "HD 600"
                 }
             return best;
         }
@@ -599,9 +599,10 @@ namespace EqGon
                     if (((IMMDeviceEnumerator)(object)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d) == 0
                         && d.GetId(out id) == 0 && d.Activate(ref iid, 23, IntPtr.Zero, out o) == 0) { meter = (IAudioMeterInformation)o; Id = id; HasApo = Output.HasApo(id); }
                 }
-                float p; return meter != null && meter.GetPeakValue(out p) == 0 ? p : 0;
+                return Level();
             }
             catch (COMException) { meter = null; return 0; }
         }
+        public double Level() { float p; return meter != null && meter.GetPeakValue(out p) == 0 ? p : 0; } // of the device found last; quick enough for every frame
     }
 }

@@ -19,6 +19,10 @@ namespace EqGon
         // The curve to end up with: part 0 = the EQ as it is, 1 = the target.
         public static double[] Goal(Preset p, Target t, double part) { var e = t.ForEq(p); return Zone.F.Select((f, i) => { double own = p.Db(f); return own + part * Trust(f) * (e[i] - own); }).ToArray(); }
 
+        // Open and very small earphones have next to no bass. Asking them for 40 dB more only costs loudness and overloads them, so there is an end to it.
+        public const double Ceiling = 12;
+        public static bool Short(Preset p, Target t, double part) { return Zone.Own != null && Goal(p, t, part).Where((v, i) => Zone.F[i] >= 30 && Zone.F[i] <= 10000).Max() > Ceiling + 1.5; }
+
         static double Weight(double f) { return f < 25 ? 0.5 : f <= 10000 ? 1 : 0.4; }
         static double[] Curve(List<Band> b) { return Zone.F.Select(f => b.Sum(x => x.Db(f, 48000))).ToArray(); }
         static double Cost(double[] c, double[] goal) { double s = 0; for (int i = 0; i < goal.Length; i++) { double e = c[i] - goal[i]; s += Weight(Zone.F[i]) * e * e; } return s; }
@@ -79,10 +83,10 @@ namespace EqGon
 
         public static Preset Make(Preset p, Target t, double part, int pad)
         {
-            string aim = System.Text.RegularExpressions.Regex.Replace(t.Name, @"\s*\(.*?\)", ""); if (aim.StartsWith("Diffuse")) aim += " " + t.Rig.Split(' ').Last();
+            string aim = System.Text.RegularExpressions.Regex.Replace(t.Name, @"\s*\(.*?\)", ""); if (Zone.Own == null && aim.StartsWith("Diffuse")) aim += " " + t.Rig.Split(' ').Last();
             // The part that tells such presets apart comes first, because the list cuts long names off.
-            string pre = Pads.Prefix[pad], own = p.Name.TrimEnd('*', ' '), rest = own == "" ? "" : Pads.NameFor(own, pad).Substring(pre.Length), name = pre + " " + aim + (part >= 0.995 ? "" : " " + Math.Round(part * 100) + "%" + rest);
-            var q = new Preset { Name = Store.CleanName(name), Bands = Fit(Goal(p, t, part)) }; q.Pre = 0; q.Pre = q.SafePre(); return q;
+            string pre = Zone.Own != null ? Zone.Own.Name : Pads.Prefix[pad], own = p.Name.TrimEnd('*', ' '), rest = own == "" ? "" : Zone.Own == null ? Pads.NameFor(own, pad).Substring(pre.Length) : own.StartsWith(pre, StringComparison.OrdinalIgnoreCase) ? own.Substring(pre.Length) : " " + own, name = pre + " " + aim + (part >= 0.995 ? "" : " " + Math.Round(part * 100) + "%" + rest);
+            var q = new Preset { Name = Store.CleanName(name), Bands = Fit(Zone.Own == null ? Goal(p, t, part) : Goal(p, t, part).Select(v => Math.Min(v, Ceiling)).ToArray()) }; q.Pre = 0; q.Pre = q.SafePre(); return q;
         }
     }
 
@@ -94,7 +98,7 @@ namespace EqGon
         bool Matched { get { return afterMatch != null && cur.Name == afterMatch.Name && cur.SameSound(afterMatch); } }
         void ToggleMatch()
         {
-            if (comparing || !Measured(phone)) return; if (Matched) { EndMatch(); return; }
+            if (comparing || !Known(phone)) return; if (Matched) { EndMatch(); return; }
             if (target == null) { var m = TargetMenu(); matchNext = true; m.PlacementTarget = F<Button>("MatchNow"); m.Placement = PlacementMode.Bottom; m.Closed += delegate { w.Dispatcher.BeginInvoke((Action)delegate { matchNext = false; }, System.Windows.Threading.DispatcherPriority.Background); }; note = Lang.S("Chọn một target để nghe thử."); UpdateStatus(); m.IsOpen = !test; return; }
             beforeMatch = cur.Clone(); MatchTo(target);
         }
@@ -110,14 +114,14 @@ namespace EqGon
 
         void MatchMenu()
         {
-            if (target == null || comparing || !Measured(phone)) return; var t = target;
+            if (target == null || comparing || !Known(phone)) return; var t = target;
             var say = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 8, 0, 10) }; say.SetResourceReference(TextBlock.ForegroundProperty, "Dim");
             var bar = new Slider { Minimum = 10, Maximum = 100, SmallChange = 10, LargeChange = 10, TickFrequency = 10, IsSnapToTickEnabled = true, Value = Math.Round(matchPart * 10) * 10 }; System.Windows.Automation.AutomationProperties.SetName(bar, Lang.S("Khớp bao nhiêu phần trăm"));
             var head = new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap }; if (Matched) { var note2 = new TextBlock { Text = Lang.S("Kéo là nghe liền."), FontSize = 12 }; note2.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); say.Tag = note2; } string own = cur.Name == "" ? Lang.S("EQ đang chỉnh") : cur.Name;
             Action show = () => { int v = (int)Math.Round(bar.Value); matchPart = v / 100.0; head.Text = Lang.S("Khớp ") + v + Lang.S("% theo ") + t.Name; say.Text = (v == 100 ? Lang.S("Theo hẳn target.") : Lang.S("Giữ ") + (100 - v) + Lang.S("% chất của ") + own + ".") + Lang.S(" Từ 4 kHz trở lên khớp nhẹ dần, trên 12,5 kHz giữ như EQ đang chỉnh."); };
             bar.ValueChanged += delegate { show(); if (Matched) MatchTo(t); }; show(); var go = new Button { Content = Lang.S("Tạo preset mới"), Style = (Style)w.FindResource("Primary") }; go.Click += delegate { matchPop.IsOpen = false; MakeMatch(t, matchPart); };
             var p = new StackPanel { Width = 270 }; p.Children.Add(head); p.Children.Add(bar); if (say.Tag != null) p.Children.Add((UIElement)say.Tag); p.Children.Add(say); p.Children.Add(go);
-            var box = new Border { Background = new SolidColorBrush(Color.FromRgb(26, 32, 41)), BorderBrush = new SolidColorBrush(Color.FromRgb(54, 65, 78)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 14, 16, 16), Child = p }; TextBlock.SetForeground(box, w.Foreground); box.Resources.MergedDictionaries.Add(w.Resources);
+            var box = new Border { Background = Skin.Brush("Sheet"), BorderBrush = Skin.Brush("SheetEdge"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 14, 16, 16), Child = p }; TextBlock.SetForeground(box, w.Foreground); box.Resources.MergedDictionaries.Add(w.Resources);
             matchPop = new Popup { PlacementTarget = F<Button>("Match"), Placement = PlacementMode.Top, VerticalOffset = -6, StaysOpen = false, AllowsTransparency = true, Child = box }; matchPop.IsOpen = true;
         }
 
@@ -125,7 +129,7 @@ namespace EqGon
         void MakeMatch(Target t, double part)
         {
             var from = Matched ? beforeMatch : cur; var q = Matching.Make(from, t, part, Zone.Pad); double was = t.Off(from), now = t.Off(q);
-            if (AddPreset(q, phone == "Cosmo" || phone == "Para" ? phone : null)) { note = Lang.S("Đã tạo \"") + q.Name + Lang.S("\", lệch target từ ") + Num.S(Math.Round(was, 1)) + Lang.S(" còn ") + Num.S(Math.Round(now, 1)) + " dB."; UpdateStatus(); }
+            if (AddPreset(q, Zone.Own != null ? Zone.Own.Name : phone == "Cosmo" || phone == "Para" ? phone : null)) { note = Lang.S("Đã tạo \"") + q.Name + Lang.S("\", lệch target từ ") + Num.S(Math.Round(was, 1)) + Lang.S(" còn ") + Num.S(Math.Round(now, 1)) + " dB."; UpdateStatus(); }
         }
     }
 }
